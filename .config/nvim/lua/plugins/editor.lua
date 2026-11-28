@@ -23,6 +23,7 @@ return {
           "python",
           "go",
           "rust",
+          "toml",
           "bash",
           "dockerfile",
           "gitignore",
@@ -162,13 +163,22 @@ return {
   -- デバッグ
   {
     "mfussenegger/nvim-dap",
-    keys = { "<F5>", "<F10>", "<F11>", "<F12>" },
+    keys = { "<F5>", "<F9>", "<F10>", "<F11>", "<F12>" },
     config = function()
       local dap = require("dap")
       local xcodebuild_dap = require("xcodebuild.integrations.dap")
       xcodebuild_dap.setup()
 
       require("utils.signs").setup_dap()
+
+      -- rustaceanvim のように F キーを経ずに dap を読み込む経路でも UI が開くよう、dap-ui を一緒に読み込む
+      pcall(require, "dapui")
+
+      vim.keymap.set("n", "<F5>", dap.continue, { desc = "Debug: continue" })
+      vim.keymap.set("n", "<F9>", dap.toggle_breakpoint, { desc = "Debug: toggle breakpoint" })
+      vim.keymap.set("n", "<F10>", dap.step_over, { desc = "Debug: step over" })
+      vim.keymap.set("n", "<F11>", dap.step_into, { desc = "Debug: step into" })
+      vim.keymap.set("n", "<F12>", dap.step_out, { desc = "Debug: step out" })
 
       vim.keymap.set("n", "<leader>dc", dap.continue, { desc = "Continue" })
       vim.keymap.set("n", "<leader>dC", dap.run_to_cursor, { desc = "Run To Cursor" })

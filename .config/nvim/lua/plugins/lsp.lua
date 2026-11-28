@@ -28,6 +28,7 @@ return {
       require("mason-tool-installer").setup({
         ensure_installed = {
           "bash-language-server",
+          "codelldb",
           "csharpier",
           "goimports",
           "gopls",
@@ -54,7 +55,8 @@ return {
       local capabilities = cmp_nvim_lsp.default_capabilities()
 
       require("mason-lspconfig").setup({
-        automatic_enable = true,
+        -- rust-analyzer は rustaceanvim が起動する。ここでも有効にすると二重に attach する
+        automatic_enable = { exclude = { "rust_analyzer" } },
       })
 
       -- LSP共通の on_attach（Lspsaga が K, gd, rn を担当するため、ここでは補助的な設定のみ）

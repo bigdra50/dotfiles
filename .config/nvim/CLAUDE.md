@@ -37,7 +37,8 @@ init.lua
               ├── lsp.lua     - Mason、LSP、Formatter、Linter、補完
               ├── editor.lua  - Treesitter、Telescope、Git統合、デバッグ
               ├── ai.lua      - Claude Code IDE統合（claudecode.nvim、外部ターミナル運用）
-              └── go.lua      - Go固有設定
+              ├── go.lua      - Go固有設定
+              └── rust.lua    - Rust固有設定（rustaceanvim、crates.nvim、neotest）
 ```
 
 ### プラグイン設定の二層構造
@@ -59,7 +60,8 @@ init.lua
 ### LSP構成
 
 Mason経由で自動インストールするツールは次のとおり（`mason-tool-installer`で管理）。
-- `gopls`, `pyright`, `bash-language-server`, `netcoredbg`
+- `gopls`, `pyright`, `bash-language-server`, `netcoredbg`, `codelldb`
+- rust-analyzer: rustup のコンポーネント（`rustup component add rust-analyzer rust-src`）。Mason では入れず、rustaceanvim が起動する
 - Roslyn LSP（C#/Razor）: seblyng/roslyn.nvim
 - sourcekit-lsp: Swift用（visionOSシミュレータ対応コメントアウト有）
 - UPM LSP: Unityパッケージマニフェスト用カスタムLSP
@@ -69,6 +71,7 @@ Mason経由で自動インストールするツールは次のとおり（`mason
 - Python: ruff_format → ruff_organize_imports
 - C#: csharpier（`~/.dotnet/tools/csharpier`）
 - Swift: swiftformat
+- Rust: rust-analyzer 経由の rustfmt（conform の LSP フォールバック）
 
 ### 主要キーバインド
 
@@ -101,6 +104,30 @@ Mason経由で自動インストールするツールは次のとおり（`mason
 | `<leader>di` | ステップイン |
 | `<leader>do` | ステップアウト |
 | `<leader>b` | ブレークポイント切り替え |
+| `F5` | 続行（Rust バッファでセッションが無いときは debuggables を選ぶ） |
+| `F9` | ブレークポイント切り替え |
+| `F10` / `F11` / `F12` | ステップオーバー / ステップイン / ステップアウト |
+
+Rust バッファのキーバインド（rust.lua、バッファローカル）は次のとおり。
+
+| キー | 機能 |
+|------|------|
+| `<leader>ca` | code action（グループ表示） |
+| `<leader>re` | カーソル行のエラーコードの解説（`rustc --explain`） |
+| `<leader>rf` | カーソル行の診断の全文（cargo の出力と同じ形） |
+| `<leader>rr` / `<leader>rR` | カーソル下のターゲットを実行 / 一覧から選んで実行 |
+| `<leader>rd` / `<leader>rD` | カーソル下のターゲットをデバッグ / 一覧から選んでデバッグ |
+| `<leader>rt` | テストを選んで実行（neotest に結果を出す） |
+| `<leader>rm` | マクロを展開 |
+| `<leader>rc` / `<leader>rp` / `<leader>ro` | Cargo.toml / 親モジュール / docs.rs を開く |
+
+テスト（neotest）のキーバインドは次のとおり。
+
+| キー | 機能 |
+|------|------|
+| `<leader>tn` / `<leader>tf` / `<leader>ta` | カーソル下 / ファイル / 全部のテストを実行 |
+| `<leader>tl` / `<leader>td` / `<leader>tS` | 前回のテストを再実行 / カーソル下をデバッグ / 停止 |
+| `<leader>ts` / `<leader>to` / `<leader>tO` | サマリー / 出力 / 出力パネル |
 
 ### 特記事項
 
@@ -110,6 +137,8 @@ Mason経由で自動インストールするツールは次のとおり（`mason
 - Python環境: `~/.venvs/nvim/bin/python`を優先、なければuvプロジェクト
 - Snacks.nvim: dashboard、picker、notifier、image preview（wezterm）等を統合
 - Goファイルはinlay hintsがデフォルト有効
+- Rustファイルはinlay hintsとcode lensがデフォルト有効。暗黙のdrop、束縛モード、クロージャのキャプチャ、省略されたライフタイムも表示する
+- Rustのdap構成は自動で読み込まない（rustaceanvimの`dap.autoload_configurations = false`）。自動の読み込みは起動のたびに全ターゲットを`cargo build`する。その間に保存すると、clippyの診断を受け取れない場合がある
 - DAPのサインには通常のUnicode記号を使う。Neovim 0.12では表示内容の無いサインは記録されず、ブレークポイントも登録されない
 - 外部プロセス（Claude Code等）のファイル変更は1秒間隔のタイマー + フォーカス系イベントの`checktime`で自動反映（`utils/autocmd.lua`の`setup_external_file_reload`。非アクティブなペイン/タブでも反映される）
 - claudecode.nvimは`terminal.provider = "none"`。Claude CLIはWezTermの別ペインで起動し、`~/.claude/ide/<port>.lock`経由でWebSocket自動接続される

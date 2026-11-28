@@ -25,6 +25,7 @@ local plugin_modules = {
   require("plugins.ai"),
   require("plugins.go"),
   require("plugins.haskell"),
+  require("plugins.rust"),
 }
 
 for _, module in ipairs(plugin_modules) do
