@@ -110,5 +110,6 @@ Mason経由で自動インストールするツールは次のとおり（`mason
 - Python環境: `~/.venvs/nvim/bin/python`を優先、なければuvプロジェクト
 - Snacks.nvim: dashboard、picker、notifier、image preview（wezterm）等を統合
 - Goファイルはinlay hintsがデフォルト有効
+- DAPのサインには通常のUnicode記号を使う。Neovim 0.12では表示内容の無いサインは記録されず、ブレークポイントも登録されない
 - 外部プロセス（Claude Code等）のファイル変更は1秒間隔のタイマー + フォーカス系イベントの`checktime`で自動反映（`utils/autocmd.lua`の`setup_external_file_reload`。非アクティブなペイン/タブでも反映される）
 - claudecode.nvimは`terminal.provider = "none"`。Claude CLIはWezTermの別ペインで起動し、`~/.claude/ide/<port>.lock`経由でWebSocket自動接続される

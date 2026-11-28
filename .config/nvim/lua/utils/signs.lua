@@ -8,12 +8,14 @@ M.icons = {
     Hint = "󰠠 ",
     Info = " ",
   },
+  -- 空文字列にしない。Neovim 0.12 では表示する内容の無いサインが記録されず、nvim-dap のブレークポイントが登録されない。
+  -- Nerd Font の私用領域の文字は編集の途中で消えやすいため、通常の Unicode の記号を使う
   dap = {
-    Breakpoint = "",
-    BreakpointCondition = "",
-    BreakpointRejected = "",
-    Stopped = "",
-    LogPoint = "",
+    Breakpoint = "●",
+    BreakpointCondition = "◆",
+    BreakpointRejected = "○",
+    Stopped = "▶",
+    LogPoint = "◇",
   },
   git = {
     added = "",
