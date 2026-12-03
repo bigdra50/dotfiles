@@ -60,14 +60,11 @@ dependencies:
     - bigdra50/unilyze/src/Unilyze/Skills/refactor-loop
     # grill-me の本文は "Run a /grilling session." の 1 行なので、grilling が
     # 無いと動かない。片方だけ消さないこと。
-    # 自リポジトリと違い上流の更新は制御できないため #sha で pin する。
-    #
-    # 上流の v1.2.3 以降の grilling は、質問の見出しに太字を必須にしている。
-    # writing-style.md の「太字を使わない」とぶつかるので、この pin に留めている。
-    # `apm outdated -g` はこの 2 件を outdated と報告する。追従するときは上流の形式を
-    # 読んでから、この pin を手で書き換える。
-    - mattpocock/skills/skills/productivity/grilling#2ab958093e83e0ec752e6c1c5932da465bf23e0c
-    - mattpocock/skills/skills/productivity/grill-me#2ab958093e83e0ec752e6c1c5932da465bf23e0c
+    # 自リポジトリと違い上流の更新は制御できないため #sha で pin する (v1.3.2)。
+    # v1.2.3 以降の grilling は質問の見出しに太字を使う。writing-style.md の「太字を使わない」
+    # とはぶつかるが、grilling の出力に限って受け入れている。
+    - mattpocock/skills/skills/productivity/grilling#d1478fcb140db0b93c0c8df17bcfd311844749d0
+    - mattpocock/skills/skills/productivity/grill-me#d1478fcb140db0b93c0c8df17bcfd311844749d0
     - mizchi/skills/empirical-prompt-tuning
     - mizchi/skills/tech-article-reproducibility
     # explainer は explainer、explainer-book、first-reader の 3 スキルを持つ plugin bundle。
