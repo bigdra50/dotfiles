@@ -1,0 +1,11 @@
+{
+  "name": "pstack-assist",
+  "version": "0.1.0",
+  "description": "Runs pstack's Gemini seats through Cursor agent -p, watches whether Cursor can run them (login, CLI flags, model, API quota), and shows the active playbook, the seats and a guide above the prompt",
+  "types": "./types/index.d.ts",
+  "network": {
+    "hosts": [
+      "api2.cursor.sh"
+    ]
+  }
+}

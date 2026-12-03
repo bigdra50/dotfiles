@@ -42,7 +42,9 @@ PSTACK_ROOT = (
     Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "claude-pstack"
 )
 PSTACK_TREE = PSTACK_ROOT / "apm_modules/cursor/plugins/harness/pstack/claude-code"
+# Gemini の席の節は mods/pstack-assist が、日本語の文章の節は system-prompt.md が加える
 PSTACK_MARKERS = ("pstack の Gemini の席", "pstack モードの日本語の文章")
+PSTACK_TOOL = "mcp__pstack-assist__gemini_seat"
 
 
 def read_json(path: Path) -> dict[str, Any]:
@@ -288,9 +290,14 @@ class ClaudeVanillaE2ETest(unittest.TestCase):
                 # pstack モードは通常起動と同じ pstack を自分で読み込む
                 plugins = user_plugins() - ({"pstack"} if "pstack" in mode else set())
                 self.assertFalse(session.contributed_by(plugins))
-                self.assertEqual(
-                    set(session.mcp_servers().values()) - {"project"}, set()
-                )
+                # pstack モードの mod は、ツールを pstack-assist という MCP サーバーとして登録する
+                own = {"pstack-assist"} if "pstack" in mode else set()
+                servers = {
+                    name
+                    for name, source in session.mcp_servers().items()
+                    if source != "project" and name not in own
+                }
+                self.assertEqual(servers, set())
 
     def test_only_project_hooks_run(self) -> None:
         for mode, session in self.sessions.items():
@@ -351,6 +358,13 @@ class ClaudeVanillaE2ETest(unittest.TestCase):
 
     def test_pstack_loads_only_extra_skills_as_my(self) -> None:
         self.assertEqual(self.pstack().my_skills(), pstack_extra_skills())
+
+    def test_pstack_registers_gemini_seat_tool(self) -> None:
+        self.assertIn(PSTACK_TOOL, self.pstack().init.get("tools", []))
+        for mode, session in self.sessions.items():
+            if "pstack" not in mode:
+                with self.subTest(mode=mode):
+                    self.assertNotIn(PSTACK_TOOL, session.init.get("tools", []))
 
     def test_pstack_appends_system_prompt(self) -> None:
         for marker in PSTACK_MARKERS:

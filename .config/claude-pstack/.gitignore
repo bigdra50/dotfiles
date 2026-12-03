@@ -1,2 +1,4 @@
 apm_modules/
 .claude/
+# Claude Code が mod を読み込むたびに書く型定義
+mods/*/.claude-plugin/types/

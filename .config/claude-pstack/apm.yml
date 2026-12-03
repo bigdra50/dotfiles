@@ -1,4 +1,5 @@
-# claude-pstack（.config/zsh/plugins/claude-vanilla.zsh）が読むスキル。システムプロンプトに加える指示は system-prompt.md に置く。
+# claude-pstack（.config/zsh/plugins/claude-vanilla.zsh）が読むスキル。
+# システムプロンプトに加える指示は system-prompt.md に、Gemini の席のツールと進行の表示は mods/pstack-assist に置く。
 # 通常起動の ~/.apm とは別に管理する。追加・更新したら、このディレクトリで apm install を実行し、apm.lock.yaml をコミットする。
 # pstack は apm_modules のツリーをそのまま --plugin-dir で読む。.claude/skills へ平らに展開された分は使わない。
 name: claude-pstack

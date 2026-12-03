@@ -185,6 +185,11 @@ description = "Install the skills claude-pstack loads, pinned by .config/claude-
 dir = "{{config_root}}/.config/claude-pstack"
 run = "apm install --frozen"
 
+[tasks."claude-pstack:mod-test"]
+description = "Test the pstack-assist mod claude-pstack loads (claude plugin test)"
+dir = "{{config_root}}/.config/claude-pstack/mods/pstack-assist"
+run = "claude plugin test ."
+
 [tasks."claude-vanilla:e2e"]
 description = "Check what the real claude loads in each claude-vanilla mode (uses your auth and a little Haiku quota)"
 dir = "{{cwd}}"

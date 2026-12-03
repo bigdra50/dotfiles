@@ -310,6 +310,7 @@ class CombinedTest(ClaudeVanillaTestCase):
 
 
 PSTACK_TREE = Path("apm_modules/cursor/plugins/harness/pstack/claude-code")
+PSTACK_MOD = Path("mods/pstack-assist")
 
 
 class PstackTest(ClaudeVanillaTestCase):
@@ -358,9 +359,17 @@ class PstackTest(ClaudeVanillaTestCase):
         dirs = option_values(self.pstack_launch().args, "--plugin-dir")
         self.assertIn(str(self.pstack_root / PSTACK_TREE), dirs)
 
+    def test_loads_pstack_assist_mod(self) -> None:
+        dirs = option_values(self.pstack_launch().args, "--plugin-dir")
+        self.assertIn(str(self.pstack_root / PSTACK_MOD), dirs)
+
     def test_extra_skills_exclude_pstack_skills(self) -> None:
         dirs = option_values(self.pstack_launch().args, "--plugin-dir")
-        extras = [Path(d) for d in dirs if d != str(self.pstack_root / PSTACK_TREE)]
+        known = {
+            str(self.pstack_root / PSTACK_TREE),
+            str(self.pstack_root / PSTACK_MOD),
+        }
+        extras = [Path(d) for d in dirs if d not in known]
         self.assertEqual(len(extras), 1)
         manifest = json.loads(
             (extras[0] / ".claude-plugin" / "plugin.json").read_text()
