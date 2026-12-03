@@ -110,8 +110,7 @@
       "Bash(command -v:*)",
       "Bash(echo:*)",
       "Bash(printf:*)",
-      "Bash(write:/tmp/*)",
-      "Bash(agentdeck record:*)"
+      "Bash(write:/tmp/*)"
     ],
     "deny": [],
     "defaultMode": "auto",
@@ -124,44 +123,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "command -v agentdeck >/dev/null && agentdeck hook claude notify --type stop || true",
-            "timeout": 10,
-            "async": true
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
             "command": "command -v python3 >/dev/null 2>&1 && python3 ~/.claude/hooks/ja-reply-stop.py || true",
             "timeout": 10,
             "statusMessage": "返答が日本語かを確認"
-          }
-        ]
-      }
-    ],
-    "PermissionRequest": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "command -v agentdeck >/dev/null && agentdeck hook claude notify --type permission_prompt || true",
-            "timeout": 10,
-            "async": true
-          }
-        ]
-      }
-    ],
-    "Notification": [
-      {
-        "matcher": "idle_prompt",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "command -v agentdeck >/dev/null && agentdeck hook claude notify --type idle_prompt || true",
-            "timeout": 10,
-            "async": true
           }
         ]
       }
@@ -174,17 +138,6 @@
             "type": "command",
             "command": "bash ~/.claude/hooks/textlint-gh-body.sh",
             "timeout": 60
-          }
-        ]
-      },
-      {
-        "matcher": "AskUserQuestion",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "command -v agentdeck >/dev/null && agentdeck hook claude notify --type elicitation_dialog || true",
-            "timeout": 10,
-            "async": true
           }
         ]
       }
@@ -254,26 +207,6 @@
           {
             "type": "command",
             "command": "command -v session-topic-capture >/dev/null && session-topic-capture SessionEnd || true"
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "command -v agentdeck >/dev/null && agentdeck hook claude session-end || true",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "command -v agentdeck >/dev/null && agentdeck hook claude session-start || true",
-            "timeout": 10
           }
         ]
       }
