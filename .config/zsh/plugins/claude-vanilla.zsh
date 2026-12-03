@@ -13,19 +13,22 @@
 #   python3 -m unittest scripts/tests/test_claude_vanilla.py            # 渡す引数の組み立て
 #   CLAUDE_VANILLA_E2E=1 python3 -m unittest scripts/tests/test_claude_vanilla_e2e.py  # 実際に読み込まれる内容
 
-# claude-vanilla [--skills] [--project] [claude の引数...]
+# claude-vanilla [--skills] [--project] [--pstack] [claude の引数...]
 #   指定なし   素の状態（公式の --safe-mode）
-#   --skills   素の状態に ~/.claude/skills のスキルだけ足す（名前に my: が付く）
+#   --skills   素の状態に ~/.claude/skills のスキルだけ加える（名前に my: が付く）
 #   --project  個人の資産を外し、リポジトリの共有設定（CLAUDE.md、AGENTS.md、.claude/、.mcp.json）だけ読む
+#   --pstack   ~/.config/claude-pstack の apm が展開した pstack と追加スキル（名前に my: が付く）を読み、
+#              system-prompt.md をシステムプロンプトの末尾に加える。--skills とは併用できない
 #   それ以外の引数は claude へ渡す（例: claude-vanilla --skills --dangerously-skip-permissions -c）
 claude-vanilla() {
     emulate -L zsh
-    local skills=0 project=0
+    local skills=0 project=0 pstack=0
     local -a pass
     while (($#)); do
         case $1 in
             --skills) skills=1 ;;
             --project) project=1 ;;
+            --pstack) pstack=1 ;;
             --)
                 pass+=("$@")
                 break
@@ -35,9 +38,22 @@ claude-vanilla() {
         shift
     done
 
+    # どちらも my という名前のプラグインを作るので、同時には読めない
+    if ((skills && pstack)); then
+        print -u2 "claude-vanilla: --skills と --pstack は併用できない。pstack モードのスキルは ~/.config/claude-pstack/apm.yml で決める"
+        return 2
+    fi
+
+    local pstack_root=${XDG_CONFIG_HOME:-$HOME/.config}/claude-pstack
+    local pstack_tree=$pstack_root/apm_modules/cursor/plugins/harness/pstack/claude-code
+    if ((pstack)) && [[ ! -f $pstack_tree/.claude-plugin/plugin.json ]]; then
+        print -u2 "claude-vanilla: pstack が展開されていない。先に (cd $pstack_root && apm install --frozen) を実行する"
+        return 1
+    fi
+
     # 素の状態は公式の safe mode に任せる。
     # 無効化する対象は Anthropic 側が保守するので、資産の種類が増えても漏れない。
-    if ((!skills && !project)); then
+    if ((!skills && !project && !pstack)); then
         claude --safe-mode "${pass[@]}"
         return
     fi
@@ -61,10 +77,32 @@ claude-vanilla() {
     if prefs=$(_claude_vanilla_prefs "$config" "$cache"); then
         opts+=(--settings "$prefs")
     fi
+    local -a off
     if ((skills)); then
-        opts+=(--plugin-dir "$(_claude_vanilla_skills_plugin "$config" "$cache")")
+        # 通常起動で skillOverrides により off にしているスキルは、ここでも外す
+        if [[ -r $config/settings.json ]]; then
+            off=(${(f)"$(jq -r '.skillOverrides // {} | to_entries[] | select(.value == "off") | .key' \
+                "$config/settings.json")"})
+        fi
+        opts+=(--plugin-dir "$(_claude_vanilla_skills_plugin "$cache/skills-plugin" "$config/skills" "${off[@]}")")
+    fi
+    if ((pstack)); then
+        # apm は pstack のスキルも .claude/skills へ平らに展開する。
+        # そちらは相対リンクの先（docs/）を持たないので、pstack は apm_modules のツリーから読み、
+        # .claude/skills からは pstack のスキルを外した残りだけを my として加える
+        off=("$pstack_tree"/skills/*(N-/:t))
+        opts+=(--plugin-dir "$pstack_tree")
+        opts+=(--plugin-dir "$(_claude_vanilla_skills_plugin "$cache/pstack-extras-plugin" "$pstack_root/.claude/skills" "${off[@]}")")
+        opts+=(--append-system-prompt-file "$pstack_root/system-prompt.md")
     fi
     env "${envs[@]}" claude "${opts[@]}" "${pass[@]}"
+}
+
+# claude-pstack [claude の引数...]
+#   pstack の効果を自前の資産と切り分けて試す起動モード。claude-vanilla --project --pstack に、
+#   pstack の control-ui が使えるよう Claude in Chrome を有効にして起動する（--no-chrome を渡せば切れる）
+claude-pstack() {
+    claude-vanilla --project --pstack --chrome "$@"
 }
 
 # 個人の settings.json から、プロンプトや拡張を持ち込むキーを除いた写しを作り、そのパスを返す。
@@ -85,23 +123,20 @@ _claude_vanilla_prefs() {
     print -r -- "$dst"
 }
 
-# ~/.claude/skills を --plugin-dir で渡せるプラグインに包み、そのパスを返す。
-# 読み込み元からユーザー設定を外すとユーザースキルも読まれなくなるため、プラグインとして足し直す。
+# _claude_vanilla_skills_plugin <プラグインの置き場> <スキルのディレクトリ> [外すスキル名...]
+# スキルのディレクトリを --plugin-dir で渡せる my という名前のプラグインに包み、そのパスを返す。
+# 読み込み元からユーザー設定を外すとユーザースキルも読まれなくなるため、プラグインとして加え直す。
 _claude_vanilla_skills_plugin() {
     emulate -L zsh
-    local config=$1 root=$2/skills-plugin
+    local root=$1 skills=$2
+    shift 2
+    local -a off=("$@")
     local dir=$root/skills src name link
-    local -a off
     local -A want
     mkdir -p "$root/.claude-plugin" "$dir"
-    print -r -- '{"name": "my", "description": "~/.claude/skills wrapped by claude-vanilla"}' \
+    print -r -- '{"name": "my", "description": "skills wrapped by claude-vanilla"}' \
         >"$root/.claude-plugin/plugin.json"
-    # 通常起動で skillOverrides により off にしているスキルは、ここでも外す
-    if [[ -r $config/settings.json ]]; then
-        off=(${(f)"$(jq -r '.skillOverrides // {} | to_entries[] | select(.value == "off") | .key' \
-            "$config/settings.json")"})
-    fi
-    for src in "$config"/skills/*(N-/); do
+    for src in "$skills"/*(N-/); do
         name=${src:t}
         [[ -f $src/SKILL.md ]] || continue
         ((${off[(Ie)$name]})) && continue

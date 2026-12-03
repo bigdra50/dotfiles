@@ -37,6 +37,13 @@ PROJECT_SKILL = "e2e-project-skill"
 PROJECT_AGENT = "e2e-project-agent"
 PROJECT_MCP = "e2e-project-mcp"
 
+# claude-pstack が読む apm の展開先（.config/claude-pstack）
+PSTACK_ROOT = (
+    Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "claude-pstack"
+)
+PSTACK_TREE = PSTACK_ROOT / "apm_modules/cursor/plugins/harness/pstack/claude-code"
+PSTACK_MARKERS = ("pstack の Gemini の席", "pstack モードの日本語の文章")
+
 
 def read_json(path: Path) -> dict[str, Any]:
     try:
@@ -84,6 +91,13 @@ def user_agents() -> set[str]:
 def user_plugins() -> set[str]:
     enabled = user_settings().get("enabledPlugins", {})
     return {key.split("@")[0] for key, on in enabled.items() if on}
+
+
+def pstack_extra_skills() -> set[str]:
+    """claude-pstack が my として加えるスキル（apm の展開先から pstack の分を除く）。"""
+    pstack = {p.parent.name for p in PSTACK_TREE.glob("skills/*/SKILL.md")}
+    deployed = {p.parent.name for p in PSTACK_ROOT.glob(".claude/skills/*/SKILL.md")}
+    return deployed - pstack
 
 
 @dataclass(frozen=True)
@@ -191,6 +205,9 @@ class ClaudeVanillaE2ETest(unittest.TestCase):
             "project": cls.launch("--project"),
             "project+skills": cls.launch("--project", "--skills"),
         }
+        # pstack は apm install を済ませたマシンでだけ確かめる
+        if (PSTACK_TREE / ".claude-plugin" / "plugin.json").is_file():
+            cls.sessions["project+pstack"] = cls.launch("--project", "--pstack")
 
     @classmethod
     def tearDownClass(cls) -> None:
@@ -268,7 +285,9 @@ class ClaudeVanillaE2ETest(unittest.TestCase):
                 self.assertNotIn("# auto memory", session.system_prompt())
                 self.assertFalse(user_skills() & session.skills())
                 self.assertFalse(user_agents() & session.agents())
-                self.assertFalse(session.contributed_by(user_plugins()))
+                # pstack モードは通常起動と同じ pstack を自分で読み込む
+                plugins = user_plugins() - ({"pstack"} if "pstack" in mode else set())
+                self.assertFalse(session.contributed_by(plugins))
                 self.assertEqual(
                     set(session.mcp_servers().values()) - {"project"}, set()
                 )
@@ -310,9 +329,37 @@ class ClaudeVanillaE2ETest(unittest.TestCase):
         if not expected:
             self.skipTest("no user skills")
         for mode, session in self.sessions.items():
+            if "pstack" in mode:
+                continue
             with self.subTest(mode=mode):
                 wanted = expected if mode.endswith("skills") else set()
                 self.assertEqual(session.my_skills(), wanted)
+
+    # ここから下は pstack モードだけが読むもの
+
+    def pstack(self) -> Session:
+        session = self.sessions.get("project+pstack")
+        if session is None:
+            self.skipTest(f"pstack is not installed under {PSTACK_ROOT}")
+        return session
+
+    def test_pstack_loads_pstack(self) -> None:
+        session = self.pstack()
+        self.assertIn("pstack:poteto-mode", session.skills())
+        self.assertIn("pstack:poteto-agent", session.agents())
+        self.assertIn("pstack:comment-sicko", session.agents())
+
+    def test_pstack_loads_only_extra_skills_as_my(self) -> None:
+        self.assertEqual(self.pstack().my_skills(), pstack_extra_skills())
+
+    def test_pstack_appends_system_prompt(self) -> None:
+        for marker in PSTACK_MARKERS:
+            self.assertIn(marker, self.pstack().system_prompt())
+        for mode, session in self.sessions.items():
+            if "pstack" not in mode:
+                with self.subTest(mode=mode):
+                    for marker in PSTACK_MARKERS:
+                        self.assertNotIn(marker, session.system_prompt())
 
 
 if __name__ == "__main__":

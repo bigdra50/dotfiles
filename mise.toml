@@ -180,6 +180,11 @@ uvx mypy --strict scripts/tests/test_claude_vanilla.py scripts/tests/test_claude
 python -m unittest scripts/tests/test_claude_vanilla.py
 """
 
+[tasks."claude-pstack:install"]
+description = "Install the skills claude-pstack loads, pinned by .config/claude-pstack/apm.lock.yaml"
+dir = "{{config_root}}/.config/claude-pstack"
+run = "apm install --frozen"
+
 [tasks."claude-vanilla:e2e"]
 description = "Check what the real claude loads in each claude-vanilla mode (uses your auth and a little Haiku quota)"
 dir = "{{cwd}}"

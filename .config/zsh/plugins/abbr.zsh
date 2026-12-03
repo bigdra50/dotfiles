@@ -47,6 +47,7 @@ abbr -S -q add c="claude"
 abbr -S -q add yolo="claude --dangerously-skip-permissions"
 abbr -S -q add vanilla="claude-vanilla"
 abbr -S -q add vyolo="claude-vanilla --dangerously-skip-permissions"
+abbr -S -q add pstack="claude-pstack"
 abbr -S -q add cccommit="~/bin/cccommit.sh"
 }
 

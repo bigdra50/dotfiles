@@ -1,0 +1,16 @@
+# claude-pstack（.config/zsh/plugins/claude-vanilla.zsh）が読むスキル。システムプロンプトに加える指示は system-prompt.md に置く。
+# 通常起動の ~/.apm とは別に管理する。追加・更新したら、このディレクトリで apm install を実行し、apm.lock.yaml をコミットする。
+# pstack は apm_modules のツリーをそのまま --plugin-dir で読む。.claude/skills へ平らに展開された分は使わない。
+name: claude-pstack
+version: 1.0.0
+description: Skills loaded by claude-pstack
+targets:
+  - claude
+dependencies:
+  apm:
+    - cursor/plugins/harness/pstack/claude-code#ee0b0d82edfc0b352f78943a4703b7866d0f98e6
+    # pstack の poteto-mode が cursor-team-kit から呼ぶスキル
+    - cursor/plugins/cursor-team-kit/skills/deslop#ee0b0d82edfc0b352f78943a4703b7866d0f98e6
+    - cursor/plugins/cursor-team-kit/skills/control-cli#ee0b0d82edfc0b352f78943a4703b7866d0f98e6
+    - cursor/plugins/cursor-team-kit/skills/control-ui#ee0b0d82edfc0b352f78943a4703b7866d0f98e6
+    - nanaism/yomiyasu/skills/yomiyasu#3979c750b5e1fe9892bd47bb354f0fb51d534ff2

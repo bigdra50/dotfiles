@@ -72,12 +72,19 @@ class Launch:
     args: list[str]
     env: dict[str, str]
     stdout: str
+    stderr: str
+    called: bool
 
 
 def option_value(args: list[str], name: str) -> str:
     """`--name value` の value を返す。無ければ AssertionError。"""
     assert name in args, f"{name} not in {args}"
     return args[args.index(name) + 1]
+
+
+def option_values(args: list[str], name: str) -> list[str]:
+    """`--name value` が何度も現れるとき、その value を順に返す。"""
+    return [args[i + 1] for i, arg in enumerate(args[:-1]) if arg == name]
 
 
 @unittest.skipUnless(shutil.which("zsh") and shutil.which("jq"), "needs zsh and jq")
@@ -91,6 +98,7 @@ class ClaudeVanillaTestCase(unittest.TestCase):
         self.cache = self.root / "cache"
         self.stub_dir = self.root / "stub"
         self.out = self.root / "claude-call.json"
+        self.xdg_config = self.root / "xdg-config"
         self.config.mkdir(parents=True)
         self.stub_dir.mkdir()
         stub = self.stub_dir / "claude"
@@ -118,6 +126,7 @@ class ClaudeVanillaTestCase(unittest.TestCase):
             "HOME": str(self.home),
             "PATH": f"{self.stub_dir}{os.pathsep}{os.environ['PATH']}",
             "XDG_CACHE_HOME": str(self.cache),
+            "XDG_CONFIG_HOME": str(self.xdg_config),
             "CLAUDE_STUB_OUT": str(self.out),
             "CLAUDE_STUB_EXIT": str(exit_code),
         }
@@ -137,6 +146,8 @@ class ClaudeVanillaTestCase(unittest.TestCase):
             args=call.get("args", []),
             env=call.get("env", {}),
             stdout=proc.stdout,
+            stderr=proc.stderr,
+            called=bool(call),
         )
 
     def launch(self, *args: str, exit_code: int = 0) -> Launch:
@@ -296,6 +307,92 @@ class CombinedTest(ClaudeVanillaTestCase):
         first = self.launch("--skills", "--project").args
         second = self.launch("--project", "--skills").args
         self.assertEqual(first, second)
+
+
+PSTACK_TREE = Path("apm_modules/cursor/plugins/harness/pstack/claude-code")
+
+
+class PstackTest(ClaudeVanillaTestCase):
+    """--pstack は ~/.config/claude-pstack の apm が展開した pstack と追加スキルを読む。"""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.pstack_root = self.xdg_config / "claude-pstack"
+        tree = self.pstack_root / PSTACK_TREE
+        (tree / ".claude-plugin").mkdir(parents=True)
+        (tree / ".claude-plugin" / "plugin.json").write_text('{"name": "pstack"}')
+        deployed = self.pstack_root / ".claude" / "skills"
+        # apm は pstack のスキルも .claude/skills へ展開する。追加スキルと混ざって並ぶ
+        for name in ("poteto-mode", "tdd"):
+            for base in (tree / "skills", deployed):
+                (base / name).mkdir(parents=True)
+                (base / name / "SKILL.md").write_text(f"---\nname: {name}\n---\n")
+        (deployed / "yomiyasu").mkdir()
+        (deployed / "yomiyasu" / "SKILL.md").write_text("---\nname: yomiyasu\n---\n")
+        (self.pstack_root / "system-prompt.md").write_text("MARKER_PROMPT\n")
+
+    def pstack_launch(self, *args: str) -> Launch:
+        return self.launch("--project", "--pstack", *args)
+
+    def test_claude_pstack_is_project_with_pstack_and_chrome(self) -> None:
+        expected = self.pstack_launch("--chrome", "-c").args
+        actual = self.run_zsh('claude-pstack "$@"', "-c").args
+        self.assertEqual(actual, expected)
+
+    def test_claude_pstack_enables_chrome_but_lets_user_turn_it_off(self) -> None:
+        # claude は同じオプションの後勝ち
+        args = self.run_zsh('claude-pstack "$@"').args
+        self.assertLess(args.index("--no-chrome"), args.index("--chrome"))
+        args = self.run_zsh('claude-pstack "$@"', "--no-chrome").args
+        self.assertEqual(args[-1], "--no-chrome")
+
+    def test_loads_repository_settings_but_not_personal_assets(self) -> None:
+        launch = self.pstack_launch()
+        self.assertEqual(option_value(launch.args, "--setting-sources"), "project")
+        self.assertNotIn("CLAUDE_CODE_DISABLE_CLAUDE_MDS", launch.env)
+        self.assertEqual(launch.env.get("CLAUDE_CODE_DISABLE_AUTO_MEMORY"), "1")
+        self.assertEqual(launch.env.get("ENABLE_CLAUDEAI_MCP_SERVERS"), "false")
+        self.assertEqual(set(self.carried_settings(launch)), CARRIED_KEYS)
+
+    def test_loads_pstack_from_apm_tree(self) -> None:
+        dirs = option_values(self.pstack_launch().args, "--plugin-dir")
+        self.assertIn(str(self.pstack_root / PSTACK_TREE), dirs)
+
+    def test_extra_skills_exclude_pstack_skills(self) -> None:
+        dirs = option_values(self.pstack_launch().args, "--plugin-dir")
+        extras = [Path(d) for d in dirs if d != str(self.pstack_root / PSTACK_TREE)]
+        self.assertEqual(len(extras), 1)
+        manifest = json.loads(
+            (extras[0] / ".claude-plugin" / "plugin.json").read_text()
+        )
+        self.assertEqual(manifest["name"], "my")
+        names = sorted(p.name for p in (extras[0] / "skills").iterdir())
+        self.assertEqual(names, ["yomiyasu"])
+        self.assertTrue(extras[0].is_relative_to(self.cache / "claude-vanilla"))
+
+    def test_appends_system_prompt(self) -> None:
+        launch = self.pstack_launch()
+        self.assertEqual(
+            option_value(launch.args, "--append-system-prompt-file"),
+            str(self.pstack_root / "system-prompt.md"),
+        )
+
+    def test_passes_other_arguments_after_own_options(self) -> None:
+        launch = self.launch("-c", "--pstack", "--project", "--chrome")
+        self.assertEqual(launch.args[-2:], ["-c", "--chrome"])
+        self.assertNotIn("--pstack", launch.args)
+
+    def test_fails_without_apm_install(self) -> None:
+        shutil.rmtree(self.pstack_root / "apm_modules")
+        launch = self.run_zsh('claude-pstack "$@"')
+        self.assertNotEqual(launch.returncode, 0)
+        self.assertFalse(launch.called)
+        self.assertIn("apm install", launch.stderr)
+
+    def test_rejects_skills_with_pstack(self) -> None:
+        launch = self.run_zsh('claude-vanilla "$@"', "--pstack", "--skills")
+        self.assertEqual(launch.returncode, 2)
+        self.assertFalse(launch.called)
 
 
 if __name__ == "__main__":
