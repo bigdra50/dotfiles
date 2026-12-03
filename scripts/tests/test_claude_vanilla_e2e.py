@@ -60,6 +60,19 @@ def user_skills() -> set[str]:
     }
 
 
+def user_invocable(names: set[str]) -> set[str]:
+    """init の skills 欄に載るスキル。`user-invocable: false` のスキルは載らない。"""
+    return {
+        name
+        for name in names
+        if not re.search(
+            r"^user-invocable:\s*false\s*$",
+            (CONFIG / "skills" / name / "SKILL.md").read_text(),
+            re.MULTILINE,
+        )
+    }
+
+
 def user_agents() -> set[str]:
     names = set()
     for path in CONFIG.glob("agents/*.md"):
@@ -293,7 +306,7 @@ class ClaudeVanillaE2ETest(unittest.TestCase):
                 self.assertEqual(PROJECT_MCP in session.mcp_servers(), loaded)
 
     def test_user_skills_load_only_with_skills(self) -> None:
-        expected = user_skills()
+        expected = user_invocable(user_skills())
         if not expected:
             self.skipTest("no user skills")
         for mode, session in self.sessions.items():
