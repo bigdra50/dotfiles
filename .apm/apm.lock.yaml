@@ -1,5 +1,5 @@
 lockfile_version: '1'
-generated_at: '2026-11-22T05:50:22.589863+00:00'
+generated_at: '2026-12-03T04:28:29.795430+00:00'
 apm_version: 0.28.0
 dependencies:
 - repo_url: bigdra50/skills
@@ -797,56 +797,54 @@ dependencies:
     .claude/skills/grilling/agents/openai.yaml: sha256:cf29b9a8dbf35a58a908a6ca4f64dcd86c2b2130291eee0a78b9f706b138825b
   content_hash: sha256:1f05b0ffe26fb4d4457e3e40b41ec2f3e379ae2d6877613240bc6ffef5f7f338
 - repo_url: minorun365/minorun-marp-skill
-  name: slide-design-dark
+  name: minorun-marp
   host: github.com
-  resolved_commit: c6b20bbb8a1f2d2059e3764e2acd539c312785e4
+  resolved_commit: 9d8495be7c628643b87c971f6f658f428d6e448d
   version: unknown
-  virtual_path: skills/slide-design-dark
+  virtual_path: skills/minorun-marp
   is_virtual: true
   package_type: claude_skill
   deployed_files:
-  - .agents/skills/slide-design-dark
-  - .agents/skills/slide-design-dark/SKILL.md
-  - .claude/skills/slide-design-dark
-  - .claude/skills/slide-design-dark/SKILL.md
+  - .agents/skills/minorun-marp
+  - .agents/skills/minorun-marp/SKILL.md
+  - .agents/skills/minorun-marp/references/figures.md
+  - .agents/skills/minorun-marp/references/inspection.md
+  - .agents/skills/minorun-marp/references/lecture.md
+  - .agents/skills/minorun-marp/references/reuse-and-revise.md
+  - .agents/skills/minorun-marp/references/story.md
+  - .agents/skills/minorun-marp/references/theme-glass.md
+  - .agents/skills/minorun-marp/references/timing.md
+  - .agents/skills/minorun-marp/references/wording.md
+  - .claude/skills/minorun-marp
+  - .claude/skills/minorun-marp/SKILL.md
+  - .claude/skills/minorun-marp/references/figures.md
+  - .claude/skills/minorun-marp/references/inspection.md
+  - .claude/skills/minorun-marp/references/lecture.md
+  - .claude/skills/minorun-marp/references/reuse-and-revise.md
+  - .claude/skills/minorun-marp/references/story.md
+  - .claude/skills/minorun-marp/references/theme-glass.md
+  - .claude/skills/minorun-marp/references/timing.md
+  - .claude/skills/minorun-marp/references/wording.md
   deployed_file_hashes:
-    .agents/skills/slide-design-dark/SKILL.md: sha256:4a24aa475fb40d8dd97e3b7fc4c5f91d8f898a174df79551f021f18233664b53
-    .claude/skills/slide-design-dark/SKILL.md: sha256:4a24aa475fb40d8dd97e3b7fc4c5f91d8f898a174df79551f021f18233664b53
-  content_hash: sha256:16d1b082f1b71633165780ad4e2fb88b228dffe41b6b6fe6676f4fba23eb3fa4
-- repo_url: minorun365/minorun-marp-skill
-  name: slide-figures
-  host: github.com
-  resolved_commit: c6b20bbb8a1f2d2059e3764e2acd539c312785e4
-  version: unknown
-  virtual_path: skills/slide-figures
-  is_virtual: true
-  package_type: claude_skill
-  deployed_files:
-  - .agents/skills/slide-figures
-  - .agents/skills/slide-figures/SKILL.md
-  - .claude/skills/slide-figures
-  - .claude/skills/slide-figures/SKILL.md
-  deployed_file_hashes:
-    .agents/skills/slide-figures/SKILL.md: sha256:22ab3876ad2a304b6e88fbd9c7f85f7e1b76bb5eb461707fbcd1d6403da44d95
-    .claude/skills/slide-figures/SKILL.md: sha256:22ab3876ad2a304b6e88fbd9c7f85f7e1b76bb5eb461707fbcd1d6403da44d95
-  content_hash: sha256:561b8a3192139e5caa078938a82f7f9e86907bb05953d88ac5cdf1b413ff5ae1
-- repo_url: minorun365/minorun-marp-skill
-  name: slide-story
-  host: github.com
-  resolved_commit: c6b20bbb8a1f2d2059e3764e2acd539c312785e4
-  version: unknown
-  virtual_path: skills/slide-story
-  is_virtual: true
-  package_type: claude_skill
-  deployed_files:
-  - .agents/skills/slide-story
-  - .agents/skills/slide-story/SKILL.md
-  - .claude/skills/slide-story
-  - .claude/skills/slide-story/SKILL.md
-  deployed_file_hashes:
-    .agents/skills/slide-story/SKILL.md: sha256:684f8e1e1ca33f30e7d7463a3e8589a7222026ab3a02b776d17104575adcac60
-    .claude/skills/slide-story/SKILL.md: sha256:684f8e1e1ca33f30e7d7463a3e8589a7222026ab3a02b776d17104575adcac60
-  content_hash: sha256:0fb3fa9acf8b6bb31fdadb5520a85609c7454394bb0a007cfa3ddd6dd3b0919f
+    .agents/skills/minorun-marp/SKILL.md: sha256:1d6b0609af8a7aa6d527ab7351e0d593e73c4c9b013c1b0a1c979ef94b4abfb8
+    .agents/skills/minorun-marp/references/figures.md: sha256:491552c49c3749378589e142adca838d74c4ee8fa5e9f32c778a7177337cd9df
+    .agents/skills/minorun-marp/references/inspection.md: sha256:451b3e9703abace85f4ff8331b8188dd50b23990e36f8959f2e406a0c7fd6b0a
+    .agents/skills/minorun-marp/references/lecture.md: sha256:0e0411ae820ef93ed0283aa1c3ff19190fd371687c27df297fd4c673c0eaf5ea
+    .agents/skills/minorun-marp/references/reuse-and-revise.md: sha256:185297fdd269fa072eb786a035ffe0c76a933e702943fea28441356b6549b549
+    .agents/skills/minorun-marp/references/story.md: sha256:712f5c3c12887bfaa39900f8eae4b8e3701ef32d66bc3df94631c2bfa9a77d8d
+    .agents/skills/minorun-marp/references/theme-glass.md: sha256:74df4ef97afe69b6abd370d3deec1e6e5da7814f4e03ed6d464cabd2fecac5a1
+    .agents/skills/minorun-marp/references/timing.md: sha256:fbfb13a94ca4bc9744d05717b218686ca18016c16cc751b6e60e206ad699dab2
+    .agents/skills/minorun-marp/references/wording.md: sha256:17abcbcd4c9b4bc9e4a9208e023690945a21a7b77c77435c13677dc9104b7a94
+    .claude/skills/minorun-marp/SKILL.md: sha256:1d6b0609af8a7aa6d527ab7351e0d593e73c4c9b013c1b0a1c979ef94b4abfb8
+    .claude/skills/minorun-marp/references/figures.md: sha256:491552c49c3749378589e142adca838d74c4ee8fa5e9f32c778a7177337cd9df
+    .claude/skills/minorun-marp/references/inspection.md: sha256:451b3e9703abace85f4ff8331b8188dd50b23990e36f8959f2e406a0c7fd6b0a
+    .claude/skills/minorun-marp/references/lecture.md: sha256:0e0411ae820ef93ed0283aa1c3ff19190fd371687c27df297fd4c673c0eaf5ea
+    .claude/skills/minorun-marp/references/reuse-and-revise.md: sha256:185297fdd269fa072eb786a035ffe0c76a933e702943fea28441356b6549b549
+    .claude/skills/minorun-marp/references/story.md: sha256:712f5c3c12887bfaa39900f8eae4b8e3701ef32d66bc3df94631c2bfa9a77d8d
+    .claude/skills/minorun-marp/references/theme-glass.md: sha256:74df4ef97afe69b6abd370d3deec1e6e5da7814f4e03ed6d464cabd2fecac5a1
+    .claude/skills/minorun-marp/references/timing.md: sha256:fbfb13a94ca4bc9744d05717b218686ca18016c16cc751b6e60e206ad699dab2
+    .claude/skills/minorun-marp/references/wording.md: sha256:17abcbcd4c9b4bc9e4a9208e023690945a21a7b77c77435c13677dc9104b7a94
+  content_hash: sha256:17ab9756abcba5d01cd7b8911a84570b83df1a0e448d20964497e658dbfe7c1c
 - repo_url: mizchi/explainer
   name: explainer
   host: github.com
@@ -1074,8 +1072,8 @@ dependencies:
 - repo_url: nanaism/yomiyasu
   name: yomiyasu
   host: github.com
-  resolved_commit: 8be3ef6e0e668f14cae30c3da6b0c20b95b2179f
-  resolved_ref: 8be3ef6e0e668f14cae30c3da6b0c20b95b2179f
+  resolved_commit: 3979c750b5e1fe9892bd47bb354f0fb51d534ff2
+  resolved_ref: 3979c750b5e1fe9892bd47bb354f0fb51d534ff2
   version: unknown
   virtual_path: skills/yomiyasu
   is_virtual: true
@@ -1088,6 +1086,7 @@ dependencies:
   - .agents/skills/yomiyasu/UNICODE-LICENSE.txt
   - .agents/skills/yomiyasu/assets/algo-artis.png
   - .agents/skills/yomiyasu/references/audience.md
+  - .agents/skills/yomiyasu/references/calques.md
   - .agents/skills/yomiyasu/references/doc-types/article.md
   - .agents/skills/yomiyasu/references/doc-types/essay.md
   - .agents/skills/yomiyasu/references/doc-types/formal.md
@@ -1099,6 +1098,7 @@ dependencies:
   - .agents/skills/yomiyasu/references/doc-types/pr.md
   - .agents/skills/yomiyasu/references/doc-types/promo.md
   - .agents/skills/yomiyasu/references/doc-types/proposal.md
+  - .agents/skills/yomiyasu/references/doc-types/script.md
   - .agents/skills/yomiyasu/references/doc-types/slides.md
   - .agents/skills/yomiyasu/references/domains/business.md
   - .agents/skills/yomiyasu/references/domains/essay.md
@@ -1110,7 +1110,10 @@ dependencies:
   - .agents/skills/yomiyasu/references/lists/feelings.txt
   - .agents/skills/yomiyasu/references/lists/hedges.txt
   - .agents/skills/yomiyasu/references/lists/intensifiers.txt
+  - .agents/skills/yomiyasu/references/lists/katakana-terms.txt
   - .agents/skills/yomiyasu/references/lists/nominalization.txt
+  - .agents/skills/yomiyasu/references/lists/renyo-nouns.txt
+  - .agents/skills/yomiyasu/references/lists/thin-evaluation.txt
   - .agents/skills/yomiyasu/references/persona.md
   - .agents/skills/yomiyasu/references/rephrase-test.md
   - .agents/skills/yomiyasu/references/review-points.md
@@ -1121,12 +1124,12 @@ dependencies:
   - .agents/skills/yomiyasu/scripts/yomiyasu_hook.py
   - .agents/skills/yomiyasu/scripts/yomiyasu_lint.py
   - .claude/skills/yomiyasu
-  - .claude/skills/yomiyasu/.codex-plugin/plugin.json
   - .claude/skills/yomiyasu/LICENSE
   - .claude/skills/yomiyasu/SKILL.md
   - .claude/skills/yomiyasu/UNICODE-LICENSE.txt
   - .claude/skills/yomiyasu/assets/algo-artis.png
   - .claude/skills/yomiyasu/references/audience.md
+  - .claude/skills/yomiyasu/references/calques.md
   - .claude/skills/yomiyasu/references/doc-types/article.md
   - .claude/skills/yomiyasu/references/doc-types/essay.md
   - .claude/skills/yomiyasu/references/doc-types/formal.md
@@ -1138,6 +1141,7 @@ dependencies:
   - .claude/skills/yomiyasu/references/doc-types/pr.md
   - .claude/skills/yomiyasu/references/doc-types/promo.md
   - .claude/skills/yomiyasu/references/doc-types/proposal.md
+  - .claude/skills/yomiyasu/references/doc-types/script.md
   - .claude/skills/yomiyasu/references/doc-types/slides.md
   - .claude/skills/yomiyasu/references/domains/business.md
   - .claude/skills/yomiyasu/references/domains/essay.md
@@ -1149,7 +1153,10 @@ dependencies:
   - .claude/skills/yomiyasu/references/lists/feelings.txt
   - .claude/skills/yomiyasu/references/lists/hedges.txt
   - .claude/skills/yomiyasu/references/lists/intensifiers.txt
+  - .claude/skills/yomiyasu/references/lists/katakana-terms.txt
   - .claude/skills/yomiyasu/references/lists/nominalization.txt
+  - .claude/skills/yomiyasu/references/lists/renyo-nouns.txt
+  - .claude/skills/yomiyasu/references/lists/thin-evaluation.txt
   - .claude/skills/yomiyasu/references/persona.md
   - .claude/skills/yomiyasu/references/rephrase-test.md
   - .claude/skills/yomiyasu/references/review-points.md
@@ -1162,87 +1169,96 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/yomiyasu/.codex-plugin/plugin.json: sha256:b26d6af9532a22e6ca8d825196a4816fee3ca0a06458419f5427d5252a856318
     .agents/skills/yomiyasu/LICENSE: sha256:79d802f15bc8caf67f1a83c1bdbe214ccb41a0a0275f9046b329b89c65ee1fca
-    .agents/skills/yomiyasu/SKILL.md: sha256:9895ca044c20d7d186700ac69e0235ed1758a38f2cb500ef7776a65f620e56a4
+    .agents/skills/yomiyasu/SKILL.md: sha256:e12341e6a5ca956be2589cfcd5fa5675913add02ddd168c5d5cd04f0b22fb709
     .agents/skills/yomiyasu/UNICODE-LICENSE.txt: sha256:e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96
     .agents/skills/yomiyasu/assets/algo-artis.png: sha256:57c7c204d43d0e2873e3b61221db3ac4ba75a7ce29271a6deaeb3bd09f26fdec
-    .agents/skills/yomiyasu/references/audience.md: sha256:c9a022d96c67055dfae2b45fa318a83f45bb41dd10023e169fadee6dea30f531
+    .agents/skills/yomiyasu/references/audience.md: sha256:451a18af660be00065b89cf2c977711cc8c30b02a05643172fda758a083b7038
+    .agents/skills/yomiyasu/references/calques.md: sha256:6a2f7b4980d6fe58c0f191f91046f75ae5cfb97a6b4626e7efd07276a213635b
     .agents/skills/yomiyasu/references/doc-types/article.md: sha256:e5009c496b4b4ac8974c16f2f15b0f8ce93620863dfe721803b01138db845716
-    .agents/skills/yomiyasu/references/doc-types/essay.md: sha256:0f937b0dc89094813f83cdc51bc89c1eb3c9dc99a6ab08302941825ac1f54646
+    .agents/skills/yomiyasu/references/doc-types/essay.md: sha256:fd8b888d3599747040c416df696ab39b9d9b962ce19a9229544b691ef43742af
     .agents/skills/yomiyasu/references/doc-types/formal.md: sha256:6b4121d4e57d52fb60fb428770a4504c53e1fb06c3fa20e57a1fcd56ce933141
     .agents/skills/yomiyasu/references/doc-types/incident.md: sha256:d25282690b220e5d4fa2595228d282d65f7b03d8d4b325c30bf251b58a474b77
-    .agents/skills/yomiyasu/references/doc-types/mail.md: sha256:43c84865368c6e1e61c0ac1645583933092ddcaabb49b6ed4b6c4621e9ba2d4f
-    .agents/skills/yomiyasu/references/doc-types/manual.md: sha256:37971c4b7cf8159656a2435b30444a05692fbdffdd7dc3dd8e8f4ada90e8ef8f
+    .agents/skills/yomiyasu/references/doc-types/mail.md: sha256:aafdef898a05c8526fed64c7b9e076dd618015704256e1a7ee4d1d0c9e5b4ca5
+    .agents/skills/yomiyasu/references/doc-types/manual.md: sha256:29806ff027229f1c82dbd9472a485b70ab0c537cfe15138f436f977783b63b08
     .agents/skills/yomiyasu/references/doc-types/minutes.md: sha256:7869c10e72e0e4ce6ecb94833e84452beba7f8b676230908fe623deddc49b140
-    .agents/skills/yomiyasu/references/doc-types/paper.md: sha256:ed2957332ef12464d4bc43bc22ca2250229eca57f39b11597d2632fab020f12c
+    .agents/skills/yomiyasu/references/doc-types/paper.md: sha256:0ae274c3e8da87bcad74aaee069d799f902f2944c2972e714070e225b18ccde9
     .agents/skills/yomiyasu/references/doc-types/pr.md: sha256:d7bb8a4ac7f5344abf66bb7dfe893480c67ea8d635078c5a8d2582264a21506b
-    .agents/skills/yomiyasu/references/doc-types/promo.md: sha256:248f57ae1f4565df79f8b8d06081187a1b7af3d7271d7f76764fc1cfd3a0ac3e
+    .agents/skills/yomiyasu/references/doc-types/promo.md: sha256:06f8f3a39547985fc74a70c3717596070401b9d3db5fc93e3b10f76f9b6656e4
     .agents/skills/yomiyasu/references/doc-types/proposal.md: sha256:2a8d8a557b33f2df51aedeed02ba5bb8ed623fcde55f6a42ff4b477920853731
-    .agents/skills/yomiyasu/references/doc-types/slides.md: sha256:65ba6b3e37da99a8cd3021088b5a1a27f95fefae4b5bfdf7c7bf0ef2439d071c
-    .agents/skills/yomiyasu/references/domains/business.md: sha256:7d5be30f2bac61b7f47849193f02eaecebd8b27ef5f00e75af12144c9ab061ea
-    .agents/skills/yomiyasu/references/domains/essay.md: sha256:aeeeb9f9c842d68fa0fcf2e956bd2f87c5f450bc820df931f3f94b903a8a8c7a
-    .agents/skills/yomiyasu/references/domains/tech.md: sha256:faeaf3ea41d93e11ef3f679263df23b02a6156da6baecb4eb4dd03f58aa41dd1
-    .agents/skills/yomiyasu/references/fact-recovery-details.md: sha256:d845b843578c9f7cb452b7a776adf8b0c162d6a46078271c9cfc6c2311a3875d
-    .agents/skills/yomiyasu/references/fact-recovery.md: sha256:f9ff6c31fdfa335574e16b438b73324f4af3d73af650eed4122f779a2e348488
-    .agents/skills/yomiyasu/references/gemini-syntax.md: sha256:6ee93c503fa9b3d81bbff7f2b6058a10a7c236de5d642c344df166d54b62df58
-    .agents/skills/yomiyasu/references/lists/fact-gaps.txt: sha256:9511f320413e9b9cb970e32b19d238954e20387d8958c3a98a28608a065bfb86
-    .agents/skills/yomiyasu/references/lists/feelings.txt: sha256:5f71a66f5e2679de04ecd30395ab74ca61962297c22ef3f4efa5c8e625446166
+    .agents/skills/yomiyasu/references/doc-types/script.md: sha256:41bc1c8ebb9f5fea7c18b70b18a3e8ee86073e38f85d62d4ad00ae0719acb49a
+    .agents/skills/yomiyasu/references/doc-types/slides.md: sha256:fb175cf4cc8205e25991758be816350bd28f95b5b26e7be74134e25b02e66a20
+    .agents/skills/yomiyasu/references/domains/business.md: sha256:b68dbdf15d0145462794ba638c795cc9f13be9fe4d59e7dedafa945da6689aa3
+    .agents/skills/yomiyasu/references/domains/essay.md: sha256:5dccd1810c1b99b87e4bd27538240c32406be64280a4c6ee8be1ef9521eb3694
+    .agents/skills/yomiyasu/references/domains/tech.md: sha256:a45800b3fea46b45456ad00b8607f5ef347ede53d6a51f65826e1423f47d634a
+    .agents/skills/yomiyasu/references/fact-recovery-details.md: sha256:9359c801872643adef0b6ea56239f97314d9b70e6426dded6d880c9a7dd61749
+    .agents/skills/yomiyasu/references/fact-recovery.md: sha256:36056bcfef43b48b9c17b063c53f34e8d8b7e061895f5dea26847d5c9a2a2e63
+    .agents/skills/yomiyasu/references/gemini-syntax.md: sha256:78b593952303fe2f02f44921fe553925acdcd830cdb41ad1c9cae488ff8d25a3
+    .agents/skills/yomiyasu/references/lists/fact-gaps.txt: sha256:c78da500dcddc76978fecd1a7a9f3318d9feabf0db78387a41662a4545e6964f
+    .agents/skills/yomiyasu/references/lists/feelings.txt: sha256:37b6779b3ef8cf91260379b21d6b721bda362542a5702affd99d550879539e82
     .agents/skills/yomiyasu/references/lists/hedges.txt: sha256:ed666036f63f4705d2c129d3fd30e971018d50732bbef2c18081412a61ccd771
-    .agents/skills/yomiyasu/references/lists/intensifiers.txt: sha256:3e4829226d871ce10e4ae89c49ae218b6d9ed77cafcd6ddfd0fdb6cecd1fec2e
-    .agents/skills/yomiyasu/references/lists/nominalization.txt: sha256:2f685bbcd7dfc5ea871ff5655368195d471cea6ac4ff57e75a0648aadd466048
-    .agents/skills/yomiyasu/references/persona.md: sha256:f9c0879003d3cdad2cae18101bd8b6440e0435534fc7a7f038b0576ac8c3f231
-    .agents/skills/yomiyasu/references/rephrase-test.md: sha256:65f5c8fc5d0f4cc42a1f951a863e3b6ef4947e31e29793c2f63bb1094a381693
-    .agents/skills/yomiyasu/references/review-points.md: sha256:1ef31946ab963d3cb27bf597296b31ff62fda569f4a71fb09b925258bcabbab6
-    .agents/skills/yomiyasu/references/slop-catalog.md: sha256:c2b344bc1b0d8de0ae18131da41be8bdf2d8fbade0ffecf2bc8697a13f0bf72e
-    .agents/skills/yomiyasu/scripts/markdown_visibility.py: sha256:9891bf9d406a04bee261211f4d80509658721c59e5c27e504fde192fac81bc19
-    .agents/skills/yomiyasu/scripts/yomiyasu_check.py: sha256:3bde38f9425999216a99b8ce21fd697be408d3f5b46e09677b788e34fe551da0
-    .agents/skills/yomiyasu/scripts/yomiyasu_diff.py: sha256:1f7430366f576ed4b75d97cff6c852fb4adc7ffc8fdb3e0b0726de9e762936ea
-    .agents/skills/yomiyasu/scripts/yomiyasu_hook.py: sha256:eeae442c751e491157f395ce504a2d530520d91532d439719c903293932dc66e
-    .agents/skills/yomiyasu/scripts/yomiyasu_lint.py: sha256:167030717ad4ec9a89f3ae05d8500306300629cff67a70bcb6c2b17b7ac396ab
-    .claude/skills/yomiyasu/.codex-plugin/plugin.json: sha256:b26d6af9532a22e6ca8d825196a4816fee3ca0a06458419f5427d5252a856318
+    .agents/skills/yomiyasu/references/lists/intensifiers.txt: sha256:b10e9fb077e76cd5a93ec6e27df943a03a3a08b4cf8dd5bd72910d0266e23fdb
+    .agents/skills/yomiyasu/references/lists/katakana-terms.txt: sha256:47c686e6a7a94590a97fa9e052b3dee9171dfc8a5f25da727111428cda978e2d
+    .agents/skills/yomiyasu/references/lists/nominalization.txt: sha256:cfe31060efc6d165c30b1619ab574ec405312a80bfb00387efc6557911614be0
+    .agents/skills/yomiyasu/references/lists/renyo-nouns.txt: sha256:0642b6ba40e4707af4715463d7433c0215087a8e068b00e7894b73e89365997a
+    .agents/skills/yomiyasu/references/lists/thin-evaluation.txt: sha256:b2cf6a8e1fc424d1bcac15e2aa2045a98ec77a002e2830692922a8f97ee406e4
+    .agents/skills/yomiyasu/references/persona.md: sha256:2e8f83550d1ee55066a8c83c594d1a2f34e87b910fb1fc1c67c30839e8bbb21f
+    .agents/skills/yomiyasu/references/rephrase-test.md: sha256:1086593de2fbcbcc577ca68c155d441f9fbe3bb72a229340cb639b4538207304
+    .agents/skills/yomiyasu/references/review-points.md: sha256:fb187881f99ad3e0a945b1e011597299b8af7ca6af7da78071c459cc13ea87ea
+    .agents/skills/yomiyasu/references/slop-catalog.md: sha256:25b38064d9d192d63bf1b5552df291608cf12534d675c4f7ee0a6ccf9d11fb00
+    .agents/skills/yomiyasu/scripts/markdown_visibility.py: sha256:94d64b9e09386842b750944f6eb553ca0a0034cbc96be992a576d00ff985e27f
+    .agents/skills/yomiyasu/scripts/yomiyasu_check.py: sha256:49b5a3492a6d1ac98085e8e34a5a0df6b813b9109159fe145004e7baee135844
+    .agents/skills/yomiyasu/scripts/yomiyasu_diff.py: sha256:275625a234f8b00b7dfcddb5084dd1a629a0d0213df02c348420987fd3c54ab1
+    .agents/skills/yomiyasu/scripts/yomiyasu_hook.py: sha256:9ae600e4f04db0435c39830f65752f727e2db31918a2eaa005129015f0d9b854
+    .agents/skills/yomiyasu/scripts/yomiyasu_lint.py: sha256:d536a6d2256c559e60ab4ca237eb9f6ac34f277e5b5c284bd5640b9c39171b53
     .claude/skills/yomiyasu/LICENSE: sha256:79d802f15bc8caf67f1a83c1bdbe214ccb41a0a0275f9046b329b89c65ee1fca
-    .claude/skills/yomiyasu/SKILL.md: sha256:9895ca044c20d7d186700ac69e0235ed1758a38f2cb500ef7776a65f620e56a4
+    .claude/skills/yomiyasu/SKILL.md: sha256:e12341e6a5ca956be2589cfcd5fa5675913add02ddd168c5d5cd04f0b22fb709
     .claude/skills/yomiyasu/UNICODE-LICENSE.txt: sha256:e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96
     .claude/skills/yomiyasu/assets/algo-artis.png: sha256:57c7c204d43d0e2873e3b61221db3ac4ba75a7ce29271a6deaeb3bd09f26fdec
-    .claude/skills/yomiyasu/references/audience.md: sha256:c9a022d96c67055dfae2b45fa318a83f45bb41dd10023e169fadee6dea30f531
+    .claude/skills/yomiyasu/references/audience.md: sha256:451a18af660be00065b89cf2c977711cc8c30b02a05643172fda758a083b7038
+    .claude/skills/yomiyasu/references/calques.md: sha256:6a2f7b4980d6fe58c0f191f91046f75ae5cfb97a6b4626e7efd07276a213635b
     .claude/skills/yomiyasu/references/doc-types/article.md: sha256:e5009c496b4b4ac8974c16f2f15b0f8ce93620863dfe721803b01138db845716
-    .claude/skills/yomiyasu/references/doc-types/essay.md: sha256:0f937b0dc89094813f83cdc51bc89c1eb3c9dc99a6ab08302941825ac1f54646
+    .claude/skills/yomiyasu/references/doc-types/essay.md: sha256:fd8b888d3599747040c416df696ab39b9d9b962ce19a9229544b691ef43742af
     .claude/skills/yomiyasu/references/doc-types/formal.md: sha256:6b4121d4e57d52fb60fb428770a4504c53e1fb06c3fa20e57a1fcd56ce933141
     .claude/skills/yomiyasu/references/doc-types/incident.md: sha256:d25282690b220e5d4fa2595228d282d65f7b03d8d4b325c30bf251b58a474b77
-    .claude/skills/yomiyasu/references/doc-types/mail.md: sha256:43c84865368c6e1e61c0ac1645583933092ddcaabb49b6ed4b6c4621e9ba2d4f
-    .claude/skills/yomiyasu/references/doc-types/manual.md: sha256:37971c4b7cf8159656a2435b30444a05692fbdffdd7dc3dd8e8f4ada90e8ef8f
+    .claude/skills/yomiyasu/references/doc-types/mail.md: sha256:aafdef898a05c8526fed64c7b9e076dd618015704256e1a7ee4d1d0c9e5b4ca5
+    .claude/skills/yomiyasu/references/doc-types/manual.md: sha256:29806ff027229f1c82dbd9472a485b70ab0c537cfe15138f436f977783b63b08
     .claude/skills/yomiyasu/references/doc-types/minutes.md: sha256:7869c10e72e0e4ce6ecb94833e84452beba7f8b676230908fe623deddc49b140
-    .claude/skills/yomiyasu/references/doc-types/paper.md: sha256:ed2957332ef12464d4bc43bc22ca2250229eca57f39b11597d2632fab020f12c
+    .claude/skills/yomiyasu/references/doc-types/paper.md: sha256:0ae274c3e8da87bcad74aaee069d799f902f2944c2972e714070e225b18ccde9
     .claude/skills/yomiyasu/references/doc-types/pr.md: sha256:d7bb8a4ac7f5344abf66bb7dfe893480c67ea8d635078c5a8d2582264a21506b
-    .claude/skills/yomiyasu/references/doc-types/promo.md: sha256:248f57ae1f4565df79f8b8d06081187a1b7af3d7271d7f76764fc1cfd3a0ac3e
+    .claude/skills/yomiyasu/references/doc-types/promo.md: sha256:06f8f3a39547985fc74a70c3717596070401b9d3db5fc93e3b10f76f9b6656e4
     .claude/skills/yomiyasu/references/doc-types/proposal.md: sha256:2a8d8a557b33f2df51aedeed02ba5bb8ed623fcde55f6a42ff4b477920853731
-    .claude/skills/yomiyasu/references/doc-types/slides.md: sha256:65ba6b3e37da99a8cd3021088b5a1a27f95fefae4b5bfdf7c7bf0ef2439d071c
-    .claude/skills/yomiyasu/references/domains/business.md: sha256:7d5be30f2bac61b7f47849193f02eaecebd8b27ef5f00e75af12144c9ab061ea
-    .claude/skills/yomiyasu/references/domains/essay.md: sha256:aeeeb9f9c842d68fa0fcf2e956bd2f87c5f450bc820df931f3f94b903a8a8c7a
-    .claude/skills/yomiyasu/references/domains/tech.md: sha256:faeaf3ea41d93e11ef3f679263df23b02a6156da6baecb4eb4dd03f58aa41dd1
-    .claude/skills/yomiyasu/references/fact-recovery-details.md: sha256:d845b843578c9f7cb452b7a776adf8b0c162d6a46078271c9cfc6c2311a3875d
-    .claude/skills/yomiyasu/references/fact-recovery.md: sha256:f9ff6c31fdfa335574e16b438b73324f4af3d73af650eed4122f779a2e348488
-    .claude/skills/yomiyasu/references/gemini-syntax.md: sha256:6ee93c503fa9b3d81bbff7f2b6058a10a7c236de5d642c344df166d54b62df58
-    .claude/skills/yomiyasu/references/lists/fact-gaps.txt: sha256:9511f320413e9b9cb970e32b19d238954e20387d8958c3a98a28608a065bfb86
-    .claude/skills/yomiyasu/references/lists/feelings.txt: sha256:5f71a66f5e2679de04ecd30395ab74ca61962297c22ef3f4efa5c8e625446166
+    .claude/skills/yomiyasu/references/doc-types/script.md: sha256:41bc1c8ebb9f5fea7c18b70b18a3e8ee86073e38f85d62d4ad00ae0719acb49a
+    .claude/skills/yomiyasu/references/doc-types/slides.md: sha256:fb175cf4cc8205e25991758be816350bd28f95b5b26e7be74134e25b02e66a20
+    .claude/skills/yomiyasu/references/domains/business.md: sha256:b68dbdf15d0145462794ba638c795cc9f13be9fe4d59e7dedafa945da6689aa3
+    .claude/skills/yomiyasu/references/domains/essay.md: sha256:5dccd1810c1b99b87e4bd27538240c32406be64280a4c6ee8be1ef9521eb3694
+    .claude/skills/yomiyasu/references/domains/tech.md: sha256:a45800b3fea46b45456ad00b8607f5ef347ede53d6a51f65826e1423f47d634a
+    .claude/skills/yomiyasu/references/fact-recovery-details.md: sha256:9359c801872643adef0b6ea56239f97314d9b70e6426dded6d880c9a7dd61749
+    .claude/skills/yomiyasu/references/fact-recovery.md: sha256:36056bcfef43b48b9c17b063c53f34e8d8b7e061895f5dea26847d5c9a2a2e63
+    .claude/skills/yomiyasu/references/gemini-syntax.md: sha256:78b593952303fe2f02f44921fe553925acdcd830cdb41ad1c9cae488ff8d25a3
+    .claude/skills/yomiyasu/references/lists/fact-gaps.txt: sha256:c78da500dcddc76978fecd1a7a9f3318d9feabf0db78387a41662a4545e6964f
+    .claude/skills/yomiyasu/references/lists/feelings.txt: sha256:37b6779b3ef8cf91260379b21d6b721bda362542a5702affd99d550879539e82
     .claude/skills/yomiyasu/references/lists/hedges.txt: sha256:ed666036f63f4705d2c129d3fd30e971018d50732bbef2c18081412a61ccd771
-    .claude/skills/yomiyasu/references/lists/intensifiers.txt: sha256:3e4829226d871ce10e4ae89c49ae218b6d9ed77cafcd6ddfd0fdb6cecd1fec2e
-    .claude/skills/yomiyasu/references/lists/nominalization.txt: sha256:2f685bbcd7dfc5ea871ff5655368195d471cea6ac4ff57e75a0648aadd466048
-    .claude/skills/yomiyasu/references/persona.md: sha256:f9c0879003d3cdad2cae18101bd8b6440e0435534fc7a7f038b0576ac8c3f231
-    .claude/skills/yomiyasu/references/rephrase-test.md: sha256:65f5c8fc5d0f4cc42a1f951a863e3b6ef4947e31e29793c2f63bb1094a381693
-    .claude/skills/yomiyasu/references/review-points.md: sha256:1ef31946ab963d3cb27bf597296b31ff62fda569f4a71fb09b925258bcabbab6
-    .claude/skills/yomiyasu/references/slop-catalog.md: sha256:c2b344bc1b0d8de0ae18131da41be8bdf2d8fbade0ffecf2bc8697a13f0bf72e
-    .claude/skills/yomiyasu/scripts/markdown_visibility.py: sha256:9891bf9d406a04bee261211f4d80509658721c59e5c27e504fde192fac81bc19
-    .claude/skills/yomiyasu/scripts/yomiyasu_check.py: sha256:3bde38f9425999216a99b8ce21fd697be408d3f5b46e09677b788e34fe551da0
-    .claude/skills/yomiyasu/scripts/yomiyasu_diff.py: sha256:1f7430366f576ed4b75d97cff6c852fb4adc7ffc8fdb3e0b0726de9e762936ea
-    .claude/skills/yomiyasu/scripts/yomiyasu_hook.py: sha256:eeae442c751e491157f395ce504a2d530520d91532d439719c903293932dc66e
-    .claude/skills/yomiyasu/scripts/yomiyasu_lint.py: sha256:167030717ad4ec9a89f3ae05d8500306300629cff67a70bcb6c2b17b7ac396ab
-  content_hash: sha256:814f039fbeb707fc7779132a77deb4316e2c115dfd0b28f2b7e621ba28282938
+    .claude/skills/yomiyasu/references/lists/intensifiers.txt: sha256:b10e9fb077e76cd5a93ec6e27df943a03a3a08b4cf8dd5bd72910d0266e23fdb
+    .claude/skills/yomiyasu/references/lists/katakana-terms.txt: sha256:47c686e6a7a94590a97fa9e052b3dee9171dfc8a5f25da727111428cda978e2d
+    .claude/skills/yomiyasu/references/lists/nominalization.txt: sha256:cfe31060efc6d165c30b1619ab574ec405312a80bfb00387efc6557911614be0
+    .claude/skills/yomiyasu/references/lists/renyo-nouns.txt: sha256:0642b6ba40e4707af4715463d7433c0215087a8e068b00e7894b73e89365997a
+    .claude/skills/yomiyasu/references/lists/thin-evaluation.txt: sha256:b2cf6a8e1fc424d1bcac15e2aa2045a98ec77a002e2830692922a8f97ee406e4
+    .claude/skills/yomiyasu/references/persona.md: sha256:2e8f83550d1ee55066a8c83c594d1a2f34e87b910fb1fc1c67c30839e8bbb21f
+    .claude/skills/yomiyasu/references/rephrase-test.md: sha256:1086593de2fbcbcc577ca68c155d441f9fbe3bb72a229340cb639b4538207304
+    .claude/skills/yomiyasu/references/review-points.md: sha256:fb187881f99ad3e0a945b1e011597299b8af7ca6af7da78071c459cc13ea87ea
+    .claude/skills/yomiyasu/references/slop-catalog.md: sha256:25b38064d9d192d63bf1b5552df291608cf12534d675c4f7ee0a6ccf9d11fb00
+    .claude/skills/yomiyasu/scripts/markdown_visibility.py: sha256:94d64b9e09386842b750944f6eb553ca0a0034cbc96be992a576d00ff985e27f
+    .claude/skills/yomiyasu/scripts/yomiyasu_check.py: sha256:49b5a3492a6d1ac98085e8e34a5a0df6b813b9109159fe145004e7baee135844
+    .claude/skills/yomiyasu/scripts/yomiyasu_diff.py: sha256:275625a234f8b00b7dfcddb5084dd1a629a0d0213df02c348420987fd3c54ab1
+    .claude/skills/yomiyasu/scripts/yomiyasu_hook.py: sha256:9ae600e4f04db0435c39830f65752f727e2db31918a2eaa005129015f0d9b854
+    .claude/skills/yomiyasu/scripts/yomiyasu_lint.py: sha256:d536a6d2256c559e60ab4ca237eb9f6ac34f277e5b5c284bd5640b9c39171b53
+  content_hash: sha256:8d0b11a0960f8eddc0255f2e99dbeeab2548810344e0f97d6ef2a8530b798c49
 - repo_url: unity-technologies/skills
   materialization_repo_url: Unity-Technologies/skills
   name: unity-cli
   host: github.com
-  resolved_commit: 62fadcaa7011de42e971842bc0d3cfe9e9466a5e
-  resolved_ref: 62fadcaa7011de42e971842bc0d3cfe9e9466a5e
+  resolved_commit: 47e4261e2476dd0302679ad823042b1bc550879e
+  resolved_ref: 47e4261e2476dd0302679ad823042b1bc550879e
   version: unknown
   virtual_path: skills/unity-cli
   is_virtual: true
@@ -1250,44 +1266,90 @@ dependencies:
   deployed_files:
   - .agents/skills/unity-cli
   - .agents/skills/unity-cli/CHANGELOG.md
+  - .agents/skills/unity-cli/SECURITY.md
   - .agents/skills/unity-cli/SKILL.md
+  - .agents/skills/unity-cli/references/CHANGELOG.md
   - .agents/skills/unity-cli/references/auth-license-cloud.md
   - .agents/skills/unity-cli/references/build-run-test.md
+  - .agents/skills/unity-cli/references/cloud-automation.md
+  - .agents/skills/unity-cli/references/collaboration.md
+  - .agents/skills/unity-cli/references/common-workflows.md
   - .agents/skills/unity-cli/references/config-hub.md
   - .agents/skills/unity-cli/references/diagnostics-maintenance.md
+  - .agents/skills/unity-cli/references/docs-workflow.md
   - .agents/skills/unity-cli/references/editors-install.md
+  - .agents/skills/unity-cli/references/exit-codes.md
+  - .agents/skills/unity-cli/references/global-flags-env.md
   - .agents/skills/unity-cli/references/integration-advanced.md
+  - .agents/skills/unity-cli/references/notes.md
+  - .agents/skills/unity-cli/references/playmode-verification-loop.md
   - .agents/skills/unity-cli/references/projects-templates.md
+  - .agents/skills/unity-cli/references/version-control.md
+  - .agents/skills/unity-cli/references/worktrees.md
   - .claude/skills/unity-cli
-  - .claude/skills/unity-cli/CHANGELOG.md
+  - .claude/skills/unity-cli/SECURITY.md
   - .claude/skills/unity-cli/SKILL.md
+  - .claude/skills/unity-cli/references/CHANGELOG.md
   - .claude/skills/unity-cli/references/auth-license-cloud.md
   - .claude/skills/unity-cli/references/build-run-test.md
+  - .claude/skills/unity-cli/references/cloud-automation.md
+  - .claude/skills/unity-cli/references/collaboration.md
+  - .claude/skills/unity-cli/references/common-workflows.md
   - .claude/skills/unity-cli/references/config-hub.md
   - .claude/skills/unity-cli/references/diagnostics-maintenance.md
+  - .claude/skills/unity-cli/references/docs-workflow.md
   - .claude/skills/unity-cli/references/editors-install.md
+  - .claude/skills/unity-cli/references/exit-codes.md
+  - .claude/skills/unity-cli/references/global-flags-env.md
   - .claude/skills/unity-cli/references/integration-advanced.md
+  - .claude/skills/unity-cli/references/notes.md
+  - .claude/skills/unity-cli/references/playmode-verification-loop.md
   - .claude/skills/unity-cli/references/projects-templates.md
+  - .claude/skills/unity-cli/references/version-control.md
+  - .claude/skills/unity-cli/references/worktrees.md
   deployed_file_hashes:
     .agents/skills/unity-cli/CHANGELOG.md: sha256:d741540abefd5110149f05aa725119101e3a36dca2d5b3aac75abc862c81414f
-    .agents/skills/unity-cli/SKILL.md: sha256:096150e04c93c4565f0037b7e2e967761b65da33536e71aa80ab5e6b1b9484ca
-    .agents/skills/unity-cli/references/auth-license-cloud.md: sha256:e575517b9a5d93eec592c0115ee6a4903aef9e92a3032034b3a7586839335f0e
-    .agents/skills/unity-cli/references/build-run-test.md: sha256:fbfc2fa21e1bfb8e4dc7df5b23e0c68625db651a2d4ded906738aa97bad0442b
-    .agents/skills/unity-cli/references/config-hub.md: sha256:00b99145a717a4c05158bd1efb30924d9151aa348d7a5931845c0938f66fa485
-    .agents/skills/unity-cli/references/diagnostics-maintenance.md: sha256:f3f95c06b141e3b7ace2472e1343803c4f713d4dbb448e37bd0a185939ef85f1
-    .agents/skills/unity-cli/references/editors-install.md: sha256:a18499af30e22bf1f5f4f1bdb807f2b69306cb18583fcd36c3a5eb2d023238e5
-    .agents/skills/unity-cli/references/integration-advanced.md: sha256:6cbaaaaa57b2220ad33959b7ee74ccf29c81a6c54714cd0a7da5ec44cd2e0967
-    .agents/skills/unity-cli/references/projects-templates.md: sha256:b840875e8a6d736534465064d9a05e578d17d8b393760893c1a3e14a12aff29a
-    .claude/skills/unity-cli/CHANGELOG.md: sha256:d741540abefd5110149f05aa725119101e3a36dca2d5b3aac75abc862c81414f
-    .claude/skills/unity-cli/SKILL.md: sha256:096150e04c93c4565f0037b7e2e967761b65da33536e71aa80ab5e6b1b9484ca
-    .claude/skills/unity-cli/references/auth-license-cloud.md: sha256:e575517b9a5d93eec592c0115ee6a4903aef9e92a3032034b3a7586839335f0e
-    .claude/skills/unity-cli/references/build-run-test.md: sha256:fbfc2fa21e1bfb8e4dc7df5b23e0c68625db651a2d4ded906738aa97bad0442b
-    .claude/skills/unity-cli/references/config-hub.md: sha256:00b99145a717a4c05158bd1efb30924d9151aa348d7a5931845c0938f66fa485
-    .claude/skills/unity-cli/references/diagnostics-maintenance.md: sha256:f3f95c06b141e3b7ace2472e1343803c4f713d4dbb448e37bd0a185939ef85f1
-    .claude/skills/unity-cli/references/editors-install.md: sha256:a18499af30e22bf1f5f4f1bdb807f2b69306cb18583fcd36c3a5eb2d023238e5
-    .claude/skills/unity-cli/references/integration-advanced.md: sha256:6cbaaaaa57b2220ad33959b7ee74ccf29c81a6c54714cd0a7da5ec44cd2e0967
-    .claude/skills/unity-cli/references/projects-templates.md: sha256:b840875e8a6d736534465064d9a05e578d17d8b393760893c1a3e14a12aff29a
-  content_hash: sha256:2e62eebde5eaee7f739e63eb37bcb3a22c4bc4f5cbd7aa8f56dd642261bfd404
+    .agents/skills/unity-cli/SECURITY.md: sha256:add93917beee72ab80b080a0dee5140c6604fd7d7983be307a881a2ac1ff7185
+    .agents/skills/unity-cli/SKILL.md: sha256:a65333e4e252c353341f615bcb22921651204a52c685d68527baf0749ea10755
+    .agents/skills/unity-cli/references/CHANGELOG.md: sha256:e3c53716a1170872522fab7847409eaf40ba1b92c3ac866ddfbb4614a13c4f30
+    .agents/skills/unity-cli/references/auth-license-cloud.md: sha256:148490d380caa1d2b6716666e3a5b8c56db73dede9c3f74095bc17b1182b44bb
+    .agents/skills/unity-cli/references/build-run-test.md: sha256:a0e31ba54676d17282d0553f2f5e4868a582fb0877d54775820765c80605deb3
+    .agents/skills/unity-cli/references/cloud-automation.md: sha256:c702fb362d9dad7667313985cbb46d2278624fb5662e83560e26f1e22d7f5544
+    .agents/skills/unity-cli/references/collaboration.md: sha256:eb0febb8553ecd22f0f1d0ace12a976923ad8b62962ab6ee816af338ed52e984
+    .agents/skills/unity-cli/references/common-workflows.md: sha256:a1ffe12a7ea1958d0b849d5860f7659caa0c1b0d11de03d3ae4ef0f2a7eec447
+    .agents/skills/unity-cli/references/config-hub.md: sha256:768a38e86721eb2d548d787be8cd1ba7abfd238ef76cdc2c9bff8421b95c33dd
+    .agents/skills/unity-cli/references/diagnostics-maintenance.md: sha256:af623e4e56bc3ab46ebf7da68194133e826f4dfc95093526d40b0f7ae96769c2
+    .agents/skills/unity-cli/references/docs-workflow.md: sha256:8d7edca4fd487758d49e59f2b643acbe8496af65bc56095fc05936fa09812e0f
+    .agents/skills/unity-cli/references/editors-install.md: sha256:8bc1b22f91f24d10e2903df2c8ec0c770f3937f80ae4cb23a4536851c451b3ef
+    .agents/skills/unity-cli/references/exit-codes.md: sha256:ad6926435e727dc723679b443bbbbf20e510e8e215370357295715a464ed6f75
+    .agents/skills/unity-cli/references/global-flags-env.md: sha256:f14847e12417aea8f02706d02f86701cf00606f8e44002cd4932f7bdc5b6a8e6
+    .agents/skills/unity-cli/references/integration-advanced.md: sha256:a74c544af5ea98b402d5f9e6afbbaf58286badf0d1a751e4b36b708f8ed2165e
+    .agents/skills/unity-cli/references/notes.md: sha256:c024a95a1a37e1d22c88bd88a3d109f68dd7bf3977721ec440e6e938320e2be9
+    .agents/skills/unity-cli/references/playmode-verification-loop.md: sha256:9b35291bfbf4e879b5242ed2761fbcd56cbfb38f012fbcab8aa75ad02e5eaa00
+    .agents/skills/unity-cli/references/projects-templates.md: sha256:507b394f8a37f5dbc269e7939d84bbcf99711cab8bdb5efd7cf96d7a7e9051b2
+    .agents/skills/unity-cli/references/version-control.md: sha256:b4170fcb0a361aa3220c04a1f1897a9bd45a3812d83d893e20081373c22a1313
+    .agents/skills/unity-cli/references/worktrees.md: sha256:3d7922c387e1e5efb0e21ee9415e2b86cec531345ccd7140dbbdbfd70d514e89
+    .claude/skills/unity-cli/SECURITY.md: sha256:add93917beee72ab80b080a0dee5140c6604fd7d7983be307a881a2ac1ff7185
+    .claude/skills/unity-cli/SKILL.md: sha256:a65333e4e252c353341f615bcb22921651204a52c685d68527baf0749ea10755
+    .claude/skills/unity-cli/references/CHANGELOG.md: sha256:e3c53716a1170872522fab7847409eaf40ba1b92c3ac866ddfbb4614a13c4f30
+    .claude/skills/unity-cli/references/auth-license-cloud.md: sha256:148490d380caa1d2b6716666e3a5b8c56db73dede9c3f74095bc17b1182b44bb
+    .claude/skills/unity-cli/references/build-run-test.md: sha256:a0e31ba54676d17282d0553f2f5e4868a582fb0877d54775820765c80605deb3
+    .claude/skills/unity-cli/references/cloud-automation.md: sha256:c702fb362d9dad7667313985cbb46d2278624fb5662e83560e26f1e22d7f5544
+    .claude/skills/unity-cli/references/collaboration.md: sha256:eb0febb8553ecd22f0f1d0ace12a976923ad8b62962ab6ee816af338ed52e984
+    .claude/skills/unity-cli/references/common-workflows.md: sha256:a1ffe12a7ea1958d0b849d5860f7659caa0c1b0d11de03d3ae4ef0f2a7eec447
+    .claude/skills/unity-cli/references/config-hub.md: sha256:768a38e86721eb2d548d787be8cd1ba7abfd238ef76cdc2c9bff8421b95c33dd
+    .claude/skills/unity-cli/references/diagnostics-maintenance.md: sha256:af623e4e56bc3ab46ebf7da68194133e826f4dfc95093526d40b0f7ae96769c2
+    .claude/skills/unity-cli/references/docs-workflow.md: sha256:8d7edca4fd487758d49e59f2b643acbe8496af65bc56095fc05936fa09812e0f
+    .claude/skills/unity-cli/references/editors-install.md: sha256:8bc1b22f91f24d10e2903df2c8ec0c770f3937f80ae4cb23a4536851c451b3ef
+    .claude/skills/unity-cli/references/exit-codes.md: sha256:ad6926435e727dc723679b443bbbbf20e510e8e215370357295715a464ed6f75
+    .claude/skills/unity-cli/references/global-flags-env.md: sha256:f14847e12417aea8f02706d02f86701cf00606f8e44002cd4932f7bdc5b6a8e6
+    .claude/skills/unity-cli/references/integration-advanced.md: sha256:a74c544af5ea98b402d5f9e6afbbaf58286badf0d1a751e4b36b708f8ed2165e
+    .claude/skills/unity-cli/references/notes.md: sha256:c024a95a1a37e1d22c88bd88a3d109f68dd7bf3977721ec440e6e938320e2be9
+    .claude/skills/unity-cli/references/playmode-verification-loop.md: sha256:9b35291bfbf4e879b5242ed2761fbcd56cbfb38f012fbcab8aa75ad02e5eaa00
+    .claude/skills/unity-cli/references/projects-templates.md: sha256:507b394f8a37f5dbc269e7939d84bbcf99711cab8bdb5efd7cf96d7a7e9051b2
+    .claude/skills/unity-cli/references/version-control.md: sha256:b4170fcb0a361aa3220c04a1f1897a9bd45a3812d83d893e20081373c22a1313
+    .claude/skills/unity-cli/references/worktrees.md: sha256:3d7922c387e1e5efb0e21ee9415e2b86cec531345ccd7140dbbdbfd70d514e89
+  content_hash: sha256:952f3666949cce786d824c90dfb20b2777e7b9eb422b33d1c6a27afe69bd9fa4
 deployments:
 - kind: project-relative
   target: agents
@@ -1334,231 +1396,6 @@ deployments:
   - bigdra50/survey-any-tools
   active_owner: bigdra50/survey-any-tools
   content_hash: sha256:ff68c45993a4d3fb4021d1d7da0dca4e37486f75240ecf343827b927fa8b1f7f
-- kind: project-relative
-  target: agents
-  value: .agents/skills/d2-diagram
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: null
-- kind: project-relative
-  target: agents
-  value: .agents/skills/d2-diagram/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: sha256:05df931fb5898b19cb48010f5b81e351710f2b4bd34ca5ae37d79a878aa5ad51
-- kind: project-relative
-  target: agents
-  value: .agents/skills/d2-diagram/assets/d2-facts.mjs
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: sha256:a25e7de35f825471e1d3ac489b43ad708e1d1c96798799be6ee11885ab2e1c46
-- kind: project-relative
-  target: agents
-  value: .agents/skills/d2-diagram/assets/vlmkit-workspace.d2
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: sha256:804efdc26fb2901c5e6e4a304ea381a1c8e9c10fa115f0618c2b7f90532613a6
-- kind: project-relative
-  target: agents
-  value: .agents/skills/d2-diagram/assets/vlmkit-workspace.facts.json
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: sha256:3f200a53d735a1b15cb72ee4245c1be8f8a45c0e0c969474e148ff1adc4eb70b
-- kind: project-relative
-  target: agents
-  value: .agents/skills/d2-diagram/assets/vlmkit-workspace.svg
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: sha256:c19f20b0e57758212129b4880f3c81d8366d010977023fda1107eac79aae596d
-- kind: project-relative
-  target: agents
-  value: .agents/skills/d2-diagram/assets/vlmkit-workspace.txt
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: sha256:c860b54459f265a1eb275b668cd354ed0cb7a6232a6e6777069bb46652434a7a
-- kind: project-relative
-  target: agents
-  value: .agents/skills/d2-slides
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: null
-- kind: project-relative
-  target: agents
-  value: .agents/skills/d2-slides/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: sha256:f18527eca8884179634e387beb566dd2e701f9e8d02fcd57bd981cacd8dad1f7
-- kind: project-relative
-  target: agents
-  value: .agents/skills/d2-slides/assets/build-deck.mjs
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: sha256:13c126da6bb36d0d4a1b833c9b76a72862a99fb6eabff563b884acb0663371d0
-- kind: project-relative
-  target: agents
-  value: .agents/skills/d2-slides/assets/deck-review.mjs
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: sha256:debb19d0fefd3531eadc9cddeb991b3be754c05cec696b3b74ac3acd7ad8852d
-- kind: project-relative
-  target: agents
-  value: .agents/skills/empirical-prompt-tuning/README.md
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/skills/empirical-prompt-tuning
-  active_owner: mizchi/skills/empirical-prompt-tuning
-  content_hash: sha256:0381b09cb59997829e8d2241585c2f9056c4cd9b0adc12bc09572d949d266bcd
-- kind: project-relative
-  target: agents
-  value: .agents/skills/empirical-prompt-tuning/SKILL-ja.md
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/skills/empirical-prompt-tuning
-  active_owner: mizchi/skills/empirical-prompt-tuning
-  content_hash: sha256:d61f3d60f5e5e64d8112bbec609fc4552619fdeee9bb685d5a2786910c0e2a2e
-- kind: project-relative
-  target: agents
-  value: .agents/skills/empirical-prompt-tuning/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/skills/empirical-prompt-tuning
-  active_owner: mizchi/skills/empirical-prompt-tuning
-  content_hash: sha256:f8d50b699e5c3029152c362a2936cdedb6167c2d69bdfb68a77d959ce4d78fe2
-- kind: project-relative
-  target: agents
-  value: .agents/skills/explainer-book/references/book-json.md
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: sha256:2e293744f0ce6ba987f718ad9291d05be4194cfb5099bc83c1e16e752870222d
-- kind: project-relative
-  target: agents
-  value: .agents/skills/explainer-book/scripts/verify-book.mjs
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: sha256:31e3f98750f0266f840486f792a67aa18f6c7b82b617884705aa809708307374
-- kind: project-relative
-  target: agents
-  value: .agents/skills/explainer/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: sha256:99e089961affbf6f52dcc9ddb78ef4af886c35cb4b1616d350888b72e93778ea
-- kind: project-relative
-  target: agents
-  value: .agents/skills/explainer/references/figures.md
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: sha256:84fd0e8cb8c82d98520241f6dec71147f8f0d0c160df335c0c5cb88e8e885912
-- kind: project-relative
-  target: agents
-  value: .agents/skills/explainer/references/writing.md
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: sha256:9c38b31474296f0b045c5ee24ab35d81362e8b95ad62a1ccc488bbd7f3a040a6
-- kind: project-relative
-  target: agents
-  value: .agents/skills/explainer/scripts/build-html.mjs
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: sha256:c05ee674936b2af1094ae22eea34b1d05a107122c7e94f691ba8693098265b16
-- kind: project-relative
-  target: agents
-  value: .agents/skills/explainer/scripts/figure-arrows.mjs
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: sha256:7099992138a441cead13642eb2ed256219b68933dfdb0edbcab20158bc3909eb
-- kind: project-relative
-  target: agents
-  value: .agents/skills/explainer/scripts/figure-check.mjs
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: sha256:83e55a25bbac2c16f69667b169825c09cc983e2cf596035d272a122e747a4a35
-- kind: project-relative
-  target: agents
-  value: .agents/skills/explainer/scripts/icons.mjs
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: sha256:b33cd85be42e29c81a370ba3e497c1fc4f67ac2f079cace63899dedd2c57e944
-- kind: project-relative
-  target: agents
-  value: .agents/skills/explainer/scripts/tlc-to-mermaid.mjs
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: sha256:91999c925194e8403cd6c6ff8df5fac28f31b4ef5f8dc5b3c23e30d0c4ebe0d2
-- kind: project-relative
-  target: agents
-  value: .agents/skills/explainer/scripts/verify-doc.mjs
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: sha256:05fc79132c7c4a63714a1ddb42083fe358264f3f49566c2c9de09ddc88f45362
 - kind: project-relative
   target: agents
   value: .agents/skills/inbox-organize
@@ -2983,6 +2820,96 @@ deployments:
   content_hash: sha256:d622bab34caaf40b249773ce59d2d50971c4d3033ec8cae65027088fc47b2901
 - kind: project-relative
   target: claude
+  value: .claude/skills/minorun-marp
+  runtime: null
+  scope: project
+  owners:
+  - minorun365/minorun-marp-skill/skills/minorun-marp
+  active_owner: minorun365/minorun-marp-skill/skills/minorun-marp
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/minorun-marp/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - minorun365/minorun-marp-skill/skills/minorun-marp
+  active_owner: minorun365/minorun-marp-skill/skills/minorun-marp
+  content_hash: sha256:1d6b0609af8a7aa6d527ab7351e0d593e73c4c9b013c1b0a1c979ef94b4abfb8
+- kind: project-relative
+  target: claude
+  value: .claude/skills/minorun-marp/references/figures.md
+  runtime: null
+  scope: project
+  owners:
+  - minorun365/minorun-marp-skill/skills/minorun-marp
+  active_owner: minorun365/minorun-marp-skill/skills/minorun-marp
+  content_hash: sha256:491552c49c3749378589e142adca838d74c4ee8fa5e9f32c778a7177337cd9df
+- kind: project-relative
+  target: claude
+  value: .claude/skills/minorun-marp/references/inspection.md
+  runtime: null
+  scope: project
+  owners:
+  - minorun365/minorun-marp-skill/skills/minorun-marp
+  active_owner: minorun365/minorun-marp-skill/skills/minorun-marp
+  content_hash: sha256:451b3e9703abace85f4ff8331b8188dd50b23990e36f8959f2e406a0c7fd6b0a
+- kind: project-relative
+  target: claude
+  value: .claude/skills/minorun-marp/references/lecture.md
+  runtime: null
+  scope: project
+  owners:
+  - minorun365/minorun-marp-skill/skills/minorun-marp
+  active_owner: minorun365/minorun-marp-skill/skills/minorun-marp
+  content_hash: sha256:0e0411ae820ef93ed0283aa1c3ff19190fd371687c27df297fd4c673c0eaf5ea
+- kind: project-relative
+  target: claude
+  value: .claude/skills/minorun-marp/references/reuse-and-revise.md
+  runtime: null
+  scope: project
+  owners:
+  - minorun365/minorun-marp-skill/skills/minorun-marp
+  active_owner: minorun365/minorun-marp-skill/skills/minorun-marp
+  content_hash: sha256:185297fdd269fa072eb786a035ffe0c76a933e702943fea28441356b6549b549
+- kind: project-relative
+  target: claude
+  value: .claude/skills/minorun-marp/references/story.md
+  runtime: null
+  scope: project
+  owners:
+  - minorun365/minorun-marp-skill/skills/minorun-marp
+  active_owner: minorun365/minorun-marp-skill/skills/minorun-marp
+  content_hash: sha256:712f5c3c12887bfaa39900f8eae4b8e3701ef32d66bc3df94631c2bfa9a77d8d
+- kind: project-relative
+  target: claude
+  value: .claude/skills/minorun-marp/references/theme-glass.md
+  runtime: null
+  scope: project
+  owners:
+  - minorun365/minorun-marp-skill/skills/minorun-marp
+  active_owner: minorun365/minorun-marp-skill/skills/minorun-marp
+  content_hash: sha256:74df4ef97afe69b6abd370d3deec1e6e5da7814f4e03ed6d464cabd2fecac5a1
+- kind: project-relative
+  target: claude
+  value: .claude/skills/minorun-marp/references/timing.md
+  runtime: null
+  scope: project
+  owners:
+  - minorun365/minorun-marp-skill/skills/minorun-marp
+  active_owner: minorun365/minorun-marp-skill/skills/minorun-marp
+  content_hash: sha256:fbfb13a94ca4bc9744d05717b218686ca18016c16cc751b6e60e206ad699dab2
+- kind: project-relative
+  target: claude
+  value: .claude/skills/minorun-marp/references/wording.md
+  runtime: null
+  scope: project
+  owners:
+  - minorun365/minorun-marp-skill/skills/minorun-marp
+  active_owner: minorun365/minorun-marp-skill/skills/minorun-marp
+  content_hash: sha256:17abcbcd4c9b4bc9e4a9208e023690945a21a7b77c77435c13677dc9104b7a94
+- kind: project-relative
+  target: claude
   value: .claude/skills/organize
   runtime: null
   scope: project
@@ -3361,60 +3288,6 @@ deployments:
   content_hash: sha256:4fcc273e6fe77c30c54dbe5f977cf39ef0da636ce25e986bc94794cb05063b46
 - kind: project-relative
   target: claude
-  value: .claude/skills/slide-design-dark
-  runtime: null
-  scope: project
-  owners:
-  - minorun365/minorun-marp-skill/skills/slide-design-dark
-  active_owner: minorun365/minorun-marp-skill/skills/slide-design-dark
-  content_hash: null
-- kind: project-relative
-  target: claude
-  value: .claude/skills/slide-design-dark/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - minorun365/minorun-marp-skill/skills/slide-design-dark
-  active_owner: minorun365/minorun-marp-skill/skills/slide-design-dark
-  content_hash: sha256:4a24aa475fb40d8dd97e3b7fc4c5f91d8f898a174df79551f021f18233664b53
-- kind: project-relative
-  target: claude
-  value: .claude/skills/slide-figures
-  runtime: null
-  scope: project
-  owners:
-  - minorun365/minorun-marp-skill/skills/slide-figures
-  active_owner: minorun365/minorun-marp-skill/skills/slide-figures
-  content_hash: null
-- kind: project-relative
-  target: claude
-  value: .claude/skills/slide-figures/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - minorun365/minorun-marp-skill/skills/slide-figures
-  active_owner: minorun365/minorun-marp-skill/skills/slide-figures
-  content_hash: sha256:22ab3876ad2a304b6e88fbd9c7f85f7e1b76bb5eb461707fbcd1d6403da44d95
-- kind: project-relative
-  target: claude
-  value: .claude/skills/slide-story
-  runtime: null
-  scope: project
-  owners:
-  - minorun365/minorun-marp-skill/skills/slide-story
-  active_owner: minorun365/minorun-marp-skill/skills/slide-story
-  content_hash: null
-- kind: project-relative
-  target: claude
-  value: .claude/skills/slide-story/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - minorun365/minorun-marp-skill/skills/slide-story
-  active_owner: minorun365/minorun-marp-skill/skills/slide-story
-  content_hash: sha256:684f8e1e1ca33f30e7d7463a3e8589a7222026ab3a02b776d17104575adcac60
-- kind: project-relative
-  target: claude
   value: .claude/skills/survey
   runtime: null
   scope: project
@@ -3586,13 +3459,13 @@ deployments:
   content_hash: null
 - kind: project-relative
   target: claude
-  value: .claude/skills/unity-cli/CHANGELOG.md
+  value: .claude/skills/unity-cli/SECURITY.md
   runtime: null
   scope: project
   owners:
   - unity-technologies/skills/skills/unity-cli
   active_owner: unity-technologies/skills/skills/unity-cli
-  content_hash: sha256:d741540abefd5110149f05aa725119101e3a36dca2d5b3aac75abc862c81414f
+  content_hash: sha256:add93917beee72ab80b080a0dee5140c6604fd7d7983be307a881a2ac1ff7185
 - kind: project-relative
   target: claude
   value: .claude/skills/unity-cli/SKILL.md
@@ -3601,7 +3474,16 @@ deployments:
   owners:
   - unity-technologies/skills/skills/unity-cli
   active_owner: unity-technologies/skills/skills/unity-cli
-  content_hash: sha256:096150e04c93c4565f0037b7e2e967761b65da33536e71aa80ab5e6b1b9484ca
+  content_hash: sha256:a65333e4e252c353341f615bcb22921651204a52c685d68527baf0749ea10755
+- kind: project-relative
+  target: claude
+  value: .claude/skills/unity-cli/references/CHANGELOG.md
+  runtime: null
+  scope: project
+  owners:
+  - unity-technologies/skills/skills/unity-cli
+  active_owner: unity-technologies/skills/skills/unity-cli
+  content_hash: sha256:e3c53716a1170872522fab7847409eaf40ba1b92c3ac866ddfbb4614a13c4f30
 - kind: project-relative
   target: claude
   value: .claude/skills/unity-cli/references/auth-license-cloud.md
@@ -3610,7 +3492,7 @@ deployments:
   owners:
   - unity-technologies/skills/skills/unity-cli
   active_owner: unity-technologies/skills/skills/unity-cli
-  content_hash: sha256:e575517b9a5d93eec592c0115ee6a4903aef9e92a3032034b3a7586839335f0e
+  content_hash: sha256:148490d380caa1d2b6716666e3a5b8c56db73dede9c3f74095bc17b1182b44bb
 - kind: project-relative
   target: claude
   value: .claude/skills/unity-cli/references/build-run-test.md
@@ -3619,7 +3501,34 @@ deployments:
   owners:
   - unity-technologies/skills/skills/unity-cli
   active_owner: unity-technologies/skills/skills/unity-cli
-  content_hash: sha256:fbfc2fa21e1bfb8e4dc7df5b23e0c68625db651a2d4ded906738aa97bad0442b
+  content_hash: sha256:a0e31ba54676d17282d0553f2f5e4868a582fb0877d54775820765c80605deb3
+- kind: project-relative
+  target: claude
+  value: .claude/skills/unity-cli/references/cloud-automation.md
+  runtime: null
+  scope: project
+  owners:
+  - unity-technologies/skills/skills/unity-cli
+  active_owner: unity-technologies/skills/skills/unity-cli
+  content_hash: sha256:c702fb362d9dad7667313985cbb46d2278624fb5662e83560e26f1e22d7f5544
+- kind: project-relative
+  target: claude
+  value: .claude/skills/unity-cli/references/collaboration.md
+  runtime: null
+  scope: project
+  owners:
+  - unity-technologies/skills/skills/unity-cli
+  active_owner: unity-technologies/skills/skills/unity-cli
+  content_hash: sha256:eb0febb8553ecd22f0f1d0ace12a976923ad8b62962ab6ee816af338ed52e984
+- kind: project-relative
+  target: claude
+  value: .claude/skills/unity-cli/references/common-workflows.md
+  runtime: null
+  scope: project
+  owners:
+  - unity-technologies/skills/skills/unity-cli
+  active_owner: unity-technologies/skills/skills/unity-cli
+  content_hash: sha256:a1ffe12a7ea1958d0b849d5860f7659caa0c1b0d11de03d3ae4ef0f2a7eec447
 - kind: project-relative
   target: claude
   value: .claude/skills/unity-cli/references/config-hub.md
@@ -3628,7 +3537,7 @@ deployments:
   owners:
   - unity-technologies/skills/skills/unity-cli
   active_owner: unity-technologies/skills/skills/unity-cli
-  content_hash: sha256:00b99145a717a4c05158bd1efb30924d9151aa348d7a5931845c0938f66fa485
+  content_hash: sha256:768a38e86721eb2d548d787be8cd1ba7abfd238ef76cdc2c9bff8421b95c33dd
 - kind: project-relative
   target: claude
   value: .claude/skills/unity-cli/references/diagnostics-maintenance.md
@@ -3637,7 +3546,16 @@ deployments:
   owners:
   - unity-technologies/skills/skills/unity-cli
   active_owner: unity-technologies/skills/skills/unity-cli
-  content_hash: sha256:f3f95c06b141e3b7ace2472e1343803c4f713d4dbb448e37bd0a185939ef85f1
+  content_hash: sha256:af623e4e56bc3ab46ebf7da68194133e826f4dfc95093526d40b0f7ae96769c2
+- kind: project-relative
+  target: claude
+  value: .claude/skills/unity-cli/references/docs-workflow.md
+  runtime: null
+  scope: project
+  owners:
+  - unity-technologies/skills/skills/unity-cli
+  active_owner: unity-technologies/skills/skills/unity-cli
+  content_hash: sha256:8d7edca4fd487758d49e59f2b643acbe8496af65bc56095fc05936fa09812e0f
 - kind: project-relative
   target: claude
   value: .claude/skills/unity-cli/references/editors-install.md
@@ -3646,7 +3564,25 @@ deployments:
   owners:
   - unity-technologies/skills/skills/unity-cli
   active_owner: unity-technologies/skills/skills/unity-cli
-  content_hash: sha256:a18499af30e22bf1f5f4f1bdb807f2b69306cb18583fcd36c3a5eb2d023238e5
+  content_hash: sha256:8bc1b22f91f24d10e2903df2c8ec0c770f3937f80ae4cb23a4536851c451b3ef
+- kind: project-relative
+  target: claude
+  value: .claude/skills/unity-cli/references/exit-codes.md
+  runtime: null
+  scope: project
+  owners:
+  - unity-technologies/skills/skills/unity-cli
+  active_owner: unity-technologies/skills/skills/unity-cli
+  content_hash: sha256:ad6926435e727dc723679b443bbbbf20e510e8e215370357295715a464ed6f75
+- kind: project-relative
+  target: claude
+  value: .claude/skills/unity-cli/references/global-flags-env.md
+  runtime: null
+  scope: project
+  owners:
+  - unity-technologies/skills/skills/unity-cli
+  active_owner: unity-technologies/skills/skills/unity-cli
+  content_hash: sha256:f14847e12417aea8f02706d02f86701cf00606f8e44002cd4932f7bdc5b6a8e6
 - kind: project-relative
   target: claude
   value: .claude/skills/unity-cli/references/integration-advanced.md
@@ -3655,7 +3591,25 @@ deployments:
   owners:
   - unity-technologies/skills/skills/unity-cli
   active_owner: unity-technologies/skills/skills/unity-cli
-  content_hash: sha256:6cbaaaaa57b2220ad33959b7ee74ccf29c81a6c54714cd0a7da5ec44cd2e0967
+  content_hash: sha256:a74c544af5ea98b402d5f9e6afbbaf58286badf0d1a751e4b36b708f8ed2165e
+- kind: project-relative
+  target: claude
+  value: .claude/skills/unity-cli/references/notes.md
+  runtime: null
+  scope: project
+  owners:
+  - unity-technologies/skills/skills/unity-cli
+  active_owner: unity-technologies/skills/skills/unity-cli
+  content_hash: sha256:c024a95a1a37e1d22c88bd88a3d109f68dd7bf3977721ec440e6e938320e2be9
+- kind: project-relative
+  target: claude
+  value: .claude/skills/unity-cli/references/playmode-verification-loop.md
+  runtime: null
+  scope: project
+  owners:
+  - unity-technologies/skills/skills/unity-cli
+  active_owner: unity-technologies/skills/skills/unity-cli
+  content_hash: sha256:9b35291bfbf4e879b5242ed2761fbcd56cbfb38f012fbcab8aa75ad02e5eaa00
 - kind: project-relative
   target: claude
   value: .claude/skills/unity-cli/references/projects-templates.md
@@ -3664,7 +3618,25 @@ deployments:
   owners:
   - unity-technologies/skills/skills/unity-cli
   active_owner: unity-technologies/skills/skills/unity-cli
-  content_hash: sha256:b840875e8a6d736534465064d9a05e578d17d8b393760893c1a3e14a12aff29a
+  content_hash: sha256:507b394f8a37f5dbc269e7939d84bbcf99711cab8bdb5efd7cf96d7a7e9051b2
+- kind: project-relative
+  target: claude
+  value: .claude/skills/unity-cli/references/version-control.md
+  runtime: null
+  scope: project
+  owners:
+  - unity-technologies/skills/skills/unity-cli
+  active_owner: unity-technologies/skills/skills/unity-cli
+  content_hash: sha256:b4170fcb0a361aa3220c04a1f1897a9bd45a3812d83d893e20081373c22a1313
+- kind: project-relative
+  target: claude
+  value: .claude/skills/unity-cli/references/worktrees.md
+  runtime: null
+  scope: project
+  owners:
+  - unity-technologies/skills/skills/unity-cli
+  active_owner: unity-technologies/skills/skills/unity-cli
+  content_hash: sha256:3d7922c387e1e5efb0e21ee9415e2b86cec531345ccd7140dbbdbfd70d514e89
 - kind: project-relative
   target: claude
   value: .claude/skills/unity-yaml-editing-guide
@@ -3703,15 +3675,6 @@ deployments:
   content_hash: null
 - kind: project-relative
   target: claude
-  value: .claude/skills/yomiyasu/.codex-plugin/plugin.json
-  runtime: null
-  scope: project
-  owners:
-  - nanaism/yomiyasu/skills/yomiyasu
-  active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:b26d6af9532a22e6ca8d825196a4816fee3ca0a06458419f5427d5252a856318
-- kind: project-relative
-  target: claude
   value: .claude/skills/yomiyasu/LICENSE
   runtime: null
   scope: project
@@ -3727,7 +3690,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:9895ca044c20d7d186700ac69e0235ed1758a38f2cb500ef7776a65f620e56a4
+  content_hash: sha256:e12341e6a5ca956be2589cfcd5fa5675913add02ddd168c5d5cd04f0b22fb709
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu/UNICODE-LICENSE.txt
@@ -3754,7 +3717,16 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:c9a022d96c67055dfae2b45fa318a83f45bb41dd10023e169fadee6dea30f531
+  content_hash: sha256:451a18af660be00065b89cf2c977711cc8c30b02a05643172fda758a083b7038
+- kind: project-relative
+  target: claude
+  value: .claude/skills/yomiyasu/references/calques.md
+  runtime: null
+  scope: project
+  owners:
+  - nanaism/yomiyasu/skills/yomiyasu
+  active_owner: nanaism/yomiyasu/skills/yomiyasu
+  content_hash: sha256:6a2f7b4980d6fe58c0f191f91046f75ae5cfb97a6b4626e7efd07276a213635b
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu/references/doc-types/article.md
@@ -3772,7 +3744,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:0f937b0dc89094813f83cdc51bc89c1eb3c9dc99a6ab08302941825ac1f54646
+  content_hash: sha256:fd8b888d3599747040c416df696ab39b9d9b962ce19a9229544b691ef43742af
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu/references/doc-types/formal.md
@@ -3799,7 +3771,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:43c84865368c6e1e61c0ac1645583933092ddcaabb49b6ed4b6c4621e9ba2d4f
+  content_hash: sha256:aafdef898a05c8526fed64c7b9e076dd618015704256e1a7ee4d1d0c9e5b4ca5
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu/references/doc-types/manual.md
@@ -3808,7 +3780,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:37971c4b7cf8159656a2435b30444a05692fbdffdd7dc3dd8e8f4ada90e8ef8f
+  content_hash: sha256:29806ff027229f1c82dbd9472a485b70ab0c537cfe15138f436f977783b63b08
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu/references/doc-types/minutes.md
@@ -3826,7 +3798,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:ed2957332ef12464d4bc43bc22ca2250229eca57f39b11597d2632fab020f12c
+  content_hash: sha256:0ae274c3e8da87bcad74aaee069d799f902f2944c2972e714070e225b18ccde9
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu/references/doc-types/pr.md
@@ -3844,7 +3816,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:248f57ae1f4565df79f8b8d06081187a1b7af3d7271d7f76764fc1cfd3a0ac3e
+  content_hash: sha256:06f8f3a39547985fc74a70c3717596070401b9d3db5fc93e3b10f76f9b6656e4
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu/references/doc-types/proposal.md
@@ -3856,13 +3828,22 @@ deployments:
   content_hash: sha256:2a8d8a557b33f2df51aedeed02ba5bb8ed623fcde55f6a42ff4b477920853731
 - kind: project-relative
   target: claude
+  value: .claude/skills/yomiyasu/references/doc-types/script.md
+  runtime: null
+  scope: project
+  owners:
+  - nanaism/yomiyasu/skills/yomiyasu
+  active_owner: nanaism/yomiyasu/skills/yomiyasu
+  content_hash: sha256:41bc1c8ebb9f5fea7c18b70b18a3e8ee86073e38f85d62d4ad00ae0719acb49a
+- kind: project-relative
+  target: claude
   value: .claude/skills/yomiyasu/references/doc-types/slides.md
   runtime: null
   scope: project
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:65ba6b3e37da99a8cd3021088b5a1a27f95fefae4b5bfdf7c7bf0ef2439d071c
+  content_hash: sha256:fb175cf4cc8205e25991758be816350bd28f95b5b26e7be74134e25b02e66a20
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu/references/domains/business.md
@@ -3871,7 +3852,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:7d5be30f2bac61b7f47849193f02eaecebd8b27ef5f00e75af12144c9ab061ea
+  content_hash: sha256:b68dbdf15d0145462794ba638c795cc9f13be9fe4d59e7dedafa945da6689aa3
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu/references/domains/essay.md
@@ -3880,7 +3861,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:aeeeb9f9c842d68fa0fcf2e956bd2f87c5f450bc820df931f3f94b903a8a8c7a
+  content_hash: sha256:5dccd1810c1b99b87e4bd27538240c32406be64280a4c6ee8be1ef9521eb3694
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu/references/domains/tech.md
@@ -3889,7 +3870,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:faeaf3ea41d93e11ef3f679263df23b02a6156da6baecb4eb4dd03f58aa41dd1
+  content_hash: sha256:a45800b3fea46b45456ad00b8607f5ef347ede53d6a51f65826e1423f47d634a
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu/references/fact-recovery-details.md
@@ -3898,7 +3879,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:d845b843578c9f7cb452b7a776adf8b0c162d6a46078271c9cfc6c2311a3875d
+  content_hash: sha256:9359c801872643adef0b6ea56239f97314d9b70e6426dded6d880c9a7dd61749
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu/references/fact-recovery.md
@@ -3907,7 +3888,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:f9ff6c31fdfa335574e16b438b73324f4af3d73af650eed4122f779a2e348488
+  content_hash: sha256:36056bcfef43b48b9c17b063c53f34e8d8b7e061895f5dea26847d5c9a2a2e63
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu/references/gemini-syntax.md
@@ -3916,7 +3897,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:6ee93c503fa9b3d81bbff7f2b6058a10a7c236de5d642c344df166d54b62df58
+  content_hash: sha256:78b593952303fe2f02f44921fe553925acdcd830cdb41ad1c9cae488ff8d25a3
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu/references/lists/fact-gaps.txt
@@ -3925,7 +3906,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:9511f320413e9b9cb970e32b19d238954e20387d8958c3a98a28608a065bfb86
+  content_hash: sha256:c78da500dcddc76978fecd1a7a9f3318d9feabf0db78387a41662a4545e6964f
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu/references/lists/feelings.txt
@@ -3934,7 +3915,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:5f71a66f5e2679de04ecd30395ab74ca61962297c22ef3f4efa5c8e625446166
+  content_hash: sha256:37b6779b3ef8cf91260379b21d6b721bda362542a5702affd99d550879539e82
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu/references/lists/hedges.txt
@@ -3952,7 +3933,16 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:3e4829226d871ce10e4ae89c49ae218b6d9ed77cafcd6ddfd0fdb6cecd1fec2e
+  content_hash: sha256:b10e9fb077e76cd5a93ec6e27df943a03a3a08b4cf8dd5bd72910d0266e23fdb
+- kind: project-relative
+  target: claude
+  value: .claude/skills/yomiyasu/references/lists/katakana-terms.txt
+  runtime: null
+  scope: project
+  owners:
+  - nanaism/yomiyasu/skills/yomiyasu
+  active_owner: nanaism/yomiyasu/skills/yomiyasu
+  content_hash: sha256:47c686e6a7a94590a97fa9e052b3dee9171dfc8a5f25da727111428cda978e2d
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu/references/lists/nominalization.txt
@@ -3961,7 +3951,25 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:2f685bbcd7dfc5ea871ff5655368195d471cea6ac4ff57e75a0648aadd466048
+  content_hash: sha256:cfe31060efc6d165c30b1619ab574ec405312a80bfb00387efc6557911614be0
+- kind: project-relative
+  target: claude
+  value: .claude/skills/yomiyasu/references/lists/renyo-nouns.txt
+  runtime: null
+  scope: project
+  owners:
+  - nanaism/yomiyasu/skills/yomiyasu
+  active_owner: nanaism/yomiyasu/skills/yomiyasu
+  content_hash: sha256:0642b6ba40e4707af4715463d7433c0215087a8e068b00e7894b73e89365997a
+- kind: project-relative
+  target: claude
+  value: .claude/skills/yomiyasu/references/lists/thin-evaluation.txt
+  runtime: null
+  scope: project
+  owners:
+  - nanaism/yomiyasu/skills/yomiyasu
+  active_owner: nanaism/yomiyasu/skills/yomiyasu
+  content_hash: sha256:b2cf6a8e1fc424d1bcac15e2aa2045a98ec77a002e2830692922a8f97ee406e4
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu/references/persona.md
@@ -3970,7 +3978,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:f9c0879003d3cdad2cae18101bd8b6440e0435534fc7a7f038b0576ac8c3f231
+  content_hash: sha256:2e8f83550d1ee55066a8c83c594d1a2f34e87b910fb1fc1c67c30839e8bbb21f
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu/references/rephrase-test.md
@@ -3979,7 +3987,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:65f5c8fc5d0f4cc42a1f951a863e3b6ef4947e31e29793c2f63bb1094a381693
+  content_hash: sha256:1086593de2fbcbcc577ca68c155d441f9fbe3bb72a229340cb639b4538207304
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu/references/review-points.md
@@ -3988,7 +3996,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:1ef31946ab963d3cb27bf597296b31ff62fda569f4a71fb09b925258bcabbab6
+  content_hash: sha256:fb187881f99ad3e0a945b1e011597299b8af7ca6af7da78071c459cc13ea87ea
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu/references/slop-catalog.md
@@ -3997,7 +4005,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:c2b344bc1b0d8de0ae18131da41be8bdf2d8fbade0ffecf2bc8697a13f0bf72e
+  content_hash: sha256:25b38064d9d192d63bf1b5552df291608cf12534d675c4f7ee0a6ccf9d11fb00
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu/scripts/markdown_visibility.py
@@ -4006,7 +4014,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:9891bf9d406a04bee261211f4d80509658721c59e5c27e504fde192fac81bc19
+  content_hash: sha256:94d64b9e09386842b750944f6eb553ca0a0034cbc96be992a576d00ff985e27f
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu/scripts/yomiyasu_check.py
@@ -4015,7 +4023,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:3bde38f9425999216a99b8ce21fd697be408d3f5b46e09677b788e34fe551da0
+  content_hash: sha256:49b5a3492a6d1ac98085e8e34a5a0df6b813b9109159fe145004e7baee135844
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu/scripts/yomiyasu_diff.py
@@ -4024,7 +4032,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:1f7430366f576ed4b75d97cff6c852fb4adc7ffc8fdb3e0b0726de9e762936ea
+  content_hash: sha256:275625a234f8b00b7dfcddb5084dd1a629a0d0213df02c348420987fd3c54ab1
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu/scripts/yomiyasu_hook.py
@@ -4033,7 +4041,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:eeae442c751e491157f395ce504a2d530520d91532d439719c903293932dc66e
+  content_hash: sha256:9ae600e4f04db0435c39830f65752f727e2db31918a2eaa005129015f0d9b854
 - kind: project-relative
   target: claude
   value: .claude/skills/yomiyasu/scripts/yomiyasu_lint.py
@@ -4042,7 +4050,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:167030717ad4ec9a89f3ae05d8500306300629cff67a70bcb6c2b17b7ac396ab
+  content_hash: sha256:d536a6d2256c559e60ab4ca237eb9f6ac34f277e5b5c284bd5640b9c39171b53
 - kind: project-relative
   target: codex
   value: .agents/skills/code-writing-guide
@@ -4169,6 +4177,105 @@ deployments:
   - bigdra50/skills/github/creating-pull-requests
   active_owner: bigdra50/skills/github/creating-pull-requests
   content_hash: sha256:b30b06c3e6af3337ac0a31369baf07cb03cc26876333edd4a735d76abb832497
+- kind: project-relative
+  target: codex
+  value: .agents/skills/d2-diagram
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/d2-diagram/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:05df931fb5898b19cb48010f5b81e351710f2b4bd34ca5ae37d79a878aa5ad51
+- kind: project-relative
+  target: codex
+  value: .agents/skills/d2-diagram/assets/d2-facts.mjs
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:a25e7de35f825471e1d3ac489b43ad708e1d1c96798799be6ee11885ab2e1c46
+- kind: project-relative
+  target: codex
+  value: .agents/skills/d2-diagram/assets/vlmkit-workspace.d2
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:804efdc26fb2901c5e6e4a304ea381a1c8e9c10fa115f0618c2b7f90532613a6
+- kind: project-relative
+  target: codex
+  value: .agents/skills/d2-diagram/assets/vlmkit-workspace.facts.json
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:3f200a53d735a1b15cb72ee4245c1be8f8a45c0e0c969474e148ff1adc4eb70b
+- kind: project-relative
+  target: codex
+  value: .agents/skills/d2-diagram/assets/vlmkit-workspace.svg
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:c19f20b0e57758212129b4880f3c81d8366d010977023fda1107eac79aae596d
+- kind: project-relative
+  target: codex
+  value: .agents/skills/d2-diagram/assets/vlmkit-workspace.txt
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:c860b54459f265a1eb275b668cd354ed0cb7a6232a6e6777069bb46652434a7a
+- kind: project-relative
+  target: codex
+  value: .agents/skills/d2-slides
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/d2-slides/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:f18527eca8884179634e387beb566dd2e701f9e8d02fcd57bd981cacd8dad1f7
+- kind: project-relative
+  target: codex
+  value: .agents/skills/d2-slides/assets/build-deck.mjs
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:13c126da6bb36d0d4a1b833c9b76a72862a99fb6eabff563b884acb0663371d0
+- kind: project-relative
+  target: codex
+  value: .agents/skills/d2-slides/assets/deck-review.mjs
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:debb19d0fefd3531eadc9cddeb991b3be754c05cec696b3b74ac3acd7ad8852d
 - kind: project-relative
   target: codex
   value: .agents/skills/design-mockup
@@ -4495,6 +4602,33 @@ deployments:
   content_hash: null
 - kind: project-relative
   target: codex
+  value: .agents/skills/empirical-prompt-tuning/README.md
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/skills/empirical-prompt-tuning
+  active_owner: mizchi/skills/empirical-prompt-tuning
+  content_hash: sha256:0381b09cb59997829e8d2241585c2f9056c4cd9b0adc12bc09572d949d266bcd
+- kind: project-relative
+  target: codex
+  value: .agents/skills/empirical-prompt-tuning/SKILL-ja.md
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/skills/empirical-prompt-tuning
+  active_owner: mizchi/skills/empirical-prompt-tuning
+  content_hash: sha256:d61f3d60f5e5e64d8112bbec609fc4552619fdeee9bb685d5a2786910c0e2a2e
+- kind: project-relative
+  target: codex
+  value: .agents/skills/empirical-prompt-tuning/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/skills/empirical-prompt-tuning
+  active_owner: mizchi/skills/empirical-prompt-tuning
+  content_hash: sha256:f8d50b699e5c3029152c362a2936cdedb6167c2d69bdfb68a77d959ce4d78fe2
+- kind: project-relative
+  target: codex
   value: .agents/skills/evenhub-upload
   runtime: null
   scope: project
@@ -4558,6 +4692,42 @@ deployments:
   content_hash: sha256:3e6311339fe3be70e1e86a17642d03f7bf02d594793d105ebc8a2cbe8deee769
 - kind: project-relative
   target: codex
+  value: .agents/skills/explainer-book/references/book-json.md
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:2e293744f0ce6ba987f718ad9291d05be4194cfb5099bc83c1e16e752870222d
+- kind: project-relative
+  target: codex
+  value: .agents/skills/explainer-book/scripts/verify-book.mjs
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:31e3f98750f0266f840486f792a67aa18f6c7b82b617884705aa809708307374
+- kind: project-relative
+  target: codex
+  value: .agents/skills/explainer/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:99e089961affbf6f52dcc9ddb78ef4af886c35cb4b1616d350888b72e93778ea
+- kind: project-relative
+  target: codex
+  value: .agents/skills/explainer/references/figures.md
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:84fd0e8cb8c82d98520241f6dec71147f8f0d0c160df335c0c5cb88e8e885912
+- kind: project-relative
+  target: codex
   value: .agents/skills/explainer/references/persona.md
   runtime: null
   scope: project
@@ -4565,6 +4735,42 @@ deployments:
   - mizchi/explainer
   active_owner: mizchi/explainer
   content_hash: sha256:701c296db39bf22c0afff3a97a256cf98f8ed5427d9408d241f0222f344d518e
+- kind: project-relative
+  target: codex
+  value: .agents/skills/explainer/references/writing.md
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:9c38b31474296f0b045c5ee24ab35d81362e8b95ad62a1ccc488bbd7f3a040a6
+- kind: project-relative
+  target: codex
+  value: .agents/skills/explainer/scripts/build-html.mjs
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:c05ee674936b2af1094ae22eea34b1d05a107122c7e94f691ba8693098265b16
+- kind: project-relative
+  target: codex
+  value: .agents/skills/explainer/scripts/figure-arrows.mjs
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:7099992138a441cead13642eb2ed256219b68933dfdb0edbcab20158bc3909eb
+- kind: project-relative
+  target: codex
+  value: .agents/skills/explainer/scripts/figure-check.mjs
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:83e55a25bbac2c16f69667b169825c09cc983e2cf596035d272a122e747a4a35
 - kind: project-relative
   target: codex
   value: .agents/skills/explainer/scripts/figure-variants.mjs
@@ -4576,6 +4782,24 @@ deployments:
   content_hash: sha256:330c1c9e2dd50aa1a533054270ddcbc4c53977919c48a0c78009549343c85d30
 - kind: project-relative
   target: codex
+  value: .agents/skills/explainer/scripts/icons.mjs
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:b33cd85be42e29c81a370ba3e497c1fc4f67ac2f079cace63899dedd2c57e944
+- kind: project-relative
+  target: codex
+  value: .agents/skills/explainer/scripts/tlc-to-mermaid.mjs
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:91999c925194e8403cd6c6ff8df5fac28f31b4ef5f8dc5b3c23e30d0c4ebe0d2
+- kind: project-relative
+  target: codex
   value: .agents/skills/explainer/scripts/tlc-to-scene.mjs
   runtime: null
   scope: project
@@ -4583,6 +4807,15 @@ deployments:
   - mizchi/explainer
   active_owner: mizchi/explainer
   content_hash: sha256:c4f2b204415f153cbbf86ca5c46dcbbed0a0ed95e04985ecb2a03b091a73b1c3
+- kind: project-relative
+  target: codex
+  value: .agents/skills/explainer/scripts/verify-doc.mjs
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:05fc79132c7c4a63714a1ddb42083fe358264f3f49566c2c9de09ddc88f45362
 - kind: project-relative
   target: codex
   value: .agents/skills/first-reader
@@ -5017,6 +5250,96 @@ deployments:
   content_hash: sha256:d622bab34caaf40b249773ce59d2d50971c4d3033ec8cae65027088fc47b2901
 - kind: project-relative
   target: codex
+  value: .agents/skills/minorun-marp
+  runtime: null
+  scope: project
+  owners:
+  - minorun365/minorun-marp-skill/skills/minorun-marp
+  active_owner: minorun365/minorun-marp-skill/skills/minorun-marp
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/minorun-marp/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - minorun365/minorun-marp-skill/skills/minorun-marp
+  active_owner: minorun365/minorun-marp-skill/skills/minorun-marp
+  content_hash: sha256:1d6b0609af8a7aa6d527ab7351e0d593e73c4c9b013c1b0a1c979ef94b4abfb8
+- kind: project-relative
+  target: codex
+  value: .agents/skills/minorun-marp/references/figures.md
+  runtime: null
+  scope: project
+  owners:
+  - minorun365/minorun-marp-skill/skills/minorun-marp
+  active_owner: minorun365/minorun-marp-skill/skills/minorun-marp
+  content_hash: sha256:491552c49c3749378589e142adca838d74c4ee8fa5e9f32c778a7177337cd9df
+- kind: project-relative
+  target: codex
+  value: .agents/skills/minorun-marp/references/inspection.md
+  runtime: null
+  scope: project
+  owners:
+  - minorun365/minorun-marp-skill/skills/minorun-marp
+  active_owner: minorun365/minorun-marp-skill/skills/minorun-marp
+  content_hash: sha256:451b3e9703abace85f4ff8331b8188dd50b23990e36f8959f2e406a0c7fd6b0a
+- kind: project-relative
+  target: codex
+  value: .agents/skills/minorun-marp/references/lecture.md
+  runtime: null
+  scope: project
+  owners:
+  - minorun365/minorun-marp-skill/skills/minorun-marp
+  active_owner: minorun365/minorun-marp-skill/skills/minorun-marp
+  content_hash: sha256:0e0411ae820ef93ed0283aa1c3ff19190fd371687c27df297fd4c673c0eaf5ea
+- kind: project-relative
+  target: codex
+  value: .agents/skills/minorun-marp/references/reuse-and-revise.md
+  runtime: null
+  scope: project
+  owners:
+  - minorun365/minorun-marp-skill/skills/minorun-marp
+  active_owner: minorun365/minorun-marp-skill/skills/minorun-marp
+  content_hash: sha256:185297fdd269fa072eb786a035ffe0c76a933e702943fea28441356b6549b549
+- kind: project-relative
+  target: codex
+  value: .agents/skills/minorun-marp/references/story.md
+  runtime: null
+  scope: project
+  owners:
+  - minorun365/minorun-marp-skill/skills/minorun-marp
+  active_owner: minorun365/minorun-marp-skill/skills/minorun-marp
+  content_hash: sha256:712f5c3c12887bfaa39900f8eae4b8e3701ef32d66bc3df94631c2bfa9a77d8d
+- kind: project-relative
+  target: codex
+  value: .agents/skills/minorun-marp/references/theme-glass.md
+  runtime: null
+  scope: project
+  owners:
+  - minorun365/minorun-marp-skill/skills/minorun-marp
+  active_owner: minorun365/minorun-marp-skill/skills/minorun-marp
+  content_hash: sha256:74df4ef97afe69b6abd370d3deec1e6e5da7814f4e03ed6d464cabd2fecac5a1
+- kind: project-relative
+  target: codex
+  value: .agents/skills/minorun-marp/references/timing.md
+  runtime: null
+  scope: project
+  owners:
+  - minorun365/minorun-marp-skill/skills/minorun-marp
+  active_owner: minorun365/minorun-marp-skill/skills/minorun-marp
+  content_hash: sha256:fbfb13a94ca4bc9744d05717b218686ca18016c16cc751b6e60e206ad699dab2
+- kind: project-relative
+  target: codex
+  value: .agents/skills/minorun-marp/references/wording.md
+  runtime: null
+  scope: project
+  owners:
+  - minorun365/minorun-marp-skill/skills/minorun-marp
+  active_owner: minorun365/minorun-marp-skill/skills/minorun-marp
+  content_hash: sha256:17abcbcd4c9b4bc9e4a9208e023690945a21a7b77c77435c13677dc9104b7a94
+- kind: project-relative
+  target: codex
   value: .agents/skills/paper-report
   runtime: null
   scope: project
@@ -5359,60 +5682,6 @@ deployments:
   content_hash: sha256:4fcc273e6fe77c30c54dbe5f977cf39ef0da636ce25e986bc94794cb05063b46
 - kind: project-relative
   target: codex
-  value: .agents/skills/slide-design-dark
-  runtime: null
-  scope: project
-  owners:
-  - minorun365/minorun-marp-skill/skills/slide-design-dark
-  active_owner: minorun365/minorun-marp-skill/skills/slide-design-dark
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/slide-design-dark/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - minorun365/minorun-marp-skill/skills/slide-design-dark
-  active_owner: minorun365/minorun-marp-skill/skills/slide-design-dark
-  content_hash: sha256:4a24aa475fb40d8dd97e3b7fc4c5f91d8f898a174df79551f021f18233664b53
-- kind: project-relative
-  target: codex
-  value: .agents/skills/slide-figures
-  runtime: null
-  scope: project
-  owners:
-  - minorun365/minorun-marp-skill/skills/slide-figures
-  active_owner: minorun365/minorun-marp-skill/skills/slide-figures
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/slide-figures/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - minorun365/minorun-marp-skill/skills/slide-figures
-  active_owner: minorun365/minorun-marp-skill/skills/slide-figures
-  content_hash: sha256:22ab3876ad2a304b6e88fbd9c7f85f7e1b76bb5eb461707fbcd1d6403da44d95
-- kind: project-relative
-  target: codex
-  value: .agents/skills/slide-story
-  runtime: null
-  scope: project
-  owners:
-  - minorun365/minorun-marp-skill/skills/slide-story
-  active_owner: minorun365/minorun-marp-skill/skills/slide-story
-  content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/slide-story/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - minorun365/minorun-marp-skill/skills/slide-story
-  active_owner: minorun365/minorun-marp-skill/skills/slide-story
-  content_hash: sha256:684f8e1e1ca33f30e7d7463a3e8589a7222026ab3a02b776d17104575adcac60
-- kind: project-relative
-  target: codex
   value: .agents/skills/tech-article-reproducibility
   runtime: null
   scope: project
@@ -5539,13 +5808,31 @@ deployments:
   content_hash: sha256:d741540abefd5110149f05aa725119101e3a36dca2d5b3aac75abc862c81414f
 - kind: project-relative
   target: codex
+  value: .agents/skills/unity-cli/SECURITY.md
+  runtime: null
+  scope: project
+  owners:
+  - unity-technologies/skills/skills/unity-cli
+  active_owner: unity-technologies/skills/skills/unity-cli
+  content_hash: sha256:add93917beee72ab80b080a0dee5140c6604fd7d7983be307a881a2ac1ff7185
+- kind: project-relative
+  target: codex
   value: .agents/skills/unity-cli/SKILL.md
   runtime: null
   scope: project
   owners:
   - unity-technologies/skills/skills/unity-cli
   active_owner: unity-technologies/skills/skills/unity-cli
-  content_hash: sha256:096150e04c93c4565f0037b7e2e967761b65da33536e71aa80ab5e6b1b9484ca
+  content_hash: sha256:a65333e4e252c353341f615bcb22921651204a52c685d68527baf0749ea10755
+- kind: project-relative
+  target: codex
+  value: .agents/skills/unity-cli/references/CHANGELOG.md
+  runtime: null
+  scope: project
+  owners:
+  - unity-technologies/skills/skills/unity-cli
+  active_owner: unity-technologies/skills/skills/unity-cli
+  content_hash: sha256:e3c53716a1170872522fab7847409eaf40ba1b92c3ac866ddfbb4614a13c4f30
 - kind: project-relative
   target: codex
   value: .agents/skills/unity-cli/references/auth-license-cloud.md
@@ -5554,7 +5841,7 @@ deployments:
   owners:
   - unity-technologies/skills/skills/unity-cli
   active_owner: unity-technologies/skills/skills/unity-cli
-  content_hash: sha256:e575517b9a5d93eec592c0115ee6a4903aef9e92a3032034b3a7586839335f0e
+  content_hash: sha256:148490d380caa1d2b6716666e3a5b8c56db73dede9c3f74095bc17b1182b44bb
 - kind: project-relative
   target: codex
   value: .agents/skills/unity-cli/references/build-run-test.md
@@ -5563,7 +5850,34 @@ deployments:
   owners:
   - unity-technologies/skills/skills/unity-cli
   active_owner: unity-technologies/skills/skills/unity-cli
-  content_hash: sha256:fbfc2fa21e1bfb8e4dc7df5b23e0c68625db651a2d4ded906738aa97bad0442b
+  content_hash: sha256:a0e31ba54676d17282d0553f2f5e4868a582fb0877d54775820765c80605deb3
+- kind: project-relative
+  target: codex
+  value: .agents/skills/unity-cli/references/cloud-automation.md
+  runtime: null
+  scope: project
+  owners:
+  - unity-technologies/skills/skills/unity-cli
+  active_owner: unity-technologies/skills/skills/unity-cli
+  content_hash: sha256:c702fb362d9dad7667313985cbb46d2278624fb5662e83560e26f1e22d7f5544
+- kind: project-relative
+  target: codex
+  value: .agents/skills/unity-cli/references/collaboration.md
+  runtime: null
+  scope: project
+  owners:
+  - unity-technologies/skills/skills/unity-cli
+  active_owner: unity-technologies/skills/skills/unity-cli
+  content_hash: sha256:eb0febb8553ecd22f0f1d0ace12a976923ad8b62962ab6ee816af338ed52e984
+- kind: project-relative
+  target: codex
+  value: .agents/skills/unity-cli/references/common-workflows.md
+  runtime: null
+  scope: project
+  owners:
+  - unity-technologies/skills/skills/unity-cli
+  active_owner: unity-technologies/skills/skills/unity-cli
+  content_hash: sha256:a1ffe12a7ea1958d0b849d5860f7659caa0c1b0d11de03d3ae4ef0f2a7eec447
 - kind: project-relative
   target: codex
   value: .agents/skills/unity-cli/references/config-hub.md
@@ -5572,7 +5886,7 @@ deployments:
   owners:
   - unity-technologies/skills/skills/unity-cli
   active_owner: unity-technologies/skills/skills/unity-cli
-  content_hash: sha256:00b99145a717a4c05158bd1efb30924d9151aa348d7a5931845c0938f66fa485
+  content_hash: sha256:768a38e86721eb2d548d787be8cd1ba7abfd238ef76cdc2c9bff8421b95c33dd
 - kind: project-relative
   target: codex
   value: .agents/skills/unity-cli/references/diagnostics-maintenance.md
@@ -5581,7 +5895,16 @@ deployments:
   owners:
   - unity-technologies/skills/skills/unity-cli
   active_owner: unity-technologies/skills/skills/unity-cli
-  content_hash: sha256:f3f95c06b141e3b7ace2472e1343803c4f713d4dbb448e37bd0a185939ef85f1
+  content_hash: sha256:af623e4e56bc3ab46ebf7da68194133e826f4dfc95093526d40b0f7ae96769c2
+- kind: project-relative
+  target: codex
+  value: .agents/skills/unity-cli/references/docs-workflow.md
+  runtime: null
+  scope: project
+  owners:
+  - unity-technologies/skills/skills/unity-cli
+  active_owner: unity-technologies/skills/skills/unity-cli
+  content_hash: sha256:8d7edca4fd487758d49e59f2b643acbe8496af65bc56095fc05936fa09812e0f
 - kind: project-relative
   target: codex
   value: .agents/skills/unity-cli/references/editors-install.md
@@ -5590,7 +5913,25 @@ deployments:
   owners:
   - unity-technologies/skills/skills/unity-cli
   active_owner: unity-technologies/skills/skills/unity-cli
-  content_hash: sha256:a18499af30e22bf1f5f4f1bdb807f2b69306cb18583fcd36c3a5eb2d023238e5
+  content_hash: sha256:8bc1b22f91f24d10e2903df2c8ec0c770f3937f80ae4cb23a4536851c451b3ef
+- kind: project-relative
+  target: codex
+  value: .agents/skills/unity-cli/references/exit-codes.md
+  runtime: null
+  scope: project
+  owners:
+  - unity-technologies/skills/skills/unity-cli
+  active_owner: unity-technologies/skills/skills/unity-cli
+  content_hash: sha256:ad6926435e727dc723679b443bbbbf20e510e8e215370357295715a464ed6f75
+- kind: project-relative
+  target: codex
+  value: .agents/skills/unity-cli/references/global-flags-env.md
+  runtime: null
+  scope: project
+  owners:
+  - unity-technologies/skills/skills/unity-cli
+  active_owner: unity-technologies/skills/skills/unity-cli
+  content_hash: sha256:f14847e12417aea8f02706d02f86701cf00606f8e44002cd4932f7bdc5b6a8e6
 - kind: project-relative
   target: codex
   value: .agents/skills/unity-cli/references/integration-advanced.md
@@ -5599,7 +5940,25 @@ deployments:
   owners:
   - unity-technologies/skills/skills/unity-cli
   active_owner: unity-technologies/skills/skills/unity-cli
-  content_hash: sha256:6cbaaaaa57b2220ad33959b7ee74ccf29c81a6c54714cd0a7da5ec44cd2e0967
+  content_hash: sha256:a74c544af5ea98b402d5f9e6afbbaf58286badf0d1a751e4b36b708f8ed2165e
+- kind: project-relative
+  target: codex
+  value: .agents/skills/unity-cli/references/notes.md
+  runtime: null
+  scope: project
+  owners:
+  - unity-technologies/skills/skills/unity-cli
+  active_owner: unity-technologies/skills/skills/unity-cli
+  content_hash: sha256:c024a95a1a37e1d22c88bd88a3d109f68dd7bf3977721ec440e6e938320e2be9
+- kind: project-relative
+  target: codex
+  value: .agents/skills/unity-cli/references/playmode-verification-loop.md
+  runtime: null
+  scope: project
+  owners:
+  - unity-technologies/skills/skills/unity-cli
+  active_owner: unity-technologies/skills/skills/unity-cli
+  content_hash: sha256:9b35291bfbf4e879b5242ed2761fbcd56cbfb38f012fbcab8aa75ad02e5eaa00
 - kind: project-relative
   target: codex
   value: .agents/skills/unity-cli/references/projects-templates.md
@@ -5608,7 +5967,25 @@ deployments:
   owners:
   - unity-technologies/skills/skills/unity-cli
   active_owner: unity-technologies/skills/skills/unity-cli
-  content_hash: sha256:b840875e8a6d736534465064d9a05e578d17d8b393760893c1a3e14a12aff29a
+  content_hash: sha256:507b394f8a37f5dbc269e7939d84bbcf99711cab8bdb5efd7cf96d7a7e9051b2
+- kind: project-relative
+  target: codex
+  value: .agents/skills/unity-cli/references/version-control.md
+  runtime: null
+  scope: project
+  owners:
+  - unity-technologies/skills/skills/unity-cli
+  active_owner: unity-technologies/skills/skills/unity-cli
+  content_hash: sha256:b4170fcb0a361aa3220c04a1f1897a9bd45a3812d83d893e20081373c22a1313
+- kind: project-relative
+  target: codex
+  value: .agents/skills/unity-cli/references/worktrees.md
+  runtime: null
+  scope: project
+  owners:
+  - unity-technologies/skills/skills/unity-cli
+  active_owner: unity-technologies/skills/skills/unity-cli
+  content_hash: sha256:3d7922c387e1e5efb0e21ee9415e2b86cec531345ccd7140dbbdbfd70d514e89
 - kind: project-relative
   target: codex
   value: .agents/skills/unity-yaml-editing-guide
@@ -5671,7 +6048,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:9895ca044c20d7d186700ac69e0235ed1758a38f2cb500ef7776a65f620e56a4
+  content_hash: sha256:e12341e6a5ca956be2589cfcd5fa5675913add02ddd168c5d5cd04f0b22fb709
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/UNICODE-LICENSE.txt
@@ -5698,7 +6075,16 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:c9a022d96c67055dfae2b45fa318a83f45bb41dd10023e169fadee6dea30f531
+  content_hash: sha256:451a18af660be00065b89cf2c977711cc8c30b02a05643172fda758a083b7038
+- kind: project-relative
+  target: codex
+  value: .agents/skills/yomiyasu/references/calques.md
+  runtime: null
+  scope: project
+  owners:
+  - nanaism/yomiyasu/skills/yomiyasu
+  active_owner: nanaism/yomiyasu/skills/yomiyasu
+  content_hash: sha256:6a2f7b4980d6fe58c0f191f91046f75ae5cfb97a6b4626e7efd07276a213635b
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/references/doc-types/article.md
@@ -5716,7 +6102,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:0f937b0dc89094813f83cdc51bc89c1eb3c9dc99a6ab08302941825ac1f54646
+  content_hash: sha256:fd8b888d3599747040c416df696ab39b9d9b962ce19a9229544b691ef43742af
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/references/doc-types/formal.md
@@ -5743,7 +6129,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:43c84865368c6e1e61c0ac1645583933092ddcaabb49b6ed4b6c4621e9ba2d4f
+  content_hash: sha256:aafdef898a05c8526fed64c7b9e076dd618015704256e1a7ee4d1d0c9e5b4ca5
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/references/doc-types/manual.md
@@ -5752,7 +6138,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:37971c4b7cf8159656a2435b30444a05692fbdffdd7dc3dd8e8f4ada90e8ef8f
+  content_hash: sha256:29806ff027229f1c82dbd9472a485b70ab0c537cfe15138f436f977783b63b08
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/references/doc-types/minutes.md
@@ -5770,7 +6156,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:ed2957332ef12464d4bc43bc22ca2250229eca57f39b11597d2632fab020f12c
+  content_hash: sha256:0ae274c3e8da87bcad74aaee069d799f902f2944c2972e714070e225b18ccde9
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/references/doc-types/pr.md
@@ -5788,7 +6174,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:248f57ae1f4565df79f8b8d06081187a1b7af3d7271d7f76764fc1cfd3a0ac3e
+  content_hash: sha256:06f8f3a39547985fc74a70c3717596070401b9d3db5fc93e3b10f76f9b6656e4
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/references/doc-types/proposal.md
@@ -5800,13 +6186,22 @@ deployments:
   content_hash: sha256:2a8d8a557b33f2df51aedeed02ba5bb8ed623fcde55f6a42ff4b477920853731
 - kind: project-relative
   target: codex
+  value: .agents/skills/yomiyasu/references/doc-types/script.md
+  runtime: null
+  scope: project
+  owners:
+  - nanaism/yomiyasu/skills/yomiyasu
+  active_owner: nanaism/yomiyasu/skills/yomiyasu
+  content_hash: sha256:41bc1c8ebb9f5fea7c18b70b18a3e8ee86073e38f85d62d4ad00ae0719acb49a
+- kind: project-relative
+  target: codex
   value: .agents/skills/yomiyasu/references/doc-types/slides.md
   runtime: null
   scope: project
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:65ba6b3e37da99a8cd3021088b5a1a27f95fefae4b5bfdf7c7bf0ef2439d071c
+  content_hash: sha256:fb175cf4cc8205e25991758be816350bd28f95b5b26e7be74134e25b02e66a20
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/references/domains/business.md
@@ -5815,7 +6210,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:7d5be30f2bac61b7f47849193f02eaecebd8b27ef5f00e75af12144c9ab061ea
+  content_hash: sha256:b68dbdf15d0145462794ba638c795cc9f13be9fe4d59e7dedafa945da6689aa3
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/references/domains/essay.md
@@ -5824,7 +6219,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:aeeeb9f9c842d68fa0fcf2e956bd2f87c5f450bc820df931f3f94b903a8a8c7a
+  content_hash: sha256:5dccd1810c1b99b87e4bd27538240c32406be64280a4c6ee8be1ef9521eb3694
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/references/domains/tech.md
@@ -5833,7 +6228,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:faeaf3ea41d93e11ef3f679263df23b02a6156da6baecb4eb4dd03f58aa41dd1
+  content_hash: sha256:a45800b3fea46b45456ad00b8607f5ef347ede53d6a51f65826e1423f47d634a
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/references/fact-recovery-details.md
@@ -5842,7 +6237,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:d845b843578c9f7cb452b7a776adf8b0c162d6a46078271c9cfc6c2311a3875d
+  content_hash: sha256:9359c801872643adef0b6ea56239f97314d9b70e6426dded6d880c9a7dd61749
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/references/fact-recovery.md
@@ -5851,7 +6246,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:f9ff6c31fdfa335574e16b438b73324f4af3d73af650eed4122f779a2e348488
+  content_hash: sha256:36056bcfef43b48b9c17b063c53f34e8d8b7e061895f5dea26847d5c9a2a2e63
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/references/gemini-syntax.md
@@ -5860,7 +6255,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:6ee93c503fa9b3d81bbff7f2b6058a10a7c236de5d642c344df166d54b62df58
+  content_hash: sha256:78b593952303fe2f02f44921fe553925acdcd830cdb41ad1c9cae488ff8d25a3
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/references/lists/fact-gaps.txt
@@ -5869,7 +6264,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:9511f320413e9b9cb970e32b19d238954e20387d8958c3a98a28608a065bfb86
+  content_hash: sha256:c78da500dcddc76978fecd1a7a9f3318d9feabf0db78387a41662a4545e6964f
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/references/lists/feelings.txt
@@ -5878,7 +6273,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:5f71a66f5e2679de04ecd30395ab74ca61962297c22ef3f4efa5c8e625446166
+  content_hash: sha256:37b6779b3ef8cf91260379b21d6b721bda362542a5702affd99d550879539e82
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/references/lists/hedges.txt
@@ -5896,7 +6291,16 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:3e4829226d871ce10e4ae89c49ae218b6d9ed77cafcd6ddfd0fdb6cecd1fec2e
+  content_hash: sha256:b10e9fb077e76cd5a93ec6e27df943a03a3a08b4cf8dd5bd72910d0266e23fdb
+- kind: project-relative
+  target: codex
+  value: .agents/skills/yomiyasu/references/lists/katakana-terms.txt
+  runtime: null
+  scope: project
+  owners:
+  - nanaism/yomiyasu/skills/yomiyasu
+  active_owner: nanaism/yomiyasu/skills/yomiyasu
+  content_hash: sha256:47c686e6a7a94590a97fa9e052b3dee9171dfc8a5f25da727111428cda978e2d
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/references/lists/nominalization.txt
@@ -5905,7 +6309,25 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:2f685bbcd7dfc5ea871ff5655368195d471cea6ac4ff57e75a0648aadd466048
+  content_hash: sha256:cfe31060efc6d165c30b1619ab574ec405312a80bfb00387efc6557911614be0
+- kind: project-relative
+  target: codex
+  value: .agents/skills/yomiyasu/references/lists/renyo-nouns.txt
+  runtime: null
+  scope: project
+  owners:
+  - nanaism/yomiyasu/skills/yomiyasu
+  active_owner: nanaism/yomiyasu/skills/yomiyasu
+  content_hash: sha256:0642b6ba40e4707af4715463d7433c0215087a8e068b00e7894b73e89365997a
+- kind: project-relative
+  target: codex
+  value: .agents/skills/yomiyasu/references/lists/thin-evaluation.txt
+  runtime: null
+  scope: project
+  owners:
+  - nanaism/yomiyasu/skills/yomiyasu
+  active_owner: nanaism/yomiyasu/skills/yomiyasu
+  content_hash: sha256:b2cf6a8e1fc424d1bcac15e2aa2045a98ec77a002e2830692922a8f97ee406e4
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/references/persona.md
@@ -5914,7 +6336,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:f9c0879003d3cdad2cae18101bd8b6440e0435534fc7a7f038b0576ac8c3f231
+  content_hash: sha256:2e8f83550d1ee55066a8c83c594d1a2f34e87b910fb1fc1c67c30839e8bbb21f
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/references/rephrase-test.md
@@ -5923,7 +6345,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:65f5c8fc5d0f4cc42a1f951a863e3b6ef4947e31e29793c2f63bb1094a381693
+  content_hash: sha256:1086593de2fbcbcc577ca68c155d441f9fbe3bb72a229340cb639b4538207304
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/references/review-points.md
@@ -5932,7 +6354,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:1ef31946ab963d3cb27bf597296b31ff62fda569f4a71fb09b925258bcabbab6
+  content_hash: sha256:fb187881f99ad3e0a945b1e011597299b8af7ca6af7da78071c459cc13ea87ea
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/references/slop-catalog.md
@@ -5941,7 +6363,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:c2b344bc1b0d8de0ae18131da41be8bdf2d8fbade0ffecf2bc8697a13f0bf72e
+  content_hash: sha256:25b38064d9d192d63bf1b5552df291608cf12534d675c4f7ee0a6ccf9d11fb00
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/scripts/markdown_visibility.py
@@ -5950,7 +6372,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:9891bf9d406a04bee261211f4d80509658721c59e5c27e504fde192fac81bc19
+  content_hash: sha256:94d64b9e09386842b750944f6eb553ca0a0034cbc96be992a576d00ff985e27f
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/scripts/yomiyasu_check.py
@@ -5959,7 +6381,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:3bde38f9425999216a99b8ce21fd697be408d3f5b46e09677b788e34fe551da0
+  content_hash: sha256:49b5a3492a6d1ac98085e8e34a5a0df6b813b9109159fe145004e7baee135844
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/scripts/yomiyasu_diff.py
@@ -5968,7 +6390,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:1f7430366f576ed4b75d97cff6c852fb4adc7ffc8fdb3e0b0726de9e762936ea
+  content_hash: sha256:275625a234f8b00b7dfcddb5084dd1a629a0d0213df02c348420987fd3c54ab1
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/scripts/yomiyasu_hook.py
@@ -5977,7 +6399,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:eeae442c751e491157f395ce504a2d530520d91532d439719c903293932dc66e
+  content_hash: sha256:9ae600e4f04db0435c39830f65752f727e2db31918a2eaa005129015f0d9b854
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/scripts/yomiyasu_lint.py
@@ -5986,7 +6408,7 @@ deployments:
   owners:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:167030717ad4ec9a89f3ae05d8500306300629cff67a70bcb6c2b17b7ac396ab
+  content_hash: sha256:d536a6d2256c559e60ab4ca237eb9f6ac34f277e5b5c284bd5640b9c39171b53
 - kind: project-relative
   target: codex
   value: .codex/agents/failing-test-writer.toml
