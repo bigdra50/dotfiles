@@ -5,7 +5,7 @@ dependencies:
 - repo_url: bigdra50/skills
   name: compact-prep
   host: github.com
-  resolved_commit: 9008523567dddcc481ab599d7b51027c86035d95
+  resolved_commit: da98da6c15f816be54029105ebbf77c5a1decde7
   version: unknown
   virtual_path: claude-code/compact-prep
   is_virtual: true
@@ -26,7 +26,7 @@ dependencies:
 - repo_url: bigdra50/skills
   name: session-recap
   host: github.com
-  resolved_commit: 9008523567dddcc481ab599d7b51027c86035d95
+  resolved_commit: da98da6c15f816be54029105ebbf77c5a1decde7
   version: unknown
   virtual_path: claude-code/session-recap
   is_virtual: true
@@ -51,7 +51,7 @@ dependencies:
 - repo_url: bigdra50/skills
   name: design-mockup
   host: github.com
-  resolved_commit: 9008523567dddcc481ab599d7b51027c86035d95
+  resolved_commit: da98da6c15f816be54029105ebbf77c5a1decde7
   version: unknown
   virtual_path: design/design-mockup
   is_virtual: true
@@ -100,7 +100,7 @@ dependencies:
 - repo_url: bigdra50/skills
   name: drawio
   host: github.com
-  resolved_commit: 9008523567dddcc481ab599d7b51027c86035d95
+  resolved_commit: da98da6c15f816be54029105ebbf77c5a1decde7
   version: unknown
   virtual_path: design/drawio
   is_virtual: true
@@ -121,7 +121,7 @@ dependencies:
 - repo_url: bigdra50/skills
   name: docs-architect
   host: github.com
-  resolved_commit: 9008523567dddcc481ab599d7b51027c86035d95
+  resolved_commit: da98da6c15f816be54029105ebbf77c5a1decde7
   version: unknown
   virtual_path: docs/docs-architect
   is_virtual: true
@@ -190,7 +190,7 @@ dependencies:
 - repo_url: bigdra50/skills
   name: ja-ng-rule-register
   host: github.com
-  resolved_commit: 33772c1d962cfea4c05ff316fa0ab5f39280673e
+  resolved_commit: da98da6c15f816be54029105ebbf77c5a1decde7
   version: unknown
   virtual_path: docs/ja-ng-rule-register
   is_virtual: true
@@ -232,7 +232,7 @@ dependencies:
 - repo_url: bigdra50/skills
   name: md-prose-cleanup
   host: github.com
-  resolved_commit: 33772c1d962cfea4c05ff316fa0ab5f39280673e
+  resolved_commit: da98da6c15f816be54029105ebbf77c5a1decde7
   version: unknown
   virtual_path: docs/md-prose-cleanup
   is_virtual: true
@@ -322,7 +322,7 @@ dependencies:
 - repo_url: bigdra50/skills
   name: evenhub-upload
   host: github.com
-  resolved_commit: 9008523567dddcc481ab599d7b51027c86035d95
+  resolved_commit: da98da6c15f816be54029105ebbf77c5a1decde7
   version: unknown
   virtual_path: even/evenhub-upload
   is_virtual: true
@@ -347,7 +347,7 @@ dependencies:
 - repo_url: bigdra50/skills
   name: creating-pull-requests
   host: github.com
-  resolved_commit: 0d98d649c3d0f8778ebfc04a911243d4ce127b24
+  resolved_commit: da98da6c15f816be54029105ebbf77c5a1decde7
   version: unknown
   virtual_path: github/creating-pull-requests
   is_virtual: true
@@ -372,7 +372,7 @@ dependencies:
 - repo_url: bigdra50/skills
   name: report-issue
   host: github.com
-  resolved_commit: 0d98d649c3d0f8778ebfc04a911243d4ce127b24
+  resolved_commit: da98da6c15f816be54029105ebbf77c5a1decde7
   version: unknown
   virtual_path: github/report-issue
   is_virtual: true
@@ -393,7 +393,7 @@ dependencies:
 - repo_url: bigdra50/skills
   name: second-opinion
   host: github.com
-  resolved_commit: 9008523567dddcc481ab599d7b51027c86035d95
+  resolved_commit: da98da6c15f816be54029105ebbf77c5a1decde7
   version: unknown
   virtual_path: review/second-opinion
   is_virtual: true
@@ -414,7 +414,7 @@ dependencies:
 - repo_url: bigdra50/skills
   name: disk-usage
   host: github.com
-  resolved_commit: 9008523567dddcc481ab599d7b51027c86035d95
+  resolved_commit: da98da6c15f816be54029105ebbf77c5a1decde7
   version: unknown
   virtual_path: system/disk-usage
   is_virtual: true
@@ -503,7 +503,7 @@ dependencies:
 - repo_url: bigdra50/unilyze
   name: quality-audit
   host: github.com
-  resolved_commit: d8b69a5d39ed28965115b3b21e3141d02c6dca28
+  resolved_commit: c649e92f36aa184ed88e940725a941eab7432102
   version: unknown
   virtual_path: src/Unilyze/Skills/quality-audit
   is_virtual: true
@@ -528,7 +528,7 @@ dependencies:
 - repo_url: bigdra50/unilyze
   name: refactor-loop
   host: github.com
-  resolved_commit: d8b69a5d39ed28965115b3b21e3141d02c6dca28
+  resolved_commit: c649e92f36aa184ed88e940725a941eab7432102
   version: unknown
   virtual_path: src/Unilyze/Skills/refactor-loop
   is_virtual: true
@@ -850,10 +850,21 @@ dependencies:
 - repo_url: mizchi/explainer
   name: explainer
   host: github.com
-  resolved_commit: 1e393e0b3039a8a38a77d436f387ea58ab48b2fb
-  version: 0.1.0
+  resolved_commit: 752da7c687e767c3efd8ea79f63c5f4f3d76e7b5
+  version: 0.5.3
   package_type: marketplace_plugin
   deployed_files:
+  - .agents/skills/d2-diagram
+  - .agents/skills/d2-diagram/SKILL.md
+  - .agents/skills/d2-diagram/assets/d2-facts.mjs
+  - .agents/skills/d2-diagram/assets/vlmkit-workspace.d2
+  - .agents/skills/d2-diagram/assets/vlmkit-workspace.facts.json
+  - .agents/skills/d2-diagram/assets/vlmkit-workspace.svg
+  - .agents/skills/d2-diagram/assets/vlmkit-workspace.txt
+  - .agents/skills/d2-slides
+  - .agents/skills/d2-slides/SKILL.md
+  - .agents/skills/d2-slides/assets/build-deck.mjs
+  - .agents/skills/d2-slides/assets/deck-review.mjs
   - .agents/skills/explainer
   - .agents/skills/explainer-book
   - .agents/skills/explainer-book/SKILL.md
@@ -867,6 +878,8 @@ dependencies:
   - .agents/skills/explainer/scripts/figure-arrows.mjs
   - .agents/skills/explainer/scripts/figure-check.mjs
   - .agents/skills/explainer/scripts/figure-variants.mjs
+  - .agents/skills/explainer/scripts/icons.mjs
+  - .agents/skills/explainer/scripts/tlc-to-mermaid.mjs
   - .agents/skills/explainer/scripts/tlc-to-scene.mjs
   - .agents/skills/explainer/scripts/verify-doc.mjs
   - .agents/skills/first-reader
@@ -885,6 +898,17 @@ dependencies:
   - .agents/skills/first-reader/scripts/room_template.html
   - .agents/skills/first-reader/scripts/signals.py
   - .agents/skills/first-reader/scripts/skim.py
+  - .claude/skills/d2-diagram
+  - .claude/skills/d2-diagram/SKILL.md
+  - .claude/skills/d2-diagram/assets/d2-facts.mjs
+  - .claude/skills/d2-diagram/assets/vlmkit-workspace.d2
+  - .claude/skills/d2-diagram/assets/vlmkit-workspace.facts.json
+  - .claude/skills/d2-diagram/assets/vlmkit-workspace.svg
+  - .claude/skills/d2-diagram/assets/vlmkit-workspace.txt
+  - .claude/skills/d2-slides
+  - .claude/skills/d2-slides/SKILL.md
+  - .claude/skills/d2-slides/assets/build-deck.mjs
+  - .claude/skills/d2-slides/assets/deck-review.mjs
   - .claude/skills/explainer
   - .claude/skills/explainer-book
   - .claude/skills/explainer-book/SKILL.md
@@ -898,7 +922,8 @@ dependencies:
   - .claude/skills/explainer/scripts/figure-arrows.mjs
   - .claude/skills/explainer/scripts/figure-check.mjs
   - .claude/skills/explainer/scripts/figure-variants.mjs
-  - .claude/skills/explainer/scripts/tlc-to-scene.mjs
+  - .claude/skills/explainer/scripts/icons.mjs
+  - .claude/skills/explainer/scripts/tlc-to-mermaid.mjs
   - .claude/skills/explainer/scripts/verify-doc.mjs
   - .claude/skills/first-reader
   - .claude/skills/first-reader/LICENSE
@@ -917,19 +942,30 @@ dependencies:
   - .claude/skills/first-reader/scripts/signals.py
   - .claude/skills/first-reader/scripts/skim.py
   deployed_file_hashes:
+    .agents/skills/d2-diagram/SKILL.md: sha256:05df931fb5898b19cb48010f5b81e351710f2b4bd34ca5ae37d79a878aa5ad51
+    .agents/skills/d2-diagram/assets/d2-facts.mjs: sha256:a25e7de35f825471e1d3ac489b43ad708e1d1c96798799be6ee11885ab2e1c46
+    .agents/skills/d2-diagram/assets/vlmkit-workspace.d2: sha256:804efdc26fb2901c5e6e4a304ea381a1c8e9c10fa115f0618c2b7f90532613a6
+    .agents/skills/d2-diagram/assets/vlmkit-workspace.facts.json: sha256:3f200a53d735a1b15cb72ee4245c1be8f8a45c0e0c969474e148ff1adc4eb70b
+    .agents/skills/d2-diagram/assets/vlmkit-workspace.svg: sha256:c19f20b0e57758212129b4880f3c81d8366d010977023fda1107eac79aae596d
+    .agents/skills/d2-diagram/assets/vlmkit-workspace.txt: sha256:c860b54459f265a1eb275b668cd354ed0cb7a6232a6e6777069bb46652434a7a
+    .agents/skills/d2-slides/SKILL.md: sha256:f18527eca8884179634e387beb566dd2e701f9e8d02fcd57bd981cacd8dad1f7
+    .agents/skills/d2-slides/assets/build-deck.mjs: sha256:13c126da6bb36d0d4a1b833c9b76a72862a99fb6eabff563b884acb0663371d0
+    .agents/skills/d2-slides/assets/deck-review.mjs: sha256:debb19d0fefd3531eadc9cddeb991b3be754c05cec696b3b74ac3acd7ad8852d
     .agents/skills/explainer-book/SKILL.md: sha256:3e6311339fe3be70e1e86a17642d03f7bf02d594793d105ebc8a2cbe8deee769
-    .agents/skills/explainer-book/references/book-json.md: sha256:30319f6413c00de8087f3465a22dabfa8188a24701ad830ba45a05e001ca20ec
-    .agents/skills/explainer-book/scripts/verify-book.mjs: sha256:cb73cbed478607247726b5c72f546a0e78e9115903969bad08e0fc1d79d972f6
-    .agents/skills/explainer/SKILL.md: sha256:486a6b4752e8a3127952eebae9bbc986a4c0b7abe2380c03119d6145994a981b
-    .agents/skills/explainer/references/figures.md: sha256:281cc45f4ddcc330f2e43836e6c08d90bcdd6c4109902209d5fff6810ea88790
+    .agents/skills/explainer-book/references/book-json.md: sha256:2e293744f0ce6ba987f718ad9291d05be4194cfb5099bc83c1e16e752870222d
+    .agents/skills/explainer-book/scripts/verify-book.mjs: sha256:31e3f98750f0266f840486f792a67aa18f6c7b82b617884705aa809708307374
+    .agents/skills/explainer/SKILL.md: sha256:99e089961affbf6f52dcc9ddb78ef4af886c35cb4b1616d350888b72e93778ea
+    .agents/skills/explainer/references/figures.md: sha256:84fd0e8cb8c82d98520241f6dec71147f8f0d0c160df335c0c5cb88e8e885912
     .agents/skills/explainer/references/persona.md: sha256:701c296db39bf22c0afff3a97a256cf98f8ed5427d9408d241f0222f344d518e
-    .agents/skills/explainer/references/writing.md: sha256:f0d3828632506f9d52358d6aa8407ec835bdad5d376a1b20a01c76a0aef82ba8
-    .agents/skills/explainer/scripts/build-html.mjs: sha256:9637fd88be7b052ac77b1abb0bfbb181fce666901cef2becbffe7455342a0824
-    .agents/skills/explainer/scripts/figure-arrows.mjs: sha256:ea94cf63828931f54e77007d28e9b12c557a4776f9a40164f7a17f428b0afde1
-    .agents/skills/explainer/scripts/figure-check.mjs: sha256:686f2172dda02afaa2583fd5426ec6bedf7953358852ee4d45eb43e008002317
+    .agents/skills/explainer/references/writing.md: sha256:9c38b31474296f0b045c5ee24ab35d81362e8b95ad62a1ccc488bbd7f3a040a6
+    .agents/skills/explainer/scripts/build-html.mjs: sha256:c05ee674936b2af1094ae22eea34b1d05a107122c7e94f691ba8693098265b16
+    .agents/skills/explainer/scripts/figure-arrows.mjs: sha256:7099992138a441cead13642eb2ed256219b68933dfdb0edbcab20158bc3909eb
+    .agents/skills/explainer/scripts/figure-check.mjs: sha256:83e55a25bbac2c16f69667b169825c09cc983e2cf596035d272a122e747a4a35
     .agents/skills/explainer/scripts/figure-variants.mjs: sha256:330c1c9e2dd50aa1a533054270ddcbc4c53977919c48a0c78009549343c85d30
+    .agents/skills/explainer/scripts/icons.mjs: sha256:b33cd85be42e29c81a370ba3e497c1fc4f67ac2f079cace63899dedd2c57e944
+    .agents/skills/explainer/scripts/tlc-to-mermaid.mjs: sha256:91999c925194e8403cd6c6ff8df5fac28f31b4ef5f8dc5b3c23e30d0c4ebe0d2
     .agents/skills/explainer/scripts/tlc-to-scene.mjs: sha256:c4f2b204415f153cbbf86ca5c46dcbbed0a0ed95e04985ecb2a03b091a73b1c3
-    .agents/skills/explainer/scripts/verify-doc.mjs: sha256:fb5e7b89025a03f4e023d24018d24af24423f47505dda58ce2ce00e448453441
+    .agents/skills/explainer/scripts/verify-doc.mjs: sha256:05fc79132c7c4a63714a1ddb42083fe358264f3f49566c2c9de09ddc88f45362
     .agents/skills/first-reader/LICENSE: sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
     .agents/skills/first-reader/NOTICE: sha256:87ee09615b36efd2e9b1c60a93224441c2c9958f54b7fb6131249d472ba4b6d6
     .agents/skills/first-reader/README.md: sha256:b21d577ae0c25a04fe1fbface5f19e18f79d8ddcf724198b700e3295b026e193
@@ -945,19 +981,29 @@ dependencies:
     .agents/skills/first-reader/scripts/room_template.html: sha256:8631c113a79ff74c25df88267342a690badc634a3fe6d9e578d48d8d7da0f32e
     .agents/skills/first-reader/scripts/signals.py: sha256:4e9096ac2e5dac1ff8707689e9b816f6cc52de9872b5ed42d2342cb012f981aa
     .agents/skills/first-reader/scripts/skim.py: sha256:47ceffc0b6c2a737e206a97b34fba2dff493e328bb8f68c371fd810201335ecb
+    .claude/skills/d2-diagram/SKILL.md: sha256:05df931fb5898b19cb48010f5b81e351710f2b4bd34ca5ae37d79a878aa5ad51
+    .claude/skills/d2-diagram/assets/d2-facts.mjs: sha256:a25e7de35f825471e1d3ac489b43ad708e1d1c96798799be6ee11885ab2e1c46
+    .claude/skills/d2-diagram/assets/vlmkit-workspace.d2: sha256:804efdc26fb2901c5e6e4a304ea381a1c8e9c10fa115f0618c2b7f90532613a6
+    .claude/skills/d2-diagram/assets/vlmkit-workspace.facts.json: sha256:3f200a53d735a1b15cb72ee4245c1be8f8a45c0e0c969474e148ff1adc4eb70b
+    .claude/skills/d2-diagram/assets/vlmkit-workspace.svg: sha256:c19f20b0e57758212129b4880f3c81d8366d010977023fda1107eac79aae596d
+    .claude/skills/d2-diagram/assets/vlmkit-workspace.txt: sha256:c860b54459f265a1eb275b668cd354ed0cb7a6232a6e6777069bb46652434a7a
+    .claude/skills/d2-slides/SKILL.md: sha256:f18527eca8884179634e387beb566dd2e701f9e8d02fcd57bd981cacd8dad1f7
+    .claude/skills/d2-slides/assets/build-deck.mjs: sha256:13c126da6bb36d0d4a1b833c9b76a72862a99fb6eabff563b884acb0663371d0
+    .claude/skills/d2-slides/assets/deck-review.mjs: sha256:debb19d0fefd3531eadc9cddeb991b3be754c05cec696b3b74ac3acd7ad8852d
     .claude/skills/explainer-book/SKILL.md: sha256:3e6311339fe3be70e1e86a17642d03f7bf02d594793d105ebc8a2cbe8deee769
-    .claude/skills/explainer-book/references/book-json.md: sha256:30319f6413c00de8087f3465a22dabfa8188a24701ad830ba45a05e001ca20ec
-    .claude/skills/explainer-book/scripts/verify-book.mjs: sha256:cb73cbed478607247726b5c72f546a0e78e9115903969bad08e0fc1d79d972f6
-    .claude/skills/explainer/SKILL.md: sha256:486a6b4752e8a3127952eebae9bbc986a4c0b7abe2380c03119d6145994a981b
-    .claude/skills/explainer/references/figures.md: sha256:281cc45f4ddcc330f2e43836e6c08d90bcdd6c4109902209d5fff6810ea88790
+    .claude/skills/explainer-book/references/book-json.md: sha256:2e293744f0ce6ba987f718ad9291d05be4194cfb5099bc83c1e16e752870222d
+    .claude/skills/explainer-book/scripts/verify-book.mjs: sha256:31e3f98750f0266f840486f792a67aa18f6c7b82b617884705aa809708307374
+    .claude/skills/explainer/SKILL.md: sha256:99e089961affbf6f52dcc9ddb78ef4af886c35cb4b1616d350888b72e93778ea
+    .claude/skills/explainer/references/figures.md: sha256:84fd0e8cb8c82d98520241f6dec71147f8f0d0c160df335c0c5cb88e8e885912
     .claude/skills/explainer/references/persona.md: sha256:701c296db39bf22c0afff3a97a256cf98f8ed5427d9408d241f0222f344d518e
-    .claude/skills/explainer/references/writing.md: sha256:f0d3828632506f9d52358d6aa8407ec835bdad5d376a1b20a01c76a0aef82ba8
-    .claude/skills/explainer/scripts/build-html.mjs: sha256:9637fd88be7b052ac77b1abb0bfbb181fce666901cef2becbffe7455342a0824
-    .claude/skills/explainer/scripts/figure-arrows.mjs: sha256:ea94cf63828931f54e77007d28e9b12c557a4776f9a40164f7a17f428b0afde1
-    .claude/skills/explainer/scripts/figure-check.mjs: sha256:686f2172dda02afaa2583fd5426ec6bedf7953358852ee4d45eb43e008002317
+    .claude/skills/explainer/references/writing.md: sha256:9c38b31474296f0b045c5ee24ab35d81362e8b95ad62a1ccc488bbd7f3a040a6
+    .claude/skills/explainer/scripts/build-html.mjs: sha256:c05ee674936b2af1094ae22eea34b1d05a107122c7e94f691ba8693098265b16
+    .claude/skills/explainer/scripts/figure-arrows.mjs: sha256:7099992138a441cead13642eb2ed256219b68933dfdb0edbcab20158bc3909eb
+    .claude/skills/explainer/scripts/figure-check.mjs: sha256:83e55a25bbac2c16f69667b169825c09cc983e2cf596035d272a122e747a4a35
     .claude/skills/explainer/scripts/figure-variants.mjs: sha256:330c1c9e2dd50aa1a533054270ddcbc4c53977919c48a0c78009549343c85d30
-    .claude/skills/explainer/scripts/tlc-to-scene.mjs: sha256:c4f2b204415f153cbbf86ca5c46dcbbed0a0ed95e04985ecb2a03b091a73b1c3
-    .claude/skills/explainer/scripts/verify-doc.mjs: sha256:fb5e7b89025a03f4e023d24018d24af24423f47505dda58ce2ce00e448453441
+    .claude/skills/explainer/scripts/icons.mjs: sha256:b33cd85be42e29c81a370ba3e497c1fc4f67ac2f079cace63899dedd2c57e944
+    .claude/skills/explainer/scripts/tlc-to-mermaid.mjs: sha256:91999c925194e8403cd6c6ff8df5fac28f31b4ef5f8dc5b3c23e30d0c4ebe0d2
+    .claude/skills/explainer/scripts/verify-doc.mjs: sha256:05fc79132c7c4a63714a1ddb42083fe358264f3f49566c2c9de09ddc88f45362
     .claude/skills/first-reader/LICENSE: sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
     .claude/skills/first-reader/NOTICE: sha256:87ee09615b36efd2e9b1c60a93224441c2c9958f54b7fb6131249d472ba4b6d6
     .claude/skills/first-reader/README.md: sha256:b21d577ae0c25a04fe1fbface5f19e18f79d8ddcf724198b700e3295b026e193
@@ -973,12 +1019,12 @@ dependencies:
     .claude/skills/first-reader/scripts/room_template.html: sha256:8631c113a79ff74c25df88267342a690badc634a3fe6d9e578d48d8d7da0f32e
     .claude/skills/first-reader/scripts/signals.py: sha256:4e9096ac2e5dac1ff8707689e9b816f6cc52de9872b5ed42d2342cb012f981aa
     .claude/skills/first-reader/scripts/skim.py: sha256:47ceffc0b6c2a737e206a97b34fba2dff493e328bb8f68c371fd810201335ecb
-  content_hash: sha256:31067d62262fc96a74b1843250b1d590c2960b67b93115f6ed1150094472eff6
+  content_hash: sha256:9d6012305f14cfa94097dc7c22f50c1d7802b84a59ae3e6a328f426e4706b672
   declared_license: MIT
 - repo_url: mizchi/skills
   name: empirical-prompt-tuning
   host: github.com
-  resolved_commit: a3f2f1bac20fc500c2688ffe6ca4ce048d0cfedc
+  resolved_commit: f9a3069b86a7813c9f39a878667fc811c65b93f1
   version: unknown
   virtual_path: empirical-prompt-tuning
   is_virtual: true
@@ -993,13 +1039,13 @@ dependencies:
   - .claude/skills/empirical-prompt-tuning/SKILL-ja.md
   - .claude/skills/empirical-prompt-tuning/SKILL.md
   deployed_file_hashes:
-    .agents/skills/empirical-prompt-tuning/README.md: sha256:5fc8e7774a7290497c941e46baeb2712731dd92a7ea2ddff75fecc9173ccc347
-    .agents/skills/empirical-prompt-tuning/SKILL-ja.md: sha256:0a38d830802c2e08a7faca13928fedf6911e00b896946b4b03910d662de6dea5
-    .agents/skills/empirical-prompt-tuning/SKILL.md: sha256:252418e7ef022981d2dda2e3ec57fa1c786d30af68c50b7e062edf1d7361b0cb
-    .claude/skills/empirical-prompt-tuning/README.md: sha256:5fc8e7774a7290497c941e46baeb2712731dd92a7ea2ddff75fecc9173ccc347
-    .claude/skills/empirical-prompt-tuning/SKILL-ja.md: sha256:0a38d830802c2e08a7faca13928fedf6911e00b896946b4b03910d662de6dea5
-    .claude/skills/empirical-prompt-tuning/SKILL.md: sha256:252418e7ef022981d2dda2e3ec57fa1c786d30af68c50b7e062edf1d7361b0cb
-  content_hash: sha256:26042612e2d8b6ee1deebcdfc556da494640488e03471aaae74da587ae84fa2b
+    .agents/skills/empirical-prompt-tuning/README.md: sha256:0381b09cb59997829e8d2241585c2f9056c4cd9b0adc12bc09572d949d266bcd
+    .agents/skills/empirical-prompt-tuning/SKILL-ja.md: sha256:d61f3d60f5e5e64d8112bbec609fc4552619fdeee9bb685d5a2786910c0e2a2e
+    .agents/skills/empirical-prompt-tuning/SKILL.md: sha256:f8d50b699e5c3029152c362a2936cdedb6167c2d69bdfb68a77d959ce4d78fe2
+    .claude/skills/empirical-prompt-tuning/README.md: sha256:0381b09cb59997829e8d2241585c2f9056c4cd9b0adc12bc09572d949d266bcd
+    .claude/skills/empirical-prompt-tuning/SKILL-ja.md: sha256:d61f3d60f5e5e64d8112bbec609fc4552619fdeee9bb685d5a2786910c0e2a2e
+    .claude/skills/empirical-prompt-tuning/SKILL.md: sha256:f8d50b699e5c3029152c362a2936cdedb6167c2d69bdfb68a77d959ce4d78fe2
+  content_hash: sha256:ad421dff3b18ff49d4f3558d2cef4839ea3ebe77b0d26a1b78d9727bc4005ac4
 - repo_url: mizchi/skills
   name: tech-article-reproducibility
   host: github.com
@@ -1288,6 +1334,231 @@ deployments:
   - bigdra50/survey-any-tools
   active_owner: bigdra50/survey-any-tools
   content_hash: sha256:ff68c45993a4d3fb4021d1d7da0dca4e37486f75240ecf343827b927fa8b1f7f
+- kind: project-relative
+  target: agents
+  value: .agents/skills/d2-diagram
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: null
+- kind: project-relative
+  target: agents
+  value: .agents/skills/d2-diagram/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:05df931fb5898b19cb48010f5b81e351710f2b4bd34ca5ae37d79a878aa5ad51
+- kind: project-relative
+  target: agents
+  value: .agents/skills/d2-diagram/assets/d2-facts.mjs
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:a25e7de35f825471e1d3ac489b43ad708e1d1c96798799be6ee11885ab2e1c46
+- kind: project-relative
+  target: agents
+  value: .agents/skills/d2-diagram/assets/vlmkit-workspace.d2
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:804efdc26fb2901c5e6e4a304ea381a1c8e9c10fa115f0618c2b7f90532613a6
+- kind: project-relative
+  target: agents
+  value: .agents/skills/d2-diagram/assets/vlmkit-workspace.facts.json
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:3f200a53d735a1b15cb72ee4245c1be8f8a45c0e0c969474e148ff1adc4eb70b
+- kind: project-relative
+  target: agents
+  value: .agents/skills/d2-diagram/assets/vlmkit-workspace.svg
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:c19f20b0e57758212129b4880f3c81d8366d010977023fda1107eac79aae596d
+- kind: project-relative
+  target: agents
+  value: .agents/skills/d2-diagram/assets/vlmkit-workspace.txt
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:c860b54459f265a1eb275b668cd354ed0cb7a6232a6e6777069bb46652434a7a
+- kind: project-relative
+  target: agents
+  value: .agents/skills/d2-slides
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: null
+- kind: project-relative
+  target: agents
+  value: .agents/skills/d2-slides/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:f18527eca8884179634e387beb566dd2e701f9e8d02fcd57bd981cacd8dad1f7
+- kind: project-relative
+  target: agents
+  value: .agents/skills/d2-slides/assets/build-deck.mjs
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:13c126da6bb36d0d4a1b833c9b76a72862a99fb6eabff563b884acb0663371d0
+- kind: project-relative
+  target: agents
+  value: .agents/skills/d2-slides/assets/deck-review.mjs
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:debb19d0fefd3531eadc9cddeb991b3be754c05cec696b3b74ac3acd7ad8852d
+- kind: project-relative
+  target: agents
+  value: .agents/skills/empirical-prompt-tuning/README.md
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/skills/empirical-prompt-tuning
+  active_owner: mizchi/skills/empirical-prompt-tuning
+  content_hash: sha256:0381b09cb59997829e8d2241585c2f9056c4cd9b0adc12bc09572d949d266bcd
+- kind: project-relative
+  target: agents
+  value: .agents/skills/empirical-prompt-tuning/SKILL-ja.md
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/skills/empirical-prompt-tuning
+  active_owner: mizchi/skills/empirical-prompt-tuning
+  content_hash: sha256:d61f3d60f5e5e64d8112bbec609fc4552619fdeee9bb685d5a2786910c0e2a2e
+- kind: project-relative
+  target: agents
+  value: .agents/skills/empirical-prompt-tuning/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/skills/empirical-prompt-tuning
+  active_owner: mizchi/skills/empirical-prompt-tuning
+  content_hash: sha256:f8d50b699e5c3029152c362a2936cdedb6167c2d69bdfb68a77d959ce4d78fe2
+- kind: project-relative
+  target: agents
+  value: .agents/skills/explainer-book/references/book-json.md
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:2e293744f0ce6ba987f718ad9291d05be4194cfb5099bc83c1e16e752870222d
+- kind: project-relative
+  target: agents
+  value: .agents/skills/explainer-book/scripts/verify-book.mjs
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:31e3f98750f0266f840486f792a67aa18f6c7b82b617884705aa809708307374
+- kind: project-relative
+  target: agents
+  value: .agents/skills/explainer/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:99e089961affbf6f52dcc9ddb78ef4af886c35cb4b1616d350888b72e93778ea
+- kind: project-relative
+  target: agents
+  value: .agents/skills/explainer/references/figures.md
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:84fd0e8cb8c82d98520241f6dec71147f8f0d0c160df335c0c5cb88e8e885912
+- kind: project-relative
+  target: agents
+  value: .agents/skills/explainer/references/writing.md
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:9c38b31474296f0b045c5ee24ab35d81362e8b95ad62a1ccc488bbd7f3a040a6
+- kind: project-relative
+  target: agents
+  value: .agents/skills/explainer/scripts/build-html.mjs
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:c05ee674936b2af1094ae22eea34b1d05a107122c7e94f691ba8693098265b16
+- kind: project-relative
+  target: agents
+  value: .agents/skills/explainer/scripts/figure-arrows.mjs
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:7099992138a441cead13642eb2ed256219b68933dfdb0edbcab20158bc3909eb
+- kind: project-relative
+  target: agents
+  value: .agents/skills/explainer/scripts/figure-check.mjs
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:83e55a25bbac2c16f69667b169825c09cc983e2cf596035d272a122e747a4a35
+- kind: project-relative
+  target: agents
+  value: .agents/skills/explainer/scripts/icons.mjs
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:b33cd85be42e29c81a370ba3e497c1fc4f67ac2f079cace63899dedd2c57e944
+- kind: project-relative
+  target: agents
+  value: .agents/skills/explainer/scripts/tlc-to-mermaid.mjs
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:91999c925194e8403cd6c6ff8df5fac28f31b4ef5f8dc5b3c23e30d0c4ebe0d2
+- kind: project-relative
+  target: agents
+  value: .agents/skills/explainer/scripts/verify-doc.mjs
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:05fc79132c7c4a63714a1ddb42083fe358264f3f49566c2c9de09ddc88f45362
 - kind: project-relative
   target: agents
   value: .agents/skills/inbox-organize
@@ -1612,6 +1883,105 @@ deployments:
   - bigdra50/skills/github/creating-pull-requests
   active_owner: bigdra50/skills/github/creating-pull-requests
   content_hash: sha256:b30b06c3e6af3337ac0a31369baf07cb03cc26876333edd4a735d76abb832497
+- kind: project-relative
+  target: claude
+  value: .claude/skills/d2-diagram
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/d2-diagram/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:05df931fb5898b19cb48010f5b81e351710f2b4bd34ca5ae37d79a878aa5ad51
+- kind: project-relative
+  target: claude
+  value: .claude/skills/d2-diagram/assets/d2-facts.mjs
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:a25e7de35f825471e1d3ac489b43ad708e1d1c96798799be6ee11885ab2e1c46
+- kind: project-relative
+  target: claude
+  value: .claude/skills/d2-diagram/assets/vlmkit-workspace.d2
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:804efdc26fb2901c5e6e4a304ea381a1c8e9c10fa115f0618c2b7f90532613a6
+- kind: project-relative
+  target: claude
+  value: .claude/skills/d2-diagram/assets/vlmkit-workspace.facts.json
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:3f200a53d735a1b15cb72ee4245c1be8f8a45c0e0c969474e148ff1adc4eb70b
+- kind: project-relative
+  target: claude
+  value: .claude/skills/d2-diagram/assets/vlmkit-workspace.svg
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:c19f20b0e57758212129b4880f3c81d8366d010977023fda1107eac79aae596d
+- kind: project-relative
+  target: claude
+  value: .claude/skills/d2-diagram/assets/vlmkit-workspace.txt
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:c860b54459f265a1eb275b668cd354ed0cb7a6232a6e6777069bb46652434a7a
+- kind: project-relative
+  target: claude
+  value: .claude/skills/d2-slides
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/d2-slides/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:f18527eca8884179634e387beb566dd2e701f9e8d02fcd57bd981cacd8dad1f7
+- kind: project-relative
+  target: claude
+  value: .claude/skills/d2-slides/assets/build-deck.mjs
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:13c126da6bb36d0d4a1b833c9b76a72862a99fb6eabff563b884acb0663371d0
+- kind: project-relative
+  target: claude
+  value: .claude/skills/d2-slides/assets/deck-review.mjs
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:debb19d0fefd3531eadc9cddeb991b3be754c05cec696b3b74ac3acd7ad8852d
 - kind: project-relative
   target: claude
   value: .claude/skills/design-mockup
@@ -1944,7 +2314,7 @@ deployments:
   owners:
   - mizchi/skills/empirical-prompt-tuning
   active_owner: mizchi/skills/empirical-prompt-tuning
-  content_hash: sha256:5fc8e7774a7290497c941e46baeb2712731dd92a7ea2ddff75fecc9173ccc347
+  content_hash: sha256:0381b09cb59997829e8d2241585c2f9056c4cd9b0adc12bc09572d949d266bcd
 - kind: project-relative
   target: claude
   value: .claude/skills/empirical-prompt-tuning/SKILL-ja.md
@@ -1953,7 +2323,7 @@ deployments:
   owners:
   - mizchi/skills/empirical-prompt-tuning
   active_owner: mizchi/skills/empirical-prompt-tuning
-  content_hash: sha256:0a38d830802c2e08a7faca13928fedf6911e00b896946b4b03910d662de6dea5
+  content_hash: sha256:d61f3d60f5e5e64d8112bbec609fc4552619fdeee9bb685d5a2786910c0e2a2e
 - kind: project-relative
   target: claude
   value: .claude/skills/empirical-prompt-tuning/SKILL.md
@@ -1962,7 +2332,7 @@ deployments:
   owners:
   - mizchi/skills/empirical-prompt-tuning
   active_owner: mizchi/skills/empirical-prompt-tuning
-  content_hash: sha256:252418e7ef022981d2dda2e3ec57fa1c786d30af68c50b7e062edf1d7361b0cb
+  content_hash: sha256:f8d50b699e5c3029152c362a2936cdedb6167c2d69bdfb68a77d959ce4d78fe2
 - kind: project-relative
   target: claude
   value: .claude/skills/evenhub-upload
@@ -2034,7 +2404,7 @@ deployments:
   owners:
   - mizchi/explainer
   active_owner: mizchi/explainer
-  content_hash: sha256:30319f6413c00de8087f3465a22dabfa8188a24701ad830ba45a05e001ca20ec
+  content_hash: sha256:2e293744f0ce6ba987f718ad9291d05be4194cfb5099bc83c1e16e752870222d
 - kind: project-relative
   target: claude
   value: .claude/skills/explainer-book/scripts/verify-book.mjs
@@ -2043,7 +2413,7 @@ deployments:
   owners:
   - mizchi/explainer
   active_owner: mizchi/explainer
-  content_hash: sha256:cb73cbed478607247726b5c72f546a0e78e9115903969bad08e0fc1d79d972f6
+  content_hash: sha256:31e3f98750f0266f840486f792a67aa18f6c7b82b617884705aa809708307374
 - kind: project-relative
   target: claude
   value: .claude/skills/explainer/SKILL.md
@@ -2052,7 +2422,7 @@ deployments:
   owners:
   - mizchi/explainer
   active_owner: mizchi/explainer
-  content_hash: sha256:486a6b4752e8a3127952eebae9bbc986a4c0b7abe2380c03119d6145994a981b
+  content_hash: sha256:99e089961affbf6f52dcc9ddb78ef4af886c35cb4b1616d350888b72e93778ea
 - kind: project-relative
   target: claude
   value: .claude/skills/explainer/references/figures.md
@@ -2061,7 +2431,7 @@ deployments:
   owners:
   - mizchi/explainer
   active_owner: mizchi/explainer
-  content_hash: sha256:281cc45f4ddcc330f2e43836e6c08d90bcdd6c4109902209d5fff6810ea88790
+  content_hash: sha256:84fd0e8cb8c82d98520241f6dec71147f8f0d0c160df335c0c5cb88e8e885912
 - kind: project-relative
   target: claude
   value: .claude/skills/explainer/references/persona.md
@@ -2079,7 +2449,7 @@ deployments:
   owners:
   - mizchi/explainer
   active_owner: mizchi/explainer
-  content_hash: sha256:f0d3828632506f9d52358d6aa8407ec835bdad5d376a1b20a01c76a0aef82ba8
+  content_hash: sha256:9c38b31474296f0b045c5ee24ab35d81362e8b95ad62a1ccc488bbd7f3a040a6
 - kind: project-relative
   target: claude
   value: .claude/skills/explainer/scripts/build-html.mjs
@@ -2088,7 +2458,7 @@ deployments:
   owners:
   - mizchi/explainer
   active_owner: mizchi/explainer
-  content_hash: sha256:9637fd88be7b052ac77b1abb0bfbb181fce666901cef2becbffe7455342a0824
+  content_hash: sha256:c05ee674936b2af1094ae22eea34b1d05a107122c7e94f691ba8693098265b16
 - kind: project-relative
   target: claude
   value: .claude/skills/explainer/scripts/figure-arrows.mjs
@@ -2097,7 +2467,7 @@ deployments:
   owners:
   - mizchi/explainer
   active_owner: mizchi/explainer
-  content_hash: sha256:ea94cf63828931f54e77007d28e9b12c557a4776f9a40164f7a17f428b0afde1
+  content_hash: sha256:7099992138a441cead13642eb2ed256219b68933dfdb0edbcab20158bc3909eb
 - kind: project-relative
   target: claude
   value: .claude/skills/explainer/scripts/figure-check.mjs
@@ -2106,7 +2476,7 @@ deployments:
   owners:
   - mizchi/explainer
   active_owner: mizchi/explainer
-  content_hash: sha256:686f2172dda02afaa2583fd5426ec6bedf7953358852ee4d45eb43e008002317
+  content_hash: sha256:83e55a25bbac2c16f69667b169825c09cc983e2cf596035d272a122e747a4a35
 - kind: project-relative
   target: claude
   value: .claude/skills/explainer/scripts/figure-variants.mjs
@@ -2118,13 +2488,22 @@ deployments:
   content_hash: sha256:330c1c9e2dd50aa1a533054270ddcbc4c53977919c48a0c78009549343c85d30
 - kind: project-relative
   target: claude
-  value: .claude/skills/explainer/scripts/tlc-to-scene.mjs
+  value: .claude/skills/explainer/scripts/icons.mjs
   runtime: null
   scope: project
   owners:
   - mizchi/explainer
   active_owner: mizchi/explainer
-  content_hash: sha256:c4f2b204415f153cbbf86ca5c46dcbbed0a0ed95e04985ecb2a03b091a73b1c3
+  content_hash: sha256:b33cd85be42e29c81a370ba3e497c1fc4f67ac2f079cace63899dedd2c57e944
+- kind: project-relative
+  target: claude
+  value: .claude/skills/explainer/scripts/tlc-to-mermaid.mjs
+  runtime: null
+  scope: project
+  owners:
+  - mizchi/explainer
+  active_owner: mizchi/explainer
+  content_hash: sha256:91999c925194e8403cd6c6ff8df5fac28f31b4ef5f8dc5b3c23e30d0c4ebe0d2
 - kind: project-relative
   target: claude
   value: .claude/skills/explainer/scripts/verify-doc.mjs
@@ -2133,7 +2512,7 @@ deployments:
   owners:
   - mizchi/explainer
   active_owner: mizchi/explainer
-  content_hash: sha256:fb5e7b89025a03f4e023d24018d24af24423f47505dda58ce2ce00e448453441
+  content_hash: sha256:05fc79132c7c4a63714a1ddb42083fe358264f3f49566c2c9de09ddc88f45362
 - kind: project-relative
   target: claude
   value: .claude/skills/first-reader
@@ -4116,33 +4495,6 @@ deployments:
   content_hash: null
 - kind: project-relative
   target: codex
-  value: .agents/skills/empirical-prompt-tuning/README.md
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/skills/empirical-prompt-tuning
-  active_owner: mizchi/skills/empirical-prompt-tuning
-  content_hash: sha256:5fc8e7774a7290497c941e46baeb2712731dd92a7ea2ddff75fecc9173ccc347
-- kind: project-relative
-  target: codex
-  value: .agents/skills/empirical-prompt-tuning/SKILL-ja.md
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/skills/empirical-prompt-tuning
-  active_owner: mizchi/skills/empirical-prompt-tuning
-  content_hash: sha256:0a38d830802c2e08a7faca13928fedf6911e00b896946b4b03910d662de6dea5
-- kind: project-relative
-  target: codex
-  value: .agents/skills/empirical-prompt-tuning/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/skills/empirical-prompt-tuning
-  active_owner: mizchi/skills/empirical-prompt-tuning
-  content_hash: sha256:252418e7ef022981d2dda2e3ec57fa1c786d30af68c50b7e062edf1d7361b0cb
-- kind: project-relative
-  target: codex
   value: .agents/skills/evenhub-upload
   runtime: null
   scope: project
@@ -4206,42 +4558,6 @@ deployments:
   content_hash: sha256:3e6311339fe3be70e1e86a17642d03f7bf02d594793d105ebc8a2cbe8deee769
 - kind: project-relative
   target: codex
-  value: .agents/skills/explainer-book/references/book-json.md
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: sha256:30319f6413c00de8087f3465a22dabfa8188a24701ad830ba45a05e001ca20ec
-- kind: project-relative
-  target: codex
-  value: .agents/skills/explainer-book/scripts/verify-book.mjs
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: sha256:cb73cbed478607247726b5c72f546a0e78e9115903969bad08e0fc1d79d972f6
-- kind: project-relative
-  target: codex
-  value: .agents/skills/explainer/SKILL.md
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: sha256:486a6b4752e8a3127952eebae9bbc986a4c0b7abe2380c03119d6145994a981b
-- kind: project-relative
-  target: codex
-  value: .agents/skills/explainer/references/figures.md
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: sha256:281cc45f4ddcc330f2e43836e6c08d90bcdd6c4109902209d5fff6810ea88790
-- kind: project-relative
-  target: codex
   value: .agents/skills/explainer/references/persona.md
   runtime: null
   scope: project
@@ -4249,42 +4565,6 @@ deployments:
   - mizchi/explainer
   active_owner: mizchi/explainer
   content_hash: sha256:701c296db39bf22c0afff3a97a256cf98f8ed5427d9408d241f0222f344d518e
-- kind: project-relative
-  target: codex
-  value: .agents/skills/explainer/references/writing.md
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: sha256:f0d3828632506f9d52358d6aa8407ec835bdad5d376a1b20a01c76a0aef82ba8
-- kind: project-relative
-  target: codex
-  value: .agents/skills/explainer/scripts/build-html.mjs
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: sha256:9637fd88be7b052ac77b1abb0bfbb181fce666901cef2becbffe7455342a0824
-- kind: project-relative
-  target: codex
-  value: .agents/skills/explainer/scripts/figure-arrows.mjs
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: sha256:ea94cf63828931f54e77007d28e9b12c557a4776f9a40164f7a17f428b0afde1
-- kind: project-relative
-  target: codex
-  value: .agents/skills/explainer/scripts/figure-check.mjs
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: sha256:686f2172dda02afaa2583fd5426ec6bedf7953358852ee4d45eb43e008002317
 - kind: project-relative
   target: codex
   value: .agents/skills/explainer/scripts/figure-variants.mjs
@@ -4303,15 +4583,6 @@ deployments:
   - mizchi/explainer
   active_owner: mizchi/explainer
   content_hash: sha256:c4f2b204415f153cbbf86ca5c46dcbbed0a0ed95e04985ecb2a03b091a73b1c3
-- kind: project-relative
-  target: codex
-  value: .agents/skills/explainer/scripts/verify-doc.mjs
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: sha256:fb5e7b89025a03f4e023d24018d24af24423f47505dda58ce2ce00e448453441
 - kind: project-relative
   target: codex
   value: .agents/skills/first-reader
@@ -5808,133 +6079,7 @@ deployments:
   content_hash: null
 - kind: uri
   target: mcp
-  value: filmcraft-live
-  runtime: claude
-  scope: project
-  owners:
-  - .
-  active_owner: .
-  content_hash: null
-- kind: uri
-  target: mcp
-  value: lightcraft
-  runtime: claude
-  scope: project
-  owners:
-  - .
-  active_owner: .
-  content_hash: null
-- kind: uri
-  target: mcp
-  value: lightcraft-live
-  runtime: claude
-  scope: project
-  owners:
-  - .
-  active_owner: .
-  content_hash: null
-- kind: uri
-  target: mcp
-  value: photocraft
-  runtime: claude
-  scope: project
-  owners:
-  - .
-  active_owner: .
-  content_hash: null
-- kind: uri
-  target: mcp
-  value: photocraft-live
-  runtime: claude
-  scope: project
-  owners:
-  - .
-  active_owner: .
-  content_hash: null
-- kind: uri
-  target: mcp
-  value: vectorcraft
-  runtime: claude
-  scope: project
-  owners:
-  - .
-  active_owner: .
-  content_hash: null
-- kind: uri
-  target: mcp
-  value: vectorcraft-live
-  runtime: claude
-  scope: project
-  owners:
-  - .
-  active_owner: .
-  content_hash: null
-- kind: uri
-  target: mcp
   value: filmcraft
-  runtime: codex
-  scope: project
-  owners:
-  - .
-  active_owner: .
-  content_hash: null
-- kind: uri
-  target: mcp
-  value: filmcraft-live
-  runtime: codex
-  scope: project
-  owners:
-  - .
-  active_owner: .
-  content_hash: null
-- kind: uri
-  target: mcp
-  value: lightcraft
-  runtime: codex
-  scope: project
-  owners:
-  - .
-  active_owner: .
-  content_hash: null
-- kind: uri
-  target: mcp
-  value: lightcraft-live
-  runtime: codex
-  scope: project
-  owners:
-  - .
-  active_owner: .
-  content_hash: null
-- kind: uri
-  target: mcp
-  value: photocraft
-  runtime: codex
-  scope: project
-  owners:
-  - .
-  active_owner: .
-  content_hash: null
-- kind: uri
-  target: mcp
-  value: photocraft-live
-  runtime: codex
-  scope: project
-  owners:
-  - .
-  active_owner: .
-  content_hash: null
-- kind: uri
-  target: mcp
-  value: vectorcraft
-  runtime: codex
-  scope: project
-  owners:
-  - .
-  active_owner: .
-  content_hash: null
-- kind: uri
-  target: mcp
-  value: vectorcraft-live
   runtime: codex
   scope: project
   owners:
@@ -5953,7 +6098,43 @@ deployments:
 - kind: uri
   target: mcp
   value: filmcraft-live
+  runtime: claude
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: filmcraft-live
+  runtime: codex
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: filmcraft-live
   runtime: copilot
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: lightcraft
+  runtime: claude
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: lightcraft
+  runtime: codex
   scope: project
   owners:
   - .
@@ -5971,7 +6152,43 @@ deployments:
 - kind: uri
   target: mcp
   value: lightcraft-live
+  runtime: claude
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: lightcraft-live
+  runtime: codex
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: lightcraft-live
   runtime: copilot
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: photocraft
+  runtime: claude
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: photocraft
+  runtime: codex
   scope: project
   owners:
   - .
@@ -5989,6 +6206,24 @@ deployments:
 - kind: uri
   target: mcp
   value: photocraft-live
+  runtime: claude
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: photocraft-live
+  runtime: codex
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: photocraft-live
   runtime: copilot
   scope: project
   owners:
@@ -5998,7 +6233,43 @@ deployments:
 - kind: uri
   target: mcp
   value: vectorcraft
+  runtime: claude
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: vectorcraft
+  runtime: codex
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: vectorcraft
   runtime: copilot
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: vectorcraft-live
+  runtime: claude
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: vectorcraft-live
+  runtime: codex
   scope: project
   owners:
   - .
