@@ -1,5 +1,5 @@
 lockfile_version: '1'
-generated_at: '2026-12-03T04:36:50.744063+00:00'
+generated_at: '2026-12-07T07:04:24.860985+00:00'
 apm_version: 0.28.0
 dependencies:
 - repo_url: bigdra50/skills
@@ -878,7 +878,6 @@ dependencies:
   - .agents/skills/explainer/scripts/figure-variants.mjs
   - .agents/skills/explainer/scripts/icons.mjs
   - .agents/skills/explainer/scripts/tlc-to-mermaid.mjs
-  - .agents/skills/explainer/scripts/tlc-to-scene.mjs
   - .agents/skills/explainer/scripts/verify-doc.mjs
   - .agents/skills/first-reader
   - .agents/skills/first-reader/LICENSE
@@ -962,7 +961,6 @@ dependencies:
     .agents/skills/explainer/scripts/figure-variants.mjs: sha256:330c1c9e2dd50aa1a533054270ddcbc4c53977919c48a0c78009549343c85d30
     .agents/skills/explainer/scripts/icons.mjs: sha256:b33cd85be42e29c81a370ba3e497c1fc4f67ac2f079cace63899dedd2c57e944
     .agents/skills/explainer/scripts/tlc-to-mermaid.mjs: sha256:91999c925194e8403cd6c6ff8df5fac28f31b4ef5f8dc5b3c23e30d0c4ebe0d2
-    .agents/skills/explainer/scripts/tlc-to-scene.mjs: sha256:c4f2b204415f153cbbf86ca5c46dcbbed0a0ed95e04985ecb2a03b091a73b1c3
     .agents/skills/explainer/scripts/verify-doc.mjs: sha256:05fc79132c7c4a63714a1ddb42083fe358264f3f49566c2c9de09ddc88f45362
     .agents/skills/first-reader/LICENSE: sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
     .agents/skills/first-reader/NOTICE: sha256:87ee09615b36efd2e9b1c60a93224441c2c9958f54b7fb6131249d472ba4b6d6
@@ -1080,7 +1078,6 @@ dependencies:
   package_type: claude_skill
   deployed_files:
   - .agents/skills/yomiyasu
-  - .agents/skills/yomiyasu/.codex-plugin/plugin.json
   - .agents/skills/yomiyasu/LICENSE
   - .agents/skills/yomiyasu/SKILL.md
   - .agents/skills/yomiyasu/UNICODE-LICENSE.txt
@@ -1167,7 +1164,6 @@ dependencies:
   - .claude/skills/yomiyasu/scripts/yomiyasu_hook.py
   - .claude/skills/yomiyasu/scripts/yomiyasu_lint.py
   deployed_file_hashes:
-    .agents/skills/yomiyasu/.codex-plugin/plugin.json: sha256:b26d6af9532a22e6ca8d825196a4816fee3ca0a06458419f5427d5252a856318
     .agents/skills/yomiyasu/LICENSE: sha256:79d802f15bc8caf67f1a83c1bdbe214ccb41a0a0275f9046b329b89c65ee1fca
     .agents/skills/yomiyasu/SKILL.md: sha256:e12341e6a5ca956be2589cfcd5fa5675913add02ddd168c5d5cd04f0b22fb709
     .agents/skills/yomiyasu/UNICODE-LICENSE.txt: sha256:e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96
@@ -1265,7 +1261,6 @@ dependencies:
   package_type: claude_skill
   deployed_files:
   - .agents/skills/unity-cli
-  - .agents/skills/unity-cli/CHANGELOG.md
   - .agents/skills/unity-cli/SECURITY.md
   - .agents/skills/unity-cli/SKILL.md
   - .agents/skills/unity-cli/references/CHANGELOG.md
@@ -1308,7 +1303,6 @@ dependencies:
   - .claude/skills/unity-cli/references/version-control.md
   - .claude/skills/unity-cli/references/worktrees.md
   deployed_file_hashes:
-    .agents/skills/unity-cli/CHANGELOG.md: sha256:d741540abefd5110149f05aa725119101e3a36dca2d5b3aac75abc862c81414f
     .agents/skills/unity-cli/SECURITY.md: sha256:add93917beee72ab80b080a0dee5140c6604fd7d7983be307a881a2ac1ff7185
     .agents/skills/unity-cli/SKILL.md: sha256:a65333e4e252c353341f615bcb22921651204a52c685d68527baf0749ea10755
     .agents/skills/unity-cli/references/CHANGELOG.md: sha256:e3c53716a1170872522fab7847409eaf40ba1b92c3ac866ddfbb4614a13c4f30
@@ -4800,15 +4794,6 @@ deployments:
   content_hash: sha256:91999c925194e8403cd6c6ff8df5fac28f31b4ef5f8dc5b3c23e30d0c4ebe0d2
 - kind: project-relative
   target: codex
-  value: .agents/skills/explainer/scripts/tlc-to-scene.mjs
-  runtime: null
-  scope: project
-  owners:
-  - mizchi/explainer
-  active_owner: mizchi/explainer
-  content_hash: sha256:c4f2b204415f153cbbf86ca5c46dcbbed0a0ed95e04985ecb2a03b091a73b1c3
-- kind: project-relative
-  target: codex
   value: .agents/skills/explainer/scripts/verify-doc.mjs
   runtime: null
   scope: project
@@ -5799,15 +5784,6 @@ deployments:
   content_hash: null
 - kind: project-relative
   target: codex
-  value: .agents/skills/unity-cli/CHANGELOG.md
-  runtime: null
-  scope: project
-  owners:
-  - unity-technologies/skills/skills/unity-cli
-  active_owner: unity-technologies/skills/skills/unity-cli
-  content_hash: sha256:d741540abefd5110149f05aa725119101e3a36dca2d5b3aac75abc862c81414f
-- kind: project-relative
-  target: codex
   value: .agents/skills/unity-cli/SECURITY.md
   runtime: null
   scope: project
@@ -6022,15 +5998,6 @@ deployments:
   - nanaism/yomiyasu/skills/yomiyasu
   active_owner: nanaism/yomiyasu/skills/yomiyasu
   content_hash: null
-- kind: project-relative
-  target: codex
-  value: .agents/skills/yomiyasu/.codex-plugin/plugin.json
-  runtime: null
-  scope: project
-  owners:
-  - nanaism/yomiyasu/skills/yomiyasu
-  active_owner: nanaism/yomiyasu/skills/yomiyasu
-  content_hash: sha256:b26d6af9532a22e6ca8d825196a4816fee3ca0a06458419f5427d5252a856318
 - kind: project-relative
   target: codex
   value: .agents/skills/yomiyasu/LICENSE
@@ -6501,44 +6468,8 @@ deployments:
   content_hash: null
 - kind: uri
   target: mcp
-  value: filmcraft
-  runtime: codex
-  scope: project
-  owners:
-  - .
-  active_owner: .
-  content_hash: null
-- kind: uri
-  target: mcp
-  value: filmcraft
-  runtime: copilot
-  scope: project
-  owners:
-  - .
-  active_owner: .
-  content_hash: null
-- kind: uri
-  target: mcp
   value: filmcraft-live
   runtime: claude
-  scope: project
-  owners:
-  - .
-  active_owner: .
-  content_hash: null
-- kind: uri
-  target: mcp
-  value: filmcraft-live
-  runtime: codex
-  scope: project
-  owners:
-  - .
-  active_owner: .
-  content_hash: null
-- kind: uri
-  target: mcp
-  value: filmcraft-live
-  runtime: copilot
   scope: project
   owners:
   - .
@@ -6555,44 +6486,8 @@ deployments:
   content_hash: null
 - kind: uri
   target: mcp
-  value: lightcraft
-  runtime: codex
-  scope: project
-  owners:
-  - .
-  active_owner: .
-  content_hash: null
-- kind: uri
-  target: mcp
-  value: lightcraft
-  runtime: copilot
-  scope: project
-  owners:
-  - .
-  active_owner: .
-  content_hash: null
-- kind: uri
-  target: mcp
   value: lightcraft-live
   runtime: claude
-  scope: project
-  owners:
-  - .
-  active_owner: .
-  content_hash: null
-- kind: uri
-  target: mcp
-  value: lightcraft-live
-  runtime: codex
-  scope: project
-  owners:
-  - .
-  active_owner: .
-  content_hash: null
-- kind: uri
-  target: mcp
-  value: lightcraft-live
-  runtime: copilot
   scope: project
   owners:
   - .
@@ -6609,24 +6504,6 @@ deployments:
   content_hash: null
 - kind: uri
   target: mcp
-  value: photocraft
-  runtime: codex
-  scope: project
-  owners:
-  - .
-  active_owner: .
-  content_hash: null
-- kind: uri
-  target: mcp
-  value: photocraft
-  runtime: copilot
-  scope: project
-  owners:
-  - .
-  active_owner: .
-  content_hash: null
-- kind: uri
-  target: mcp
   value: photocraft-live
   runtime: claude
   scope: project
@@ -6636,44 +6513,8 @@ deployments:
   content_hash: null
 - kind: uri
   target: mcp
-  value: photocraft-live
-  runtime: codex
-  scope: project
-  owners:
-  - .
-  active_owner: .
-  content_hash: null
-- kind: uri
-  target: mcp
-  value: photocraft-live
-  runtime: copilot
-  scope: project
-  owners:
-  - .
-  active_owner: .
-  content_hash: null
-- kind: uri
-  target: mcp
   value: vectorcraft
   runtime: claude
-  scope: project
-  owners:
-  - .
-  active_owner: .
-  content_hash: null
-- kind: uri
-  target: mcp
-  value: vectorcraft
-  runtime: codex
-  scope: project
-  owners:
-  - .
-  active_owner: .
-  content_hash: null
-- kind: uri
-  target: mcp
-  value: vectorcraft
-  runtime: copilot
   scope: project
   owners:
   - .
@@ -6690,8 +6531,134 @@ deployments:
   content_hash: null
 - kind: uri
   target: mcp
+  value: filmcraft
+  runtime: codex
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: filmcraft-live
+  runtime: codex
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: lightcraft
+  runtime: codex
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: lightcraft-live
+  runtime: codex
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: photocraft
+  runtime: codex
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: photocraft-live
+  runtime: codex
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: vectorcraft
+  runtime: codex
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
   value: vectorcraft-live
   runtime: codex
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: filmcraft
+  runtime: copilot
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: filmcraft-live
+  runtime: copilot
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: lightcraft
+  runtime: copilot
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: lightcraft-live
+  runtime: copilot
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: photocraft
+  runtime: copilot
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: photocraft-live
+  runtime: copilot
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: uri
+  target: mcp
+  value: vectorcraft
+  runtime: copilot
   scope: project
   owners:
   - .
