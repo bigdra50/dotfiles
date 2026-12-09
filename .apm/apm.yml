@@ -30,6 +30,7 @@ dependencies:
   apm:
     # カテゴリ直下を指すものは plugin bundle。配下の全スキルが 1 エントリで入る。
     # 絞りたい場合は bigdra50/skills/<category>/<skill> の個別指定も従来どおり使える。
+    - bigdra50/skills/claude-code/chat2code
     - bigdra50/skills/claude-code/compact-prep
     - bigdra50/skills/claude-code/session-recap
     - bigdra50/skills/design/design-mockup
