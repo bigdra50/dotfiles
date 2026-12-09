@@ -2,6 +2,8 @@
 # システムプロンプトに加える指示は system-prompt.md に、Gemini の席のツールと進行の表示は mods/pstack-assist に置く。
 # 通常起動の ~/.apm とは別に管理する。追加・更新したら、このディレクトリで apm install を実行し、apm.lock.yaml をコミットする。
 # pstack は apm_modules のツリーをそのまま --plugin-dir で読む。.claude/skills へ平らに展開された分は使わない。
+# Windows 版（dotfiles-win の claude/claude-pstack.ps1）は apm install を使わず、各行の #<コミット> を git で取り出して読む。
+# そのため依存は <owner>/<repo>/<path>#<40 桁のコミット> の形で書く。
 name: claude-pstack
 version: 1.0.0
 description: Skills loaded by claude-pstack
