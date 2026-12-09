@@ -8,6 +8,7 @@
 # statusLine は --skills と --project でだけ表示される。
 # safe mode は管理者設定（managed settings）の statusLine しか実行しないため。
 # 既存のセッションを --resume すると、そのセッションに記録済みの文脈は残る。
+# 親のプロセスから引き継いだ CLAUDE と ANTHROPIC で始まる環境変数は、どのモードでも claude へ渡さない。
 #
 # 検証:
 #   python3 -m unittest scripts/tests/test_claude_vanilla.py            # 渡す引数の組み立て
@@ -52,16 +53,25 @@ claude-vanilla() {
         return 1
     fi
 
+    # 呼び出し元のシェルの環境は変えず、claude を起動する env にだけ -u で渡す
+    local -a drop=(${(f)"$(_claude_vanilla_inherited_env)"}) unsets
+    local name
+    for name in $drop; do unsets+=(-u "$name"); done
+
     # 素の状態は公式の safe mode に任せる。
     # 無効化する対象は Anthropic 側が保守するので、資産の種類が増えても漏れない。
     if ((!skills && !project && !pstack)); then
-        claude --safe-mode "${pass[@]}"
+        env "${unsets[@]}" claude --safe-mode "${pass[@]}"
         return
     fi
 
     # safe mode は --plugin-dir などで明示しても、スキルもリポジトリ設定も読まない。
     # そこで読み込み元（setting sources）を絞り、残したいものだけを明示的に足す。
-    local config=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
+    # CLAUDE_CONFIG_DIR も、親から引き継いだだけのものは使わない
+    local config=$HOME/.claude
+    if [[ -n ${CLAUDE_CONFIG_DIR-} ]] && ((!${drop[(Ie)CLAUDE_CONFIG_DIR]})); then
+        config=$CLAUDE_CONFIG_DIR
+    fi
     local cache=${XDG_CACHE_HOME:-$HOME/.cache}/claude-vanilla
     local sources= prefs
     ((project)) && sources=project
@@ -97,7 +107,40 @@ claude-vanilla() {
         opts+=(--plugin-dir "$(_claude_vanilla_skills_plugin "$cache/pstack-extras-plugin" "$pstack_root/.claude/skills" "${off[@]}")")
         opts+=(--append-system-prompt-file "$pstack_root/system-prompt.md")
     fi
-    env "${envs[@]}" claude "${opts[@]}" "${pass[@]}"
+    env "${unsets[@]}" "${envs[@]}" claude "${opts[@]}" "${pass[@]}"
+}
+
+# 親のプロセスから引き継いだ、CLAUDE と ANTHROPIC で始まる環境変数の名前を 1 行に 1 つ返す。
+# Claude のアプリや Claude Code のツールから起動すると、CLAUDE_CODE_CHILD_SESSION（会話を記録しない）や
+# ANTHROPIC_BASE_URL（アプリの中継）が子プロセスへ渡る。
+# 利用者の設定は残す。新しく起動した zsh が .zshenv の系列から同じ値で export するものを、利用者の設定とみなす。
+# .zshrc で export した変数は利用者の設定とみなさない。非対話のシェルは .zshrc を読まないため。
+# 親の Claude が settings.json の env から設定した変数も外れ、端末から起動したときと同じ環境になる。
+_claude_vanilla_inherited_env() {
+    emulate -L zsh
+    local -a candidates=()
+    local name
+    for name in ${(k)parameters[(I)(CLAUDE|ANTHROPIC)*]}; do
+        [[ ${parameters[$name]} == *export* ]] && candidates+=("$name")
+    done
+    # 候補が無ければ zsh を起動しない。起動すると .zshenv の系列を読むぶん時間がかかる（WSL で 50 ms ほど）
+    ((${#candidates})) || return 0
+
+    local -a base=(HOME="$HOME" PATH=/usr/bin:/bin:/usr/sbin:/sbin)
+    [[ -n ${USER-} ]] && base+=(USER="$USER")
+    [[ -n ${LOGNAME-} ]] && base+=(LOGNAME="$LOGNAME")
+    local probe='for n in ${(k)parameters[(I)(CLAUDE|ANTHROPIC)*]}; do
+        [[ ${parameters[$n]} == *export* ]] && print -rN -- "$n=${(P)n}"
+    done'
+    local -A user
+    local entry
+    for entry in ${(0)"$(env -i "${base[@]}" "${commands[zsh]:-zsh}" -c "$probe" 2>/dev/null)"}; do
+        user[${entry%%=*}]=${entry#*=}
+    done
+    for name in $candidates; do
+        ((${+user[$name]})) && [[ ${user[$name]} == "${(P)name}" ]] && continue
+        print -r -- "$name"
+    done
 }
 
 # claude-pstack [claude の引数...]

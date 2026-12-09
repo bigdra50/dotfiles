@@ -24,9 +24,9 @@ PLUGIN = REPO_ROOT / ".config" / "zsh" / "plugins" / "claude-vanilla.zsh"
 
 STUB = """#!/usr/bin/env python3
 import json, os, sys
-with open(os.environ["CLAUDE_STUB_OUT"], "w") as f:
+with open(os.environ["STUB_CLAUDE_OUT"], "w") as f:
     json.dump({"args": sys.argv[1:], "env": dict(os.environ)}, f)
-sys.exit(int(os.environ.get("CLAUDE_STUB_EXIT", "0")))
+sys.exit(int(os.environ.get("STUB_CLAUDE_EXIT", "0")))
 """
 
 USER_SETTINGS = {
@@ -121,14 +121,22 @@ class ClaudeVanillaTestCase(unittest.TestCase):
         (path / "SKILL.md").write_text(f"---\nname: {name}\n---\n")
         return path
 
-    def run_zsh(self, script: str, *args: str, exit_code: int = 0) -> Launch:
+    def run_zsh(
+        self,
+        script: str,
+        *args: str,
+        exit_code: int = 0,
+        inherited: dict[str, str] | None = None,
+    ) -> Launch:
+        # スタブへの指示は STUB_ で始める。CLAUDE で始めると、親から引き継いだ変数として外される
         env = {
             "HOME": str(self.home),
             "PATH": f"{self.stub_dir}{os.pathsep}{os.environ['PATH']}",
             "XDG_CACHE_HOME": str(self.cache),
             "XDG_CONFIG_HOME": str(self.xdg_config),
-            "CLAUDE_STUB_OUT": str(self.out),
-            "CLAUDE_STUB_EXIT": str(exit_code),
+            "STUB_CLAUDE_OUT": str(self.out),
+            "STUB_CLAUDE_EXIT": str(exit_code),
+            **(inherited or {}),
         }
         if self.out.exists():
             self.out.unlink()
@@ -150,8 +158,12 @@ class ClaudeVanillaTestCase(unittest.TestCase):
             called=bool(call),
         )
 
-    def launch(self, *args: str, exit_code: int = 0) -> Launch:
-        launch = self.run_zsh('claude-vanilla "$@"', *args, exit_code=exit_code)
+    def launch(
+        self, *args: str, exit_code: int = 0, inherited: dict[str, str] | None = None
+    ) -> Launch:
+        launch = self.run_zsh(
+            'claude-vanilla "$@"', *args, exit_code=exit_code, inherited=inherited
+        )
         self.assertTrue(self.out.exists(), "claude was not called")
         return launch
 
@@ -309,6 +321,90 @@ class CombinedTest(ClaudeVanillaTestCase):
         self.assertEqual(first, second)
 
 
+PREFIXES = ("CLAUDE_T", "ANTHROPIC_T", "OTHER_T")
+
+# 名前の先頭と、利用者の .zshenv での扱い（export しない、同じ値、違う値）の組をすべて並べる
+INHERITED = {
+    **{f"{p}_ABSENT": "v" for p in PREFIXES},
+    **{f"{p}_SAME": "v" for p in PREFIXES},
+    **{f"{p}_DIFF": "parent" for p in PREFIXES},
+    "CLAUDE_T_LOCAL": "v",
+    "CLAUDECODE": "1",
+    "CLAUDE_CODE_CHILD_SESSION": "1",
+    "MY_CLAUDE_T": "v",
+    "claude_t_lower": "v",
+}
+
+USER_ZSHENV = """\
+export CLAUDE_T_SAME=v ANTHROPIC_T_SAME=v OTHER_T_SAME=v
+export CLAUDE_T_DIFF=config ANTHROPIC_T_DIFF=config OTHER_T_DIFF=config
+CLAUDE_T_LOCAL=v
+"""
+
+
+def reaches_claude(name: str) -> bool:
+    """INHERITED の name が claude に渡るべきか。"""
+    if not name.startswith(("CLAUDE", "ANTHROPIC")):
+        return True
+    return name.endswith("_SAME")
+
+
+class InheritedEnvTest(ClaudeVanillaTestCase):
+    """親のプロセスから引き継いだ CLAUDE と ANTHROPIC の変数は、利用者の設定が同じ値で export するものだけ渡す。
+
+    Claude のアプリや Claude Code のツールから起動すると CLAUDE_CODE_CHILD_SESSION などが渡り、
+    そのままでは会話が記録されない。利用者の設定は、新しく起動した zsh が .zshenv から作る環境で判定する。
+    """
+
+    MODES: tuple[tuple[str, ...], ...] = ((), ("--skills",), ("--project",))
+
+    def setUp(self) -> None:
+        super().setUp()
+        (self.home / ".zshenv").write_text(USER_ZSHENV)
+
+    def test_passes_only_what_user_config_exports_with_the_same_value(self) -> None:
+        for mode in self.MODES:
+            with self.subTest(mode=mode):
+                env = self.launch(*mode, inherited=INHERITED).env
+                for name, value in INHERITED.items():
+                    if reaches_claude(name):
+                        self.assertEqual(env.get(name), value, name)
+                    else:
+                        self.assertNotIn(name, env)
+
+    def test_own_variables_are_set_after_dropping_inherited_ones(self) -> None:
+        env = self.launch(
+            "--skills", inherited={"CLAUDE_CODE_DISABLE_AUTO_MEMORY": "0"}
+        ).env
+        self.assertEqual(env.get("CLAUDE_CODE_DISABLE_AUTO_MEMORY"), "1")
+
+    def test_calling_shell_keeps_inherited_variables(self) -> None:
+        launch = self.run_zsh(
+            'claude-vanilla --skills; print -r -- "${CLAUDE_CODE_CHILD_SESSION-unset}"',
+            inherited={"CLAUDE_CODE_CHILD_SESSION": "1"},
+        )
+        self.assertEqual(launch.stdout.strip(), "1")
+
+    def other_config(self) -> Path:
+        other = self.root / "other-config"
+        other.mkdir()
+        (other / "settings.json").write_text(json.dumps({"model": "inherited"}))
+        return other
+
+    def test_settings_ignore_config_dir_inherited_from_parent(self) -> None:
+        other = self.other_config()
+        launch = self.launch("--skills", inherited={"CLAUDE_CONFIG_DIR": str(other)})
+        self.assertNotIn("CLAUDE_CONFIG_DIR", launch.env)
+        self.assertEqual(self.carried_settings(launch)["model"], "opus[1m]")
+
+    def test_settings_follow_config_dir_the_user_exports(self) -> None:
+        other = self.other_config()
+        (self.home / ".zshenv").write_text(f"export CLAUDE_CONFIG_DIR='{other}'\n")
+        launch = self.launch("--skills", inherited={"CLAUDE_CONFIG_DIR": str(other)})
+        self.assertEqual(launch.env.get("CLAUDE_CONFIG_DIR"), str(other))
+        self.assertEqual(self.carried_settings(launch)["model"], "inherited")
+
+
 PSTACK_TREE = Path("apm_modules/cursor/plugins/harness/pstack/claude-code")
 PSTACK_MOD = Path("mods/pstack-assist")
 
@@ -346,6 +442,14 @@ class PstackTest(ClaudeVanillaTestCase):
         self.assertLess(args.index("--no-chrome"), args.index("--chrome"))
         args = self.run_zsh('claude-pstack "$@"', "--no-chrome").args
         self.assertEqual(args[-1], "--no-chrome")
+
+    def test_claude_pstack_drops_variables_inherited_from_parent(self) -> None:
+        env = self.run_zsh('claude-pstack "$@"', inherited=INHERITED).env
+        for name, value in INHERITED.items():
+            if name.startswith(("CLAUDE", "ANTHROPIC")):
+                self.assertNotIn(name, env)
+            else:
+                self.assertEqual(env.get(name), value, name)
 
     def test_loads_repository_settings_but_not_personal_assets(self) -> None:
         launch = self.pstack_launch()
