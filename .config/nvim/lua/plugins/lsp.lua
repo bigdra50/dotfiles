@@ -107,7 +107,10 @@ return {
         filetypes = { "swift", "objective-c", "objective-cpp", "c", "cpp" },
         root_markers = { "Package.swift", ".git" },
       })
-      vim.lsp.enable("sourcekit")
+      -- Mason 管理外で、Swift のツールチェーンが無いマシン（Windows）には無い
+      if vim.fn.executable("sourcekit-lsp") == 1 then
+        vim.lsp.enable("sourcekit")
+      end
 
       -- UPM LSP (Unity Package Manager manifest.json)
       vim.lsp.config("upm_lsp", {
@@ -122,7 +125,9 @@ return {
       vim.lsp.config("openscad_lsp", {
         capabilities = capabilities,
       })
-      vim.lsp.enable("openscad_lsp")
+      if vim.fn.executable("openscad-lsp") == 1 then
+        vim.lsp.enable("openscad_lsp")
+      end
 
       -- 診断サイン
       require("utils.signs").setup_diagnostics()
@@ -287,6 +292,9 @@ return {
       },
     },
     config = function()
+      -- dotnet tool の版を優先し、無いマシン（Windows）では Mason の csharpier を使う
+      local dotnet_csharpier = vim.fn.expand("~/.dotnet/tools/csharpier")
+      local csharpier = vim.fn.executable(dotnet_csharpier) == 1 and dotnet_csharpier or "csharpier"
       local path_utils = require("utils.path")
       require("conform").setup({
         formatters_by_ft = {
@@ -308,7 +316,7 @@ return {
         },
         formatters = {
           csharpier = {
-            command = vim.fn.expand("~/.dotnet/tools/csharpier"),
+            command = csharpier,
             args = { "format", "--write-stdout" },
             stdin = true,
           },

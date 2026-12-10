@@ -121,10 +121,12 @@ end
 
 -- Python仮想環境のパスを検索
 function M.find_python_venv()
+  -- Windows の venv は bin/python ではなく Scripts\python.exe を置く
+  local bin = M.is_windows and { "Scripts", "python.exe" } or { "bin", "python" }
   local venv_paths = {
-    M.join(M.home(), ".venvs", "nvim", "bin", "python"),
-    M.join(M.home(), ".local", "share", "nvim", "venv", "bin", "python"),
-    M.join(vim.fn.stdpath("data"), "venv", "bin", "python"),
+    M.join(M.home(), ".venvs", "nvim", unpack(bin)),
+    M.join(M.home(), ".local", "share", "nvim", "venv", unpack(bin)),
+    M.join(vim.fn.stdpath("data"), "venv", unpack(bin)),
   }
 
   for _, path in ipairs(venv_paths) do
@@ -134,9 +136,12 @@ function M.find_python_venv()
   end
 
   -- uvプロジェクトのPythonを試す
-  local uv_python = vim.trim(vim.fn.system("uv run --quiet which python 2>/dev/null"))
-  if vim.v.shell_error == 0 and vim.fn.filereadable(uv_python) == 1 then
-    return uv_python
+  -- Windows には which と /dev/null が無く、毎回失敗するシェルを起動時に待つことになるので試さない
+  if not M.is_windows then
+    local uv_python = vim.trim(vim.fn.system("uv run --quiet which python 2>/dev/null"))
+    if vim.v.shell_error == 0 and vim.fn.filereadable(uv_python) == 1 then
+      return uv_python
+    end
   end
 
   -- システムPythonにフォールバック

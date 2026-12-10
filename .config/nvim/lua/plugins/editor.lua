@@ -344,6 +344,8 @@ return {
   -- Xcode Build
   {
     "wojciech-kulik/xcodebuild.nvim",
+    -- xcodebuild と xcrun が要るので macOS 以外では読み込まない
+    cond = vim.fn.has("mac") == 1,
     ft = "swift",
     dependencies = {
       "folke/snacks.nvim",
