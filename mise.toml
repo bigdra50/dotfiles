@@ -11,6 +11,8 @@ shellcheck = "0.11.0"
 shfmt = "3.14.1"
 stylua = "2.6.0"
 actionlint = "1.7.12"
+# nvim-treesitter (main) builds parsers with it; its README rules out the npm package
+tree-sitter = "0.27.2"
 
 [tasks."setup"]
 description = "Full dotfiles setup"

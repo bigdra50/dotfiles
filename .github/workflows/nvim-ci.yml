@@ -84,10 +84,11 @@ jobs:
           echo "XDG_CACHE_HOME=${tmpdir}/nvim-cache" >> "$GITHUB_ENV"
 
       - name: Install tree-sitter CLI
-        # Generated treesitter parsers need the tree-sitter CLI at install
-        # time. Local machines rarely hit this because parsers are already
-        # installed; CI cold caches do.
-        run: npm install -g tree-sitter-cli
+        # nvim-treesitter (main) builds every parser with the tree-sitter CLI.
+        # Version comes from mise.toml.
+        uses: jdx/mise-action@v5
+        with:
+          install_args: tree-sitter
 
       - name: Setup Go
         # go.nvim's build step (go.install.update_all_sync) shells out to go
@@ -101,8 +102,11 @@ jobs:
         # and kicks off async treesitter installs. Doing it here keeps that
         # noise out of the strict startup check below, which would otherwise
         # fail nondeterministically depending on async build timing.
+        # Parser installs are async on nvim-treesitter main, so wait for them
+        # explicitly; otherwise every later startup restarts them.
         run: |
           nvim --headless "+Lazy! sync" +qall! || true
+          nvim --headless "+lua require('config.treesitter').ensure_installed():wait(1800000)" +qall! || true
           nvim --headless +qall! || true
 
       - name: Smoke test (startup + module require)

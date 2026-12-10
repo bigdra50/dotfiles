@@ -19,6 +19,9 @@ nvim --headless "+Lazy sync" +q
 # LSPツールのインストール
 nvim --headless "+MasonUpdate" +q
 
+# Treesitter パーサーの導入（非同期なので完了を待つ）
+nvim --headless "+lua require('config.treesitter').ensure_installed():wait(1800000)" +qa
+
 # 設定の文法チェック
 nvim --headless -u init.lua +q
 ```
@@ -31,6 +34,7 @@ nvim --headless -u init.lua +q
 init.lua
   ├── lua/base.lua (基本設定、キーマップ、Leader=Space)
   └── lua/config/lazy.lua
+        ├── lua/config/treesitter.lua (パーサーの一覧と install の task)
         └── lua/plugins/*.lua (プラグイン定義)
               ├── ui.lua      - カラースキーム、Snacks.nvim、Oil、ステータスライン
               ├── lsp.lua     - Mason、LSP、Formatter、Linter、補完
@@ -135,6 +139,7 @@ Rust バッファのキーバインド（rust.lua、バッファローカル）�
 - 0.14 nightly で全プラグインを読み込み、引数なしの `:checkhealth` を headless で流すと、`vim.deprecated` の後で止まった。名前を指定すれば最後まで流れる
 - Python環境: `~/.venvs/nvim/bin/python`を優先、なければuvプロジェクト
 - Snacks.nvim: dashboard、picker、notifier、image preview（wezterm）等を統合
+- nvim-treesitter は main ブランチ。パーサーは `tree-sitter` CLI（mise で入れる）でビルドし、`stdpath("data")/site` に入る。highlight と indent は `plugins/editor.lua` の FileType の autocmd で有効にする。一覧に無い言語のパーサーは、その言語のファイルを開いたときに入る
 - Goファイルはinlay hintsがデフォルト有効
 - Rustファイルはinlay hintsとcode lensがデフォルト有効。暗黙のdrop、束縛モード、クロージャのキャプチャ、省略されたライフタイムも表示する
 - Rustのdap構成は自動で読み込まない（rustaceanvimの`dap.autoload_configurations = false`）。自動の読み込みは起動のたびに全ターゲットを`cargo build`する。その間に保存すると、clippyの診断を受け取れない場合がある

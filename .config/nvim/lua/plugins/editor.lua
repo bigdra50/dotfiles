@@ -2,48 +2,54 @@ return {
   -- Treesitter
   {
     "nvim-treesitter/nvim-treesitter",
+    branch = "main",
+    -- main ブランチは遅延読み込みに対応しない
+    lazy = false,
     build = ":TSUpdate",
-    event = { "BufReadPost", "BufNewFile" },
-    cmd = { "TSUpdateSync" },
     config = function()
-      require("nvim-treesitter.configs").setup({
-        ensure_installed = {
-          "lua",
-          "vim",
-          "vimdoc",
-          "javascript",
-          "typescript",
-          "html",
-          "css",
-          "json",
-          "yaml",
-          "markdown",
-          "markdown_inline",
-          "swift",
-          "python",
-          "go",
-          "rust",
-          "toml",
-          "bash",
-          "dockerfile",
-          "gitignore",
-          "c_sharp",
-          "gomod",
-          "gosum",
-          "gowork",
-          "gotmpl",
-          "sql",
-          "comment",
-          "regex",
-        },
-        sync_install = false,
-        auto_install = true,
-        -- swift is generated from grammar definitions via the tree-sitter
-        -- CLI, which fails on CI runners; retries on every startup would
-        -- pollute the smoke test's stderr. Local installs are unaffected.
-        ignore_install = vim.env.CI and { "swift" } or {},
-        highlight = { enable = true },
-        indent = { enable = true },
+      local ts = require("nvim-treesitter")
+      local parsers = require("config.treesitter")
+      -- 入っているものは何もしない。非同期なので起動を待たせない
+      parsers.ensure_installed()
+
+      ---@return boolean パーサーがあり、highlight を始められたか
+      local function attach(buf, lang)
+        if not pcall(vim.treesitter.start, buf, lang) then
+          return false
+        end
+        -- indents クエリの無い言語で indentexpr を差し替えると、インデントが計算されなくなる
+        if vim.treesitter.query.get(lang, "indents") then
+          vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+        end
+        return true
+      end
+
+      local available = {}
+      for _, lang in ipairs(ts.get_available()) do
+        available[lang] = true
+      end
+
+      vim.api.nvim_create_autocmd("FileType", {
+        group = vim.api.nvim_create_augroup("TreesitterAttach", { clear = true }),
+        callback = function(args)
+          local lang = vim.treesitter.language.get_lang(args.match)
+          if not lang or attach(args.buf, lang) then
+            return
+          end
+          -- master の auto_install と同じく、未導入のパーサーは開いたときに入れる
+          if available[lang] and not parsers.ignored[lang] then
+            parsers.install(lang):await(function(err)
+              if err then
+                return
+              end
+              vim.schedule(function()
+                if vim.api.nvim_buf_is_valid(args.buf) then
+                  attach(args.buf, lang)
+                end
+              end)
+            end)
+          end
+        end,
       })
     end,
   },

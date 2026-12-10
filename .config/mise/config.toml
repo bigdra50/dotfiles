@@ -48,6 +48,7 @@ ghq = "latest"
 # Development
 direnv = "latest"
 neovim = "nightly"
+tree-sitter = "latest"  # nvim-treesitter (main) がパーサーのビルドに使う
 cmake = "latest"
 uv = "latest"
 
