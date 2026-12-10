@@ -123,6 +123,15 @@ return {
       "echasnovski/mini.icons",
       "nvim-tree/nvim-web-devicons",
     },
+    keys = {
+      -- stylua: ignore start
+      { "<leader>ff", function() Snacks.picker.files() end, desc = "Find files" },
+      { "<leader>fg", function() Snacks.picker.grep() end, desc = "Live grep" },
+      { "<leader>fb", function() Snacks.picker.buffers() end, desc = "Buffers" },
+      { "<leader>fh", function() Snacks.picker.help() end, desc = "Help tags" },
+      { [[<c-\>]], function() Snacks.terminal.toggle() end, mode = { "n", "t" }, desc = "Toggle terminal" },
+      -- stylua: ignore end
+    },
     config = function()
       local snacks = require("snacks")
 
@@ -136,11 +145,30 @@ return {
           enabled = true,
           timeout = 3000,
         },
-        picker = { enabled = false },
+        picker = {
+          enabled = true,
+          sources = {
+            -- Unity の .meta は対になるアセットと同じ名前で並び、候補を倍にする
+            files = { exclude = { "*.meta" } },
+            grep = { exclude = { "*.meta" } },
+          },
+          win = {
+            input = {
+              keys = {
+                -- 入力欄では行頭まで消す / 字下げを戻す挿入モードの既定の動きを残す
+                ["<c-u>"] = false,
+                ["<c-d>"] = false,
+              },
+            },
+          },
+        },
         quickfile = { enabled = true },
         scope = { enabled = true },
         scroll = { enabled = true },
         statuscolumn = { enabled = true },
+        terminal = {
+          win = { position = "bottom", height = 20 },
+        },
         words = { enabled = true },
         image = { enabled = true, backend = "wezterm", inline_images = true },
         styles = {

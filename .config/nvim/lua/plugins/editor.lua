@@ -54,62 +54,12 @@ return {
     end,
   },
 
-  -- ファジーファインダー
-  {
-    "nvim-telescope/telescope.nvim",
-    cmd = "Telescope",
-    dependencies = { "nvim-lua/plenary.nvim" },
-    keys = {
-      {
-        "<leader>ff",
-        function()
-          require("telescope.builtin").find_files()
-        end,
-        desc = "Find files",
-      },
-      {
-        "<leader>fg",
-        function()
-          require("telescope.builtin").live_grep()
-        end,
-        desc = "Live grep",
-      },
-      {
-        "<leader>fb",
-        function()
-          require("telescope.builtin").buffers()
-        end,
-        desc = "Buffers",
-      },
-      {
-        "<leader>fh",
-        function()
-          require("telescope.builtin").help_tags()
-        end,
-        desc = "Help tags",
-      },
-    },
-    config = function()
-      require("telescope").setup({
-        defaults = {
-          file_ignore_patterns = { "%.meta$" },
-          mappings = {
-            i = {
-              ["<C-u>"] = false,
-              ["<C-d>"] = false,
-            },
-          },
-        },
-      })
-    end,
-  },
-
   -- オートペア、タグ、サラウンド
   {
     "windwp/nvim-autopairs",
     event = "InsertEnter",
     opts = {
-      disable_filetype = { "TelescopePrompt", "vim" },
+      disable_filetype = { "snacks_picker_input", "vim" },
     },
   },
   {
@@ -163,6 +113,7 @@ return {
       local path_utils = require("utils.path")
       require("auto-session").setup({
         log_level = "error",
+        session_lens = { picker = "snacks" },
         suppressed_dirs = {
           path_utils.home(),
           path_utils.join(path_utils.home(), "Projects"),
@@ -392,7 +343,7 @@ return {
     "wojciech-kulik/xcodebuild.nvim",
     ft = "swift",
     dependencies = {
-      "nvim-telescope/telescope.nvim",
+      "folke/snacks.nvim",
       "MunifTanjim/nui.nvim",
       "nvim-treesitter/nvim-treesitter",
     },
@@ -463,7 +414,9 @@ return {
       vim.keymap.set("n", "<leader>xs", "<cmd>XcodebuildFailingSnapshots<cr>", { desc = "Show Failing Snapshots" })
       vim.keymap.set("n", "<leader>xd", "<cmd>XcodebuildSelectDevice<cr>", { desc = "Select Device" })
       vim.keymap.set("n", "<leader>xp", "<cmd>XcodebuildSelectTestPlan<cr>", { desc = "Select Test Plan" })
-      vim.keymap.set("n", "<leader>xq", "<cmd>Telescope quickfix<cr>", { desc = "Show QuickFix List" })
+      vim.keymap.set("n", "<leader>xq", function()
+        Snacks.picker.qflist()
+      end, { desc = "Show QuickFix List" })
       vim.keymap.set("n", "<leader>xx", "<cmd>XcodebuildQuickfixLine<cr>", { desc = "Quickfix Line" })
       vim.keymap.set("n", "<leader>xa", "<cmd>XcodebuildCodeActions<cr>", { desc = "Show Code Actions" })
     end,

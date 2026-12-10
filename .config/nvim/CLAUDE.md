@@ -36,12 +36,12 @@ init.lua
   └── lua/config/lazy.lua
         ├── lua/config/treesitter.lua (パーサーの一覧と install の task)
         └── lua/plugins/*.lua (プラグイン定義)
-              ├── ui.lua      - カラースキーム、Snacks.nvim、Oil、ステータスライン
+              ├── ui.lua      - カラースキーム、Snacks.nvim（picker、terminal を含む）、Oil、ステータスライン
               ├── lsp.lua     - Mason、LSP、Formatter、Linter、補完
-              ├── editor.lua  - Treesitter、Telescope、Git統合、デバッグ
+              ├── editor.lua  - Treesitter、Git統合、デバッグ
               ├── ai.lua      - Claude Code IDE統合（claudecode.nvim、外部ターミナル運用）
               ├── go.lua      - Go固有設定
-              ├── haskell.lua - Haskell固有設定（haskell-tools.nvim、toggleterm）
+              ├── haskell.lua - Haskell固有設定（haskell-tools.nvim）
               └── rust.lua    - Rust固有設定（rustaceanvim、crates.nvim、neotest）
 ```
 
@@ -85,8 +85,8 @@ Mason経由で自動インストールするツールは次のとおり（`mason
 | `K` | ホバードキュメント | plugins/lsp.lua |
 | `rn` | リネーム | plugins/lsp.lua |
 | `g[`, `g]` | 前後の診断へ移動 | plugins/lsp.lua |
-| `<leader>ff` | ファイル検索 | plugins/editor.lua |
-| `<leader>fg` | grep検索 | plugins/editor.lua |
+| `<leader>ff` / `<leader>fg` / `<leader>fb` / `<leader>fh` | ファイル / grep / バッファ / ヘルプの検索（Snacks.picker） | plugins/ui.lua |
+| `<C-\>` | ターミナルの開閉（Snacks.terminal、ノーマルとターミナルモード） | plugins/ui.lua |
 | `<leader>i` | inlay hints切り替え | plugins/lsp.lua |
 | `-` | 親ディレクトリ（Oil） | plugins/ui.lua |
 | `F1` | init.luaを開く | base.lua |
@@ -138,7 +138,9 @@ Rust バッファのキーバインド（rust.lua、バッファローカル）�
 - Node.js と Perl の provider は無効（`base.lua`）。lazy.nvim の luarocks 連携も無効
 - 0.14 nightly で全プラグインを読み込み、引数なしの `:checkhealth` を headless で流すと、`vim.deprecated` の後で止まった。名前を指定すれば最後まで流れる
 - Python環境: `~/.venvs/nvim/bin/python`を優先、なければuvプロジェクト
-- Snacks.nvim: dashboard、picker、notifier、image preview（wezterm）等を統合
+- Snacks.nvim: dashboard、picker、terminal、input、notifier、image preview（wezterm）等を統合。ファジーファインダーとターミナルは Snacks だけを使う
+- picker の files と grep は Unity の `*.meta` を除く。入力欄の `<C-u>` / `<C-d>` は挿入モードの既定の動きのまま
+- Snacks の input、picker（`vim.ui.select`）、dashboard は UIEnter で有効になる。headless の `:checkhealth snacks` ではエラーになるが、異常ではない
 - nvim-treesitter は main ブランチ。パーサーは `tree-sitter` CLI（mise で入れる）でビルドし、`stdpath("data")/site` に入る。highlight と indent は `plugins/editor.lua` の FileType の autocmd で有効にする。一覧に無い言語のパーサーは、その言語のファイルを開いたときに入る
 - Goファイルはinlay hintsがデフォルト有効
 - Rustファイルはinlay hintsとcode lensがデフォルト有効。暗黙のdrop、束縛モード、クロージャのキャプチャ、省略されたライフタイムも表示する

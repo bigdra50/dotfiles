@@ -6,7 +6,6 @@ return {
     ft = { "haskell", "lhaskell", "cabal", "cabalproject" },
     dependencies = {
       "nvim-lua/plenary.nvim",
-      "nvim-telescope/telescope.nvim",
     },
     init = function()
       vim.g.haskell_tools = {
@@ -34,7 +33,7 @@ return {
         },
         tools = {
           repl = {
-            handler = "toggleterm",
+            handler = "builtin",
             prefer = function()
               return vim.fn.executable("stack") == 1 and "stack" or "cabal"
             end,
@@ -46,17 +45,5 @@ return {
         },
       }
     end,
-  },
-
-  -- Toggle terminal (for REPL)
-  {
-    "akinsho/toggleterm.nvim",
-    version = "*",
-    keys = { [[<c-\>]] },
-    opts = {
-      size = 20,
-      open_mapping = [[<c-\>]],
-      direction = "horizontal",
-    },
   },
 }
