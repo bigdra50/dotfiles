@@ -17,9 +17,6 @@ export CC_WORKLOG_DIR="$HOME/workspace/task-mgr"
 
 # 正準 PATH 順序。(N-/) は存在しないディレクトリを黙って除外する。
 path=(
-  # Haskell (ghcup; ~/.ghcup/env の PATH prepend を静的化)
-  $HOME/.cabal/bin(N-/)
-  $HOME/.ghcup/bin(N-/)
   # Unity CLI (~/.unity/env の PATH prepend を静的化。更新は `unity upgrade`)
   $HOME/.unity/bin(N-/)
   # mise shims: 対話/非対話を問わずランタイム解決の単一の真実

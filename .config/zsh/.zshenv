@@ -41,6 +41,8 @@ export XDG_DATA_HOME=$HOME/.local/share
 export XDG_STATE_HOME=$HOME/.local/state
 
 export CHEAT_CONFIG_PATH=$XDG_CONFIG_HOME/cheat/conf.yml
+# ghcup を ~/.ghcup ではなく XDG の場所へ置く。ghc、cabal、hls の実行ファイルは ~/.local/bin に入る
+export GHCUP_USE_XDG_DIRS=1
 
 # mkdir XDG Base Directories
 mkdir -p $XDG_CONFIG_HOME $XDG_CACHE_HOME $XDG_DATA_HOME $XDG_STATE_HOME $HOME/.local/{bin,src}

@@ -49,6 +49,11 @@ ghq = "latest"
 direnv = "latest"
 neovim = "nightly"
 tree-sitter = "latest"  # nvim-treesitter (main) がパーサーのビルドに使う
+ghcup = "latest"  # GHC、cabal、HLS は ghcup で入れる（GHCUP_USE_XDG_DIRS=1）
+"github:fourmolu/fourmolu" = "latest"  # HLS と conform が使う Haskell のフォーマッター
+# Haskell のデバッガー（haskell-tools.nvim の dap が起動する）。配布物の最上位にある hdb は、同じ版の GHC を探して
+# bin/hdb を起動するラッパーなので、bin/ ではなく最上位を PATH に出す。対応する GHC の版はラッパーの GHC_VERSION を見る
+"github:well-typed/haskell-debugger" = { version = "0.15.0.0", bin_path = "." }  # ghcup の GHC 9.14.1 と組で固定
 cmake = "latest"
 uv = "latest"
 

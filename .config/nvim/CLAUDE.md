@@ -65,6 +65,9 @@ Mason経由で自動インストールするツールは次のとおり（`mason
 - `gopls`, `pyright`, `ruff`, `bash-language-server`, `netcoredbg`, `codelldb`, `roslyn`（Crashdummyy のレジストリ）
 - rust-analyzer: rustup のコンポーネント（`rustup component add rust-analyzer rust-src`）。Mason では入れず、rustaceanvim が起動する
 - Roslyn LSP（C#/Razor）: seblyng/roslyn.nvim
+- haskell-language-server: ghcup で GHC、cabal と一緒に入れる（`GHCUP_USE_XDG_DIRS=1`、実行ファイルは `~/.local/bin`）。haskell-tools.nvim が起動する
+  - GHC は 9.14.1、HLS は 2.15.0.0。hdb 0.15 の配布物が 9.14.1 でビルドされていて、HLS 2.15 の配布物も 9.14.1 までに対応するため
+  - GHC を上げるときは、HLS の配布物の対応（`ghcup list -t ghc` の hls-powered）と、hdb のラッパーの `GHC_VERSION` の両方に合わせる
 - sourcekit-lsp: Swift用（visionOSシミュレータ対応コメントアウト有）
 - UPM LSP: Unityパッケージマニフェスト用カスタムLSP
 
@@ -74,6 +77,7 @@ Mason経由で自動インストールするツールは次のとおり（`mason
 - C#: csharpier（`~/.dotnet/tools/csharpier`）
 - Swift: swiftformat
 - Rust: rust-analyzer 経由の rustfmt（conform の LSP フォールバック）
+- Haskell: fourmolu（mise の `github:fourmolu/fourmolu`）。HLS の formattingProvider も fourmolu
 
 ### 主要キーバインド
 
@@ -143,6 +147,10 @@ Rust バッファのキーバインド（rust.lua、バッファローカル）�
 - Snacks の input、picker（`vim.ui.select`）、dashboard は UIEnter で有効になる。headless の `:checkhealth snacks` ではエラーになるが、異常ではない
 - nvim-treesitter は main ブランチ。パーサーは `tree-sitter` CLI（mise で入れる）でビルドし、`stdpath("data")/site` に入る。highlight と indent は `plugins/editor.lua` の FileType の autocmd で有効にする。一覧に無い言語のパーサーは、その言語のファイルを開いたときに入る
 - Goファイルはinlay hintsがデフォルト有効
+- Haskell の hoogle 検索（`<leader>hs`）は telescope が無いのでブラウザーで開く。ローカルの hoogle と fast-tags は入れていない
+- Haskell のデバッグは hdb（mise の `github:well-typed/haskell-debugger`、ラッパーを PATH に出す）と nvim-dap で行う
+  - haskell-tools が起動設定を見つけるのは、`cabal.project`（`packages:` の下に字下げしたパスを並べる形）か `stack.yaml` のあるプロジェクトだけ。どれにも当たらないときは `hdb: このファイルの main` の起動設定を使う（`plugins/haskell.lua`）
+  - hdb 0.15 は runInTerminal で実体の `bin/hdb` を起動させ、dylib が見つからずに落ちる。`plugins/haskell.lua` で、PATH 上の `hdb`（ラッパー）に差し替えている
 - Rustファイルはinlay hintsとcode lensがデフォルト有効。暗黙のdrop、束縛モード、クロージャのキャプチャ、省略されたライフタイムも表示する
 - Rustのdap構成は自動で読み込まない（rustaceanvimの`dap.autoload_configurations = false`）。自動の読み込みは起動のたびに全ターゲットを`cargo build`する。その間に保存すると、clippyの診断を受け取れない場合がある
 - DAPのサインには通常のUnicode記号を使う。Neovim 0.12では表示内容の無いサインは記録されず、ブレークポイントも登録されない

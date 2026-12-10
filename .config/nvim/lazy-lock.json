@@ -18,7 +18,7 @@
   "go.nvim": { "branch": "master", "commit": "7be72a67e3850d9dae7fd46681c7c8d521e1d98c" },
   "gruvbox-material": { "branch": "master", "commit": "11d779b26a9ab2b3db8c22c6ac9fb6e8ed4fea79" },
   "guihua.lua": { "branch": "master", "commit": "4c513d5dac550af77034cced421967b393261509" },
-  "haskell-tools.nvim": { "branch": "main", "commit": "5fa6671ff4face61be6a439b085c4977c20a60dc" },
+  "haskell-tools.nvim": { "branch": "main", "commit": "851c4fbe24213615e29fed441208b9c96ec0ff1a" },
   "lazy.nvim": { "branch": "main", "commit": "306a05526ada86a7b30af95c5cc81ffba93fef97" },
   "lspkind.nvim": { "branch": "master", "commit": "c7274c48137396526b59d86232eabcdc7fed8a32" },
   "lspsaga.nvim": { "branch": "main", "commit": "4ebacf8139dea3e63ab8b047f60f7dd1a9a92623" },
