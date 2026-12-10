@@ -36,6 +36,7 @@ return {
           "netcoredbg",
           "prettier",
           "pyright",
+          "roslyn", -- Crashdummyy のレジストリから入る
           "ruff",
           "stylua",
         },

@@ -10,8 +10,8 @@ lazy.nvimによるプラグイン管理、LSP/補完/デバッグ機能を備え
 ## Commands
 
 ```bash
-# ヘルスチェック
-nvim --headless "+checkhealth" +q
+# ヘルスチェック（名前ごとに流す。名前の一覧は :checkhealth の補完で出る）
+nvim --headless "+Lazy! load all" "+checkhealth lazy" "+sleep 15" "+w! /tmp/health.txt" +qa
 
 # プラグイン更新
 nvim --headless "+Lazy sync" +q
@@ -29,7 +29,6 @@ nvim --headless -u init.lua +q
 
 ```
 init.lua
-  ├── ~/.vimrc (互換性のため読み込み、termencodingは除外)
   ├── lua/base.lua (基本設定、キーマップ、Leader=Space)
   └── lua/config/lazy.lua
         └── lua/plugins/*.lua (プラグイン定義)
@@ -38,14 +37,13 @@ init.lua
               ├── editor.lua  - Treesitter、Telescope、Git統合、デバッグ
               ├── ai.lua      - Claude Code IDE統合（claudecode.nvim、外部ターミナル運用）
               ├── go.lua      - Go固有設定
+              ├── haskell.lua - Haskell固有設定（haskell-tools.nvim、toggleterm）
               └── rust.lua    - Rust固有設定（rustaceanvim、crates.nvim、neotest）
 ```
 
-### プラグイン設定の二層構造
+### プラグイン設定の置き場所
 
-- `lua/plugins/*.lua`: lazy.nvimプラグイン定義（依存関係、遅延読み込み条件）
-- `after/plugin/*.rc.lua`: プラグイン読み込み後の詳細設定（キーマップ、オプション）
-- `plugin/*.lua`: 起動時に読み込む設定（lspconfig, lspsaga）
+プラグインの定義、遅延読み込みの条件、キーマップとオプションは、すべて `lua/plugins/*.lua` の各 spec（`config` / `opts` / `keys`）に書く。
 
 ### ユーティリティモジュール (`lua/utils/`)
 
@@ -60,7 +58,7 @@ init.lua
 ### LSP構成
 
 Mason経由で自動インストールするツールは次のとおり（`mason-tool-installer`で管理）。
-- `gopls`, `pyright`, `bash-language-server`, `netcoredbg`, `codelldb`
+- `gopls`, `pyright`, `ruff`, `bash-language-server`, `netcoredbg`, `codelldb`, `roslyn`（Crashdummyy のレジストリ）
 - rust-analyzer: rustup のコンポーネント（`rustup component add rust-analyzer rust-src`）。Mason では入れず、rustaceanvim が起動する
 - Roslyn LSP（C#/Razor）: seblyng/roslyn.nvim
 - sourcekit-lsp: Swift用（visionOSシミュレータ対応コメントアウト有）
@@ -78,21 +76,21 @@ Mason経由で自動インストールするツールは次のとおり（`mason
 | キー | 機能 | 定義場所 |
 |------|------|----------|
 | `<Space>` | Leader | base.lua |
-| `gd`, `<C-]>` | 定義へジャンプ | lspsaga.rc.lua |
-| `gf` | 参照検索（Lspsaga finder） | lspsaga.rc.lua |
-| `K` | ホバードキュメント | lspsaga.rc.lua |
-| `rn` | リネーム | lspsaga.rc.lua |
-| `g[`, `g]` | 前後の診断へ移動 | lspsaga.rc.lua |
-| `<leader>ff` | ファイル検索 | telescope.rc.lua |
-| `<leader>fg` | grep検索 | telescope.rc.lua |
-| `<leader>i` | inlay hints切り替え | lspconfig.lua |
-| `-` | 親ディレクトリ（Oil） | ui.lua |
+| `gd`, `<C-]>` | 定義へジャンプ | plugins/lsp.lua |
+| `gf` | 参照検索（Lspsaga finder） | plugins/lsp.lua |
+| `K` | ホバードキュメント | plugins/lsp.lua |
+| `rn` | リネーム | plugins/lsp.lua |
+| `g[`, `g]` | 前後の診断へ移動 | plugins/lsp.lua |
+| `<leader>ff` | ファイル検索 | plugins/editor.lua |
+| `<leader>fg` | grep検索 | plugins/editor.lua |
+| `<leader>i` | inlay hints切り替え | plugins/lsp.lua |
+| `-` | 親ディレクトリ（Oil） | plugins/ui.lua |
 | `F1` | init.luaを開く | base.lua |
 | `jj` | Escapeへマップ（挿入モード） | base.lua |
-| `<leader>as` | 選択範囲をClaudeへ送信（ビジュアル） | ai.lua |
-| `<leader>ab` | 現在バッファをClaudeへ追加 | ai.lua |
-| `<leader>aa` / `<leader>ad` | Claude diffを承認 / 却下 | ai.lua |
-| `<leader>ai` | Claude接続状態 | ai.lua |
+| `<leader>as` | 選択範囲をClaudeへ送信（ビジュアル） | plugins/ai.lua |
+| `<leader>ab` | 現在バッファをClaudeへ追加 | plugins/ai.lua |
+| `<leader>aa` / `<leader>ad` | Claude diffを承認 / 却下 | plugins/ai.lua |
+| `<leader>ai` | Claude接続状態 | plugins/ai.lua |
 
 デバッグ関連（nvim-dap + xcodebuild.nvim）のキーバインドは次のとおり。
 
@@ -131,9 +129,10 @@ Rust バッファのキーバインド（rust.lua、バッファローカル）�
 
 ### 特記事項
 
-- Neovim 0.12+の非推奨API警告は`vim.deprecate`で抑制中
-- `vim.tbl_flatten`警告も`vim.notify`で抑制中
-- Masonツールは24時間間隔で自動更新
+- 非推奨APIの警告は抑制していない。出どころは `:checkhealth vim.deprecated` で確かめる
+- Masonツールは起動時に未インストールのものだけを入れる（`auto_update = false`、確認は24時間に1回）
+- Node.js と Perl の provider は無効（`base.lua`）。lazy.nvim の luarocks 連携も無効
+- 0.14 nightly で全プラグインを読み込み、引数なしの `:checkhealth` を headless で流すと、`vim.deprecated` の後で止まった。名前を指定すれば最後まで流れる
 - Python環境: `~/.venvs/nvim/bin/python`を優先、なければuvプロジェクト
 - Snacks.nvim: dashboard、picker、notifier、image preview（wezterm）等を統合
 - Goファイルはinlay hintsがデフォルト有効

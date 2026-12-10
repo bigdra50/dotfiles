@@ -28,6 +28,13 @@ return {
           "dockerfile",
           "gitignore",
           "c_sharp",
+          "gomod",
+          "gosum",
+          "gowork",
+          "gotmpl",
+          "sql",
+          "comment",
+          "regex",
         },
         sync_install = false,
         auto_install = true,
@@ -150,7 +157,7 @@ return {
       local path_utils = require("utils.path")
       require("auto-session").setup({
         log_level = "error",
-        auto_session_suppress_dirs = {
+        suppressed_dirs = {
           path_utils.home(),
           path_utils.join(path_utils.home(), "Projects"),
           path_utils.join(path_utils.home(), "Downloads"),

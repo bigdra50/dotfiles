@@ -109,7 +109,7 @@ return {
     config = true,
   },
   {
-    "norcalli/nvim-colorizer.lua",
+    "catgoose/nvim-colorizer.lua",
     ft = { "css", "html", "javascript", "typescript", "lua" },
     config = true,
   },

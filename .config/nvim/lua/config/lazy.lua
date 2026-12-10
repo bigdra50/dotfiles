@@ -35,6 +35,8 @@ for _, module in ipairs(plugin_modules) do
 end
 
 require("lazy").setup(plugins, {
+  -- luarocks が要るプラグインが無い。有効のままだと Lua 5.1 を探して checkhealth が警告する
+  rocks = { enabled = false },
   checker = {
     enabled = true,
     frequency = 3600, -- 1時間ごとにチェック

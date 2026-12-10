@@ -1,11 +1,6 @@
--- 特定の非推奨警告のみを無効化
-local original_notify = vim.notify
-vim.notify = function(msg, level, opts)
-  if msg and msg:match("vim%.tbl_flatten is deprecated") then
-    return -- tbl_flattenの警告のみを無視
-  end
-  return original_notify(msg, level, opts)
-end
+-- Node.js と Perl の remote plugin は使っていない。checkhealth の警告と起動時の探索を省く
+vim.g.loaded_node_provider = 0
+vim.g.loaded_perl_provider = 0
 
 vim.scriptencoding = "utf-8"
 vim.opt.encoding = "utf-8"
