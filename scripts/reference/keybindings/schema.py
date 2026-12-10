@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 ALLOWED_TOOLS: frozenset[str] = frozenset({"wezterm", "zsh", "skhd", "nvim"})
-ALLOWED_ORIGINS: frozenset[str] = frozenset({"default", "custom"})
+ALLOWED_ORIGINS: frozenset[str] = frozenset({"default", "custom", "plugin"})
 ALLOWED_CHANGES: frozenset[str] = frozenset({"unchanged", "added", "overridden"})
 
 REQUIRED_NON_EMPTY_FIELDS: tuple[str, ...] = (

@@ -10,7 +10,9 @@ trap 'rm -f "${CONFIG_DUMP}" "${CLEAN_DUMP}"' EXIT
 # nvim stdout goes to stderr: on a cold cache, lazy.nvim and nvim-treesitter
 # print install progress to stdout, which would corrupt this script's JSON
 # output. The keymap dump itself is written to KB_DUMP_PATH, not stdout.
-KB_DUMP_PATH="${CONFIG_DUMP}" nvim --headless \
+# -V1 makes Nvim record the script and line of maps set from Lua, which the
+# dump uses to tell config maps from plugin defaults; its messages go to /dev/null.
+KB_DUMP_PATH="${CONFIG_DUMP}" nvim --headless -V1/dev/null \
     '+Lazy! load all' \
     "+luafile ${SCRIPT_DIR}/nvim_dump.lua" \
     '+qall!' 1>&2

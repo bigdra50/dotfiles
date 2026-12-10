@@ -23,7 +23,12 @@ PAGE_CONFIG = PageConfig(
     filters=(
         Filter("tool", "Tool", values=("wezterm", "zsh", "skhd", "nvim")),
         Filter("mode", "Mode"),
-        Filter("origin", "Origin", values=("custom", "default"), default=("custom",)),
+        Filter(
+            "origin",
+            "Origin",
+            values=("custom", "plugin", "default"),
+            default=("custom", "plugin"),
+        ),
     ),
     search_fields=("key", "action", "description", "source"),
     badge_classes={
