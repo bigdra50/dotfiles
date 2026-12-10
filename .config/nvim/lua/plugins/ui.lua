@@ -66,11 +66,12 @@ return {
     "zefei/vim-wintabs",
     event = "VeryLazy",
     init = function()
-      vim.keymap.set("n", "<C-e>c", "<Plug>(wintabs_close)")
-      vim.keymap.set("n", "<C-k>", "<cmd>WintabsNext<CR>", { silent = true })
-      vim.keymap.set("n", "<C-j>", "<cmd>WintabsPrevious<CR>", { silent = true })
-      vim.keymap.set("n", "gt", "<cmd>WintabsNext<CR>", { silent = true })
-      vim.keymap.set("n", "gT", "<cmd>WintabsPrevious<CR>", { silent = true })
+      -- <C-e> は winresizer の開始キー。<C-e>c にすると <C-e> が次の打鍵を待つので、別のキーにする
+      vim.keymap.set("n", "<leader>q", "<Plug>(wintabs_close)", { desc = "Close wintab" })
+      vim.keymap.set("n", "<C-k>", "<cmd>WintabsNext<CR>", { silent = true, desc = "Next wintab" })
+      vim.keymap.set("n", "<C-j>", "<cmd>WintabsPrevious<CR>", { silent = true, desc = "Previous wintab" })
+      vim.keymap.set("n", "gt", "<cmd>WintabsNext<CR>", { silent = true, desc = "Next wintab" })
+      vim.keymap.set("n", "gT", "<cmd>WintabsPrevious<CR>", { silent = true, desc = "Previous wintab" })
     end,
   },
   {
@@ -84,7 +85,7 @@ return {
     "stevearc/oil.nvim",
     cmd = "Oil",
     keys = {
-      { "<Leader>dir", "<CMD>Oil<CR>", desc = "Open file explorer" },
+      { "<leader>fe", "<CMD>Oil<CR>", desc = "Open file explorer" },
       { "-", "<CMD>Oil<CR>", desc = "Open parent directory" },
     },
     dependencies = { "nvim-tree/nvim-web-devicons" },

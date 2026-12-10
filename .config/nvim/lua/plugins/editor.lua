@@ -83,23 +83,25 @@ return {
         calm_down = true,
         nearest_only = true,
       })
-      local opts = { noremap = true, silent = true }
+      local function opts(desc)
+        return { noremap = true, silent = true, desc = desc }
+      end
       vim.keymap.set(
         "n",
         "n",
         [[<Cmd>execute('normal! ' . v:count1 . 'n')<CR><Cmd>lua require('hlslens').start()<CR>]],
-        opts
+        opts("Next match with lens")
       )
       vim.keymap.set(
         "n",
         "N",
         [[<Cmd>execute('normal! ' . v:count1 . 'N')<CR><Cmd>lua require('hlslens').start()<CR>]],
-        opts
+        opts("Previous match with lens")
       )
-      vim.keymap.set("n", "*", [[*<Cmd>lua require('hlslens').start()<CR>]], opts)
-      vim.keymap.set("n", "#", [[#<Cmd>lua require('hlslens').start()<CR>]], opts)
-      vim.keymap.set("n", "g*", [[g*<Cmd>lua require('hlslens').start()<CR>]], opts)
-      vim.keymap.set("n", "g#", [[g#<Cmd>lua require('hlslens').start()<CR>]], opts)
+      vim.keymap.set("n", "*", [[*<Cmd>lua require('hlslens').start()<CR>]], opts("Search word forward"))
+      vim.keymap.set("n", "#", [[#<Cmd>lua require('hlslens').start()<CR>]], opts("Search word backward"))
+      vim.keymap.set("n", "g*", [[g*<Cmd>lua require('hlslens').start()<CR>]], opts("Search partial word forward"))
+      vim.keymap.set("n", "g#", [[g#<Cmd>lua require('hlslens').start()<CR>]], opts("Search partial word backward"))
     end,
   },
   {
@@ -265,7 +267,8 @@ return {
     cmd = { "Git", "Gdiff", "Gstatus", "Gblame", "Gvdiffsplit" },
     keys = {
       { "<leader>b", "<cmd>Git blame<CR>", desc = "Git blame" },
-      { "<leader>d", "<cmd>Gvdiffsplit<CR>", desc = "Git diff" },
+      -- <leader>d はデバッガーのキー（<leader>dc など）の前半なので使わない
+      { "<leader>gd", "<cmd>Gvdiffsplit<CR>", desc = "Git diff" },
       { "<leader>l", "<cmd>Git log --graph<CR><C-w>T", desc = "Git log" },
     },
   },

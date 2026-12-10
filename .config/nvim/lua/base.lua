@@ -80,8 +80,8 @@ local keymap = vim.keymap
 
 -- キーバインド
 -- 画面分割
-keymap.set("n", "ss", ":split<Return><C-w>w", { silent = true })
-keymap.set("n", "sv", ":vsplit<Return><C-w>w", { silent = true })
+keymap.set("n", "ss", ":split<Return><C-w>w", { silent = true, desc = "Split window" })
+keymap.set("n", "sv", ":vsplit<Return><C-w>w", { silent = true, desc = "Split window vertically" })
 -- アクティブウィンドウの移動
 --keymap.set('', 'sh', '<C-w>h')
 --keymap.set('', 'sk', '<C-w>k')
@@ -89,21 +89,21 @@ keymap.set("n", "sv", ":vsplit<Return><C-w>w", { silent = true })
 --keymap.set('', 'sl', '<C-w>l')
 
 -- Emacs like keybinding
-keymap.set("i", "<C-f>", "<Right>")
+keymap.set("i", "<C-f>", "<Right>", { desc = "Move cursor right" })
 
 -- jjでEscする
-keymap.set("i", "jj", "<Esc>")
+keymap.set("i", "jj", "<Esc>", { desc = "Leave insert mode" })
 
 -- 設定ファイルを開く
-keymap.set("n", "<F1>", ":edit $MYVIMRC<CR>")
+keymap.set("n", "<F1>", ":edit $MYVIMRC<CR>", { desc = "Open init.lua" })
 
 -- 折り返し時に表示行単位で移動
-keymap.set("n", "j", "gj")
-keymap.set("n", "k", "gk")
+keymap.set("n", "j", "gj", { desc = "Down by display line" })
+keymap.set("n", "k", "gk", { desc = "Up by display line" })
 -- Yを行末までのヤンクに
-keymap.set("n", "Y", "y$")
+keymap.set("n", "Y", "y$", { desc = "Yank to end of line" })
 -- ESC連打でハイライト解除
-keymap.set("n", "<Esc><Esc>", ":nohlsearch<CR>", { silent = true })
+keymap.set("n", "<Esc><Esc>", ":nohlsearch<CR>", { silent = true, desc = "Clear search highlight" })
 
 -- ヤンク時ハイライト
 vim.api.nvim_create_autocmd("TextYankPost", {

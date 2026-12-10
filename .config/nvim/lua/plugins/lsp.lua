@@ -202,15 +202,15 @@ return {
         },
       })
       local keymap = vim.keymap.set
-      keymap("n", "gf", "<cmd>Lspsaga finder<CR>", { silent = true })
-      keymap("n", "gd", "<cmd>Lspsaga goto_definition<CR>", { silent = true })
-      keymap("n", "<C-]>", "<cmd>Lspsaga goto_definition<CR>", { silent = true })
-      keymap("n", "<C-T>", "<C-o>", { silent = true })
-      keymap("n", "rn", "<cmd>Lspsaga rename<CR>", { silent = true })
-      keymap("n", "K", "<cmd>Lspsaga hover_doc<CR>", { silent = true })
-      keymap("n", "<space>e", "<cmd>Lspsaga show_line_diagnostics<CR>", { silent = true })
-      keymap("n", "g[", "<cmd>Lspsaga diagnostic_jump_prev<CR>", { silent = true })
-      keymap("n", "g]", "<cmd>Lspsaga diagnostic_jump_next<CR>", { silent = true })
+      keymap("n", "gf", "<cmd>Lspsaga finder<CR>", { silent = true, desc = "LSP finder" })
+      keymap("n", "gd", "<cmd>Lspsaga goto_definition<CR>", { silent = true, desc = "Go to definition" })
+      keymap("n", "<C-]>", "<cmd>Lspsaga goto_definition<CR>", { silent = true, desc = "Go to definition" })
+      keymap("n", "<C-T>", "<C-o>", { silent = true, desc = "Jump back" })
+      keymap("n", "rn", "<cmd>Lspsaga rename<CR>", { silent = true, desc = "Rename symbol" })
+      keymap("n", "K", "<cmd>Lspsaga hover_doc<CR>", { silent = true, desc = "Hover documentation" })
+      keymap("n", "<space>e", "<cmd>Lspsaga show_line_diagnostics<CR>", { silent = true, desc = "Line diagnostics" })
+      keymap("n", "g[", "<cmd>Lspsaga diagnostic_jump_prev<CR>", { silent = true, desc = "Previous diagnostic" })
+      keymap("n", "g]", "<cmd>Lspsaga diagnostic_jump_next<CR>", { silent = true, desc = "Next diagnostic" })
     end,
   },
   {

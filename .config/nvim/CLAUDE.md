@@ -81,6 +81,10 @@ Mason経由で自動インストールするツールは次のとおり（`mason
 
 ### 主要キーバインド
 
+キーマップには `desc` を付ける。
+`desc` は、[Pages のキーバインド一覧](https://bigdra50.github.io/dotfiles/keybindings/)の説明の列に出る。
+`<leader>d` はデバッガーのキーの前半なので、ほかの機能に割り当てない。
+
 | キー | 機能 | 定義場所 |
 |------|------|----------|
 | `<Space>` | Leader | base.lua |
@@ -93,6 +97,11 @@ Mason経由で自動インストールするツールは次のとおり（`mason
 | `<C-\>` | ターミナルの開閉（Snacks.terminal、ノーマルとターミナルモード） | plugins/ui.lua |
 | `<leader>i` | inlay hints切り替え | plugins/lsp.lua |
 | `-` | 親ディレクトリ（Oil） | plugins/ui.lua |
+| `<leader>fe` | ファイルエクスプローラー（Oil） | plugins/ui.lua |
+| `<leader>gd` / `<leader>l` | Git diff / Git log（fugitive） | plugins/editor.lua |
+| `<C-e>` | ウィンドウのサイズ変更（winresizer） | plugins/editor.lua |
+| `gt` / `gT`、`<C-k>` / `<C-j>` | 次 / 前の wintab | plugins/ui.lua |
+| `<leader>q` | wintab を閉じる | plugins/ui.lua |
 | `F1` | init.luaを開く | base.lua |
 | `jj` | Escapeへマップ（挿入モード） | base.lua |
 | `<leader>as` | 選択範囲をClaudeへ送信（ビジュアル） | plugins/ai.lua |
@@ -150,7 +159,7 @@ Rust バッファのキーバインド（rust.lua、バッファローカル）�
 - Haskell の hoogle 検索（`<leader>hs`）は telescope が無いのでブラウザーで開く。ローカルの hoogle と fast-tags は入れていない
 - Haskell のデバッグは hdb（mise の `github:well-typed/haskell-debugger`、ラッパーを PATH に出す）と nvim-dap で行う
   - haskell-tools が起動設定を見つけるのは、`cabal.project`（`packages:` の下に字下げしたパスを並べる形）か `stack.yaml` のあるプロジェクトだけ。どれにも当たらないときは `hdb: このファイルの main` の起動設定を使う（`plugins/haskell.lua`）
-  - hdb 0.15 は runInTerminal で実体の `bin/hdb` を起動させ、dylib が見つからずに落ちる。`plugins/haskell.lua` で、PATH 上の `hdb`（ラッパー）に差し替えている
+  - hdb 0.15 は runInTerminal で実体の `bin/hdb` を起動させ、dylib を読めずに終了する。`plugins/haskell.lua` で、PATH 上の `hdb`（ラッパー）に差し替えている
 - Rustファイルはinlay hintsとcode lensがデフォルト有効。暗黙のdrop、束縛モード、クロージャのキャプチャ、省略されたライフタイムも表示する
 - Rustのdap構成は自動で読み込まない（rustaceanvimの`dap.autoload_configurations = false`）。自動の読み込みは起動のたびに全ターゲットを`cargo build`する。その間に保存すると、clippyの診断を受け取れない場合がある
 - DAPのサインには通常のUnicode記号を使う。Neovim 0.12では表示内容の無いサインは記録されず、ブレークポイントも登録されない
