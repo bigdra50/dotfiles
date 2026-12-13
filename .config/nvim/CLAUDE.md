@@ -104,6 +104,8 @@ Mason経由で自動インストールするツールは次のとおり（`mason
 | `<C-e>` | ウィンドウのサイズ変更（winresizer） | plugins/editor.lua |
 | `gt` / `gT`、`<C-k>` / `<C-j>` | 次 / 前の wintab | plugins/ui.lua |
 | `<leader>q` | wintab を閉じる | plugins/ui.lua |
+| `ss` / `sv` | ウィンドウを上下 / 左右に分割 | base.lua |
+| `sh` / `sj` / `sk` / `sl` | 今のファイルを左 / 下 / 上 / 右のウィンドウへ移す（無ければ分割） | plugins/ui.lua |
 | `F1` | init.luaを開く | base.lua |
 | `jj` | Escapeへマップ（挿入モード） | base.lua |
 | `<leader>as` | 選択範囲をClaudeへ送信（ビジュアル） | plugins/ai.lua |

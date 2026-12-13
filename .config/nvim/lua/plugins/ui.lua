@@ -20,6 +20,37 @@ local function find_files_smart()
   })
 end
 
+--- 今のファイルを隣のウィンドウへ移し、元のウィンドウには直前のタブを残す。隣が無ければ分割する
+---@param dir "h"|"j"|"k"|"l"
+---@param split string 隣が無いときに分割するコマンド
+local function move_to_window(dir, split)
+  local buf, from = vim.api.nvim_get_current_buf(), vim.api.nvim_get_current_win()
+  vim.fn["wintabs#refresh_buflist"](0)
+  local rest = vim.tbl_filter(function(b)
+    return b ~= buf
+  end, vim.w.wintabs_buflist)
+  if #rest == 0 then
+    vim.notify("No other file in this window", vim.log.levels.WARN)
+    return
+  end
+  local previous = vim.fn.bufnr("#")
+
+  local to = vim.fn.win_getid(vim.fn.winnr(dir))
+  -- サイドバーやターミナルは移す先にしない
+  if to == from or vim.bo[vim.api.nvim_win_get_buf(to)].buftype ~= "" then
+    vim.cmd(split)
+    to = vim.api.nvim_get_current_win()
+    vim.w[to].wintabs_buflist = { buf }
+  else
+    vim.api.nvim_win_set_buf(to, buf)
+  end
+  -- wintabs#close は未保存のファイルで保存を確認してくる。移すだけなので、使わずにタブを切り替える
+  vim.api.nvim_win_set_buf(from, vim.list_contains(rest, previous) and previous or rest[#rest])
+  vim.w[from].wintabs_buflist = rest
+  vim.api.nvim_set_current_win(to)
+  vim.fn["wintabs#init"]()
+end
+
 --- サイドバーを開き、編集中のファイルへカーソルを移す
 local function reveal_in_explorer()
   local explorer = Snacks.picker.get({ source = "explorer" })[1]
@@ -122,6 +153,16 @@ return {
       vim.keymap.set("n", "<C-j>", "<cmd>WintabsPrevious<CR>", { silent = true, desc = "Previous wintab" })
       vim.keymap.set("n", "gt", "<cmd>WintabsNext<CR>", { silent = true, desc = "Next wintab" })
       vim.keymap.set("n", "gT", "<cmd>WintabsPrevious<CR>", { silent = true, desc = "Previous wintab" })
+      for _, key in ipairs({
+        { "h", "leftabove vsplit", "left" },
+        { "j", "rightbelow split", "below" },
+        { "k", "leftabove split", "above" },
+        { "l", "rightbelow vsplit", "right" },
+      }) do
+        vim.keymap.set("n", "s" .. key[1], function()
+          move_to_window(key[1], key[2])
+        end, { desc = "Move file to the window " .. key[3] })
+      end
     end,
   },
   {
