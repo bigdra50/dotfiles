@@ -102,11 +102,36 @@ jobs:
         # and kicks off async treesitter installs. Doing it here keeps that
         # noise out of the strict startup check below, which would otherwise
         # fail nondeterministically depending on async build timing.
-        # Parser installs are async on nvim-treesitter main, so wait for them
-        # explicitly; otherwise every later startup restarts them.
+        # Parser installs are async on nvim-treesitter main. Wait for them in the
+        # same process that starts them: quitting early leaves tree-sitter
+        # processes behind, and the next nvim then fights them over the same
+        # temporary directories.
         run: |
-          nvim --headless "+Lazy! sync" +qall! || true
-          nvim --headless "+lua require('config.treesitter').ensure_installed():wait(1800000)" +qall! || true
+          parsers="$RUNNER_TEMP/parsers.lua"
+          cat > "$parsers" <<'LUA'
+          local ts = require("config.treesitter")
+          ts.ensure_installed():wait(300000)
+          local installed = require("nvim-treesitter.config").get_installed("parsers")
+          local missing = vim.tbl_filter(function(lang)
+            return not vim.list_contains(installed, lang)
+          end, ts.parsers)
+          if #missing > 0 then
+            io.stderr:write("\nMissing parsers: " .. table.concat(missing, " ") .. "\n")
+            vim.cmd("cquit")
+          end
+          LUA
+
+          nvim --headless "+Lazy! sync" "+luafile $parsers" +qall! || true
+          for attempt in 1 2 3; do
+            if nvim --headless "+luafile $parsers" +qall!; then
+              break
+            fi
+            if [[ "$attempt" -eq 3 ]]; then
+              echo "::error::Treesitter parsers are still missing after $attempt attempts"
+              exit 1
+            fi
+            rm -rf "$XDG_CACHE_HOME"/nvim/tree-sitter-*
+          done
           nvim --headless +qall! || true
 
       - name: Smoke test (startup + module require)
