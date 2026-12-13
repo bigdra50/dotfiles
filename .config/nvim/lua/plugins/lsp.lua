@@ -298,7 +298,24 @@ return {
       {
         "<leader>fmt",
         function()
-          require("conform").format({ lsp_fallback = true, async = false, timeout_ms = 500 })
+          local ft = vim.bo.filetype ~= "" and vim.bo.filetype or "no filetype"
+          local result
+          -- conform 自身の通知と重ならないよう quiet にし、結果はここで 1 回だけ通知する
+          local ran = require("conform").format(
+            { lsp_fallback = true, async = false, timeout_ms = 500, quiet = true },
+            function(err, did_edit)
+              result = { err = err, did_edit = did_edit }
+            end
+          )
+          if not ran then
+            vim.notify("No formatter available: " .. ft, vim.log.levels.WARN)
+          elseif result and result.err then
+            vim.notify("Format failed: " .. vim.trim(result.err), vim.log.levels.ERROR)
+          elseif result and result.did_edit then
+            vim.notify("Formatted")
+          else
+            vim.notify("Already formatted")
+          end
         end,
         mode = { "n", "v" },
         desc = "Format file or range",
