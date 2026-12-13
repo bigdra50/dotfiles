@@ -94,10 +94,12 @@ Mason経由で自動インストールするツールは次のとおり（`mason
 | `rn` | リネーム | plugins/lsp.lua |
 | `g[`, `g]` | 前後の診断へ移動 | plugins/lsp.lua |
 | `<leader>ff` / `<leader>fg` / `<leader>fb` / `<leader>fh` | ファイル / grep / バッファ / ヘルプの検索（Snacks.picker） | plugins/ui.lua |
+| `<leader><leader>` | 開いているファイル、最近のファイル、作業フォルダー、編集中のファイルのプロジェクトをまとめて検索 | plugins/ui.lua |
 | `<C-\>` | ターミナルの開閉（Snacks.terminal、ノーマルとターミナルモード） | plugins/ui.lua |
 | `<leader>i` | inlay hints切り替え | plugins/lsp.lua |
 | `-` | 親ディレクトリ（Oil） | plugins/ui.lua |
-| `<leader>fe` | ファイルエクスプローラー（Oil） | plugins/ui.lua |
+| `<leader>fe` | ファイルエクスプローラーの開閉（Snacks.explorer、サイドバー） | plugins/ui.lua |
+| `<leader>fr` | 編集中のファイルの場所をサイドバーで表示 | plugins/ui.lua |
 | `<leader>gd` / `<leader>l` | Git diff / Git log（fugitive） | plugins/editor.lua |
 | `<C-e>` | ウィンドウのサイズ変更（winresizer） | plugins/editor.lua |
 | `gt` / `gT`、`<C-k>` / `<C-j>` | 次 / 前の wintab | plugins/ui.lua |
