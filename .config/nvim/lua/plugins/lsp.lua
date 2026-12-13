@@ -65,6 +65,19 @@ return {
         callback = function(args)
           local bufnr = args.buf
           local client = vim.lsp.get_client_by_id(args.data.client_id)
+          -- nightly は client:request(...) の形しか受けないが、cmp-nvim-lsp-signature-help、snacks.rename、oil は
+          -- client.request(...) と呼ぶ。どちらでも動くようにする。3 つとも直ったら消す
+          for _, name in ipairs({ "request", "request_sync", "notify", "supports_method" }) do
+            if client and not rawget(client, name) then
+              local method = client[name]
+              client[name] = function(first, ...)
+                if type(first) == "string" then
+                  return method(client, first, ...)
+                end
+                return method(first, ...)
+              end
+            end
+          end
           vim.keymap.set("n", "gl", vim.diagnostic.open_float, { buffer = bufnr, desc = "Show line diagnostics" })
           vim.keymap.set("n", "<leader>i", function()
             vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ 0 }), { 0 })
