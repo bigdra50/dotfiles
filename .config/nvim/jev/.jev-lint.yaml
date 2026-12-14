@@ -1,0 +1,3 @@
+model: copilot:microsoft-decision-1-1
+rules:
+  cpp-fn-name-promises: on

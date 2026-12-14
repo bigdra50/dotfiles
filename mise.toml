@@ -81,6 +81,11 @@ description = "Check code action, import and git hunk keys in Neovim"
 dir = "{{cwd}}"
 run = "nvim -l scripts/nvim-code-test.lua"
 
+[tasks."nvim:test:jev"]
+description = "Check the jev-lint key in Neovim with a fake jev-lint"
+dir = "{{cwd}}"
+run = "nvim -l scripts/nvim-jev-test.lua"
+
 [tasks."nvim:test:pairs"]
 description = "Check auto closing pairs, semicolon placement and new lines in Neovim"
 dir = "{{cwd}}"

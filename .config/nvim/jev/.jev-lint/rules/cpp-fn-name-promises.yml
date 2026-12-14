@@ -1,0 +1,56 @@
+id: cpp-fn-name-promises
+language: Cpp
+kind: noul
+subject: node
+state: located
+# 公開リポジトリの 128 関数では、簡潔な名前（q）が 0.51、欠陥の例は 0.85 以上だった
+threshold: 0.6
+axis: file
+severity: warning
+rule:
+  kind: function_definition
+  all:
+    # 戻り値の型が無いコンストラクター、デストラクター、型変換は、名前が約束を持たないので除く
+    - has: { field: type, pattern: $RET }
+    - has:
+        field: declarator
+        any:
+          - matches: named-function
+          # T* f() と T& f() は、* や & ごとに宣言子が 1 段ずつ外側に付く
+          - has: { stopBy: end, matches: named-function }
+utils:
+  named-function:
+    kind: function_declarator
+    # 直下の宣言子だけを見る。深く探すと、演算子の引数を関数名として拾う
+    has:
+      field: declarator
+      any:
+        - kind: identifier
+        - kind: field_identifier
+        - kind: qualified_identifier
+      pattern: $NAME
+constraints:
+  NAME:
+    not: { regex: "^(main|TEST|TEST_F|TEST_P|TYPED_TEST|BENCHMARK)$|(^|::)operator\\b" }
+ask: >-
+  The body of this function does something materially different from what its
+  name promises.
+criteria:
+  "true": >-
+    Someone who read only the name and the parameter list would be wrong about
+    what this function does: it returns a different kind of thing than the name
+    suggests (a count that is a list, a predicate that is a number), it changes
+    state when the name says it only reads, checks, looks up or serialises, it
+    can fail or return nothing when the name promises a value, it handles only a
+    narrower case than the name claims, it never performs an effect or
+    repetition the name names (a drain or remove that leaves the container as it
+    was, a retry that tries once), it computes something no reading of the name
+    accounts for, or it does substantial work the name does not mention at all,
+    such as writing what it was asked to read.
+  "false": >-
+    The name and parameter list describe what the body actually does. Someone
+    who read only them would not be surprised by the body, even if a longer or
+    more specific name could be imagined. A terse or conventional name (run,
+    handle, size, at, begin, a getter) that the body fits is not a
+    violation, and a comment inside the body that is wrong about the body is a
+    wrong comment, not a wrong name.

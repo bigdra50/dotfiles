@@ -60,6 +60,12 @@ local function map_code_keys()
     ["<leader>co"] = { code("organize_imports"), "Organize imports" },
     ["<leader>cf"] = { code("fix_all"), "Fix all" },
     ["<leader>cr"] = { code("rename"), "Rename symbol" },
+    ["<leader>cj"] = {
+      function()
+        require("config.jev").check()
+      end,
+      "Check names with jev-lint",
+    },
   }) do
     vim.keymap.set(map[3] or "n", lhs, map[1], { silent = true, desc = map[2] })
   end

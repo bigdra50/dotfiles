@@ -55,6 +55,7 @@ init.lua
 | 補完の先頭の候補を選んでおくか、`<CR>` で確定するかの判定 | `lua/config/completion.lua` |
 | `<leader>c` から呼ぶコード操作 | `lua/config/code.lua` |
 | 未解決の名前に import を加える処理 | `lua/config/imports.lua` |
+| jev-lint での判定 | `lua/config/jev.lua`、ルールと閾値は `jev/` |
 | 括弧と `<>` を閉じる規則、`;` を入れる位置の判定、コメントの末尾の Enter | `lua/config/pairs.lua` |
 | 式の後ろに打つひな形（`x.if` など）の判定と展開 | `lua/config/postfix.lua` |
 | 書きかけの行を構文解析する共通の関数 | `lua/config/syntax.lua` |
@@ -204,6 +205,7 @@ Mason で入れないものは次のとおり。
 | `<leader>cf` | 自動で直せるものをまとめて修正（Python、TypeScript など、`source.fixAll` を返すサーバーだけ） |
 | `<leader>cr` | リネーム |
 | `<leader>ch` | ヘッダーとソースの切り替え（clangd のバッファだけ。plugins/lang/cpp.lua） |
+| `<leader>cj` | 関数の名前と中身の食い違いを jev-lint で調べ、診断に出す（C++ だけ） |
 
 - WezTerm は標準で `Alt+Enter` を全画面の切り替えに使うので、`.wezterm.lua` で外してある
 - `<leader>ci` は、サーバーが返す操作の題名で import の操作を見分ける。言語サーバーを加えたら、`lua/config/imports.lua` の `TITLES` に題名を加える
@@ -211,6 +213,10 @@ Mason で入れないものは次のとおり。
 - clangd を `--header-insertion=never` で起動すると、補完は include を加えない。`<leader>ci` の結果は clangd の版で変わる（18 は加え、Apple の 21 は加えない）
 - Python で自作のモジュールを加えるには、`pyproject.toml` などのプロジェクトの目印が要る
 - Rust の `<leader>ca` と `Alt+Enter` は、操作をグループにまとめる rustaceanvim の一覧を出す
+- `<leader>cj` は、開いているファイルを GitHub Copilot へ送る。送ってよいかを、リポジトリごとに nvim の起動中 1 回だけ尋ねる
+  - ghq で取得して `npm run build` した `bigdra50/jev-lint` と、`copilot login` が要る。npm の `jev-lint` は `copilot:` のモデルに対応していない
+  - `.h` は C として扱われるので、対象にならない
+  - `scripts/nvim-jev-test.lua` が、通信せずに検査する（`mise run nvim:test:jev`）
 
 折りたたみのキー（plugins/editor.lua の nvim-ufo）は次のとおり。
 一覧と合わせて `scripts/nvim-fold-test.lua` が検査する（`mise run nvim:test:fold`）。
