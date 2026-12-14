@@ -535,3 +535,28 @@ test('ペインに Gemini の席の状態と、確かめ直すボタンを出す
   expect(pane).toContain('gemini: ok · API 1%')
   expect(pane).toContain('Agent へ回した席: 0')
 })
+
+test('使い方のボタンは、入力欄からでも押せる ctrl+x b の割り当てを持ち、押すとペインを開閉する', async ($, on) => {
+  const seen = engine(on)
+  await start($)
+  const band = await $.ui.mount({ ...BAND, surface: 'terminal' })
+  const [help] = await band.findAll({ type: 'Button' })
+  // hotkey は帯にフォーカスがあるときしか効かないので持たせない
+  expect(help?.props).toMatchObject({ key: 'help', action: 'app:cycleDiffBase', label: '使い方（ctrl+x b）' })
+  expect(help?.props.hotkey).toBe(undefined)
+  await $.ui.press({ plugin: 'pstack-assist', key: 'help' })
+  await band.unmount()
+  expect(seen.opened).toContain('pstack-help')
+  const pane = await $.ui.mount({
+    plugin: 'pstack-assist',
+    surface: 'terminal',
+    component: 'Pane',
+    requestId: 'pstack-help',
+    props: { title: 'pstack', isFocused: false, bodyColumns: 100, placement: 'dock', scroll: { offset: 0, bodyRows: 80 }, view: {} },
+  })
+  const close = (await pane.findAll({ type: 'Button' })).find(one => one.props.key === 'close')
+  expect(close?.props.action).toBe('app:cycleDiffBase')
+  await $.ui.press({ plugin: 'pstack-assist', key: 'close', requestId: 'pstack-help' })
+  await pane.unmount()
+  expect(seen.closed).toContain('pstack-help')
+})

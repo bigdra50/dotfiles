@@ -5,7 +5,7 @@
 // - Gemini の席を Cursor の agent -p で動かすツール（gemini_seat）と、その使い方をシステムプロンプトへ加える
 // - Cursor のログイン、CLI、モデル、API 枠を確かめ、席を動かせないと分かっている間は起動せずに Agent へ回す
 // - 入力欄の上の帯に、playbook、使ったスキル、サブエージェントの状態、Gemini の席を動かせるかを出す
-// - /pm で poteto-mode を始め、/pstack-help で使い方と、この session の進行をペインに出す
+// - /pm で poteto-mode を始め、/pstack-help か ctrl+x b で使い方と、この session の進行をペインに出す
 
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
@@ -30,6 +30,11 @@ import { FALLBACK_NOTE, SEAT_INPUT_SCHEMA, parseSeatInput, seatArgv, seatResult 
 const TOOL_NAME = 'gemini_seat'
 const TOOL = `mcp__pstack-assist__${TOOL_NAME}`
 const PANE = 'pstack-help'
+// 使い方のペインを開閉するボタンに、エンジンのキー割り当て app:cycleDiffBase（ctrl+x b）を結びつける。
+// ボタンの hotkey は帯にフォーカスがあるときしか効かず、入力欄で押しても文字が入るだけなので使わない。
+// この割り当ては差分の画面の外では使われていない。同じものを使う recap-plus は、claude-pstack では読み込まれない
+const HELP_ACTION = 'app:cycleDiffBase'
+const HELP_CHORD = 'ctrl+x b'
 // PATH から引く。claude-pstack は対話シェルから起動するので ~/.local/bin が入っている
 const AGENT = 'agent'
 // 動いているサブエージェントがある間だけ、経過時間を描き直す間隔
@@ -75,6 +80,7 @@ const GUIDE: readonly { heading: string; rows: readonly [string, string][] }[] =
     heading: '始め方',
     rows: [
       [START_HINT, '/pstack:poteto-mode と同じ。課題に合う playbook を選び、手順を todo に写して進める'],
+      [`${HELP_CHORD} か /pstack-help`, 'このペインを開閉する'],
       ['/pstack:poteto-help <質問>', 'どのスキルや playbook を使うかを聞く。作業は始めない'],
     ],
   },
@@ -370,7 +376,7 @@ export const register: Register = on => {
             <Text wrap="truncate-end">{`  /${one.name}  ${clip(one.description, DESCRIPTION_MAX)}`}</Text>
           ))}
         </Box>
-        <Button key="close" label="閉じる" plain onPress={() => $.ui.close({ id: PANE })} />
+        <Button key="close" label={`閉じる（${HELP_CHORD}）`} action={HELP_ACTION} plain onPress={() => $.ui.close({ id: PANE })} />
       </Box>
     )
   })
@@ -401,7 +407,7 @@ export const register: Register = on => {
             </Text>
           </Box>
           <Box flexShrink={0} marginLeft={2} marginRight={COLLAPSE_MARK_CELLS}>
-            <Button key="help" label="使い方" hotkey="h" plain dimColor onPress={() => toggleHelp($)} />
+            <Button key="help" label={`使い方（${HELP_CHORD}）`} action={HELP_ACTION} plain dimColor onPress={() => toggleHelp($)} />
           </Box>
         </Box>
         {lines.context === null ? (
