@@ -1,53 +1,87 @@
--- 開いているファイルを jev-lint で判定し、指摘を診断に出す。<leader>cj から呼ぶ（割り当ては plugins/lsp.lua）
+-- C++ のファイルを jev-lint で判定し、指摘を診断に出す。保存したときと <leader>cj で動く（割り当ては plugins/lsp.lua）
 --
 -- 不変条件
---   * ソースを外部（GitHub Copilot）へ送るのは、キーを押し、そのリポジトリで送ってよいと答えたときだけ
+--   * ソースを外部（GitHub Copilot）へ送るのは、送ってよいと答えたリポジトリのファイルだけ
 --   * ファイルの中身のほかに送る場所の情報は、ファイル名だけ
 --   * 「指摘なし」と知らせるのは、対象の関数をすべて判定できたときだけ
+--   * 同時に動く判定は 1 つまで。判定のたびに Copilot CLI が起動し、:wa で並べるとメモリを使い切る
 local M = {}
 
 local TIMEOUT_MS = 60 * 1000
 -- 使うルールと同じ言語だけ。ルールは jev/.jev-lint/rules/ にある
 local FILETYPES = { cpp = true }
 
+---@class JevCheck
+---@field buf integer
+---@field manual boolean <leader>cj から始めたか。結果を必ず知らせる
+
 local ns = vim.api.nvim_create_namespace("jev")
-local allowed = {} ---@type table<string, true> 送ってよいと答えたリポジトリ。nvim を閉じるまで覚える
-local running = {} ---@type table<integer, true> 判定中のバッファ
-local cli ---@type string?
+local active ---@type JevCheck?
+local waiting = {} ---@type JevCheck[] 同じバッファは 1 つまで
+local last_failure ---@type string? 保存時の判定で最後に知らせた失敗
+local cli ---@type string|false|nil false は、探したが無かった
 
 local function notify(message, level)
   vim.notify("jev-lint: " .. message, level or vim.log.levels.INFO)
 end
 
 --- フォークの cli.js。PATH の jev-lint は使わない。npm の版は copilot: のモデルを知らず、ソースを別の提供元へ送る
----@return string?
-local function find_cli()
-  if not cli and vim.fn.executable("ghq") == 1 and vim.fn.executable("node") == 1 then
+---@param retry boolean 前に見つからなかったときも探し直す
+---@return string|false|nil
+local function find_cli(retry)
+  if (cli == nil or (retry and not cli)) and vim.fn.executable("ghq") == 1 and vim.fn.executable("node") == 1 then
     local out = vim.system({ "ghq", "list", "--full-path", "--exact", "bigdra50/jev-lint" }, { text = true }):wait(5000)
     local path = vim.fs.joinpath(vim.split(out.stdout or "", "\n")[1], "dist", "cli.js")
-    cli = vim.uv.fs_stat(path) and path or nil
+    cli = vim.uv.fs_stat(path) and path or false
   end
   return cli
 end
 
+local function answers_path()
+  return vim.fs.joinpath(vim.fn.stdpath("state"), "jev-repositories.json")
+end
+
+--- リポジトリごとの答え。別の nvim が書いた答えも使うので、毎回読む
+---@return table<string, boolean>
+local function read_answers()
+  local ok, answers = pcall(function()
+    return vim.json.decode(table.concat(vim.fn.readfile(answers_path()), "\n"))
+  end)
+  return ok and type(answers) == "table" and answers or {}
+end
+
+--- 送ってよいか。まだ答えが無ければ尋ねて、答えを残す
 ---@param file string
+---@param ask_again boolean 前に断られていても尋ねる
 ---@return boolean
-local function may_send(file)
-  local root = vim.fs.root(file, ".git") or vim.fs.dirname(file)
-  if not allowed[root] then
-    local question = ("Send C++ files in %s to GitHub Copilot for review?"):format(vim.fn.fnamemodify(root, ":~"))
-    allowed[root] = vim.fn.confirm(question, "&Yes\n&No", 2) == 1 or nil
+local function may_send(file, ask_again)
+  -- git で管理しないワークスペースは、書式の設定がある場所を根とみなす
+  local root = vim.fs.root(file, ".git") or vim.fs.root(file, ".clang-format") or vim.fs.dirname(file)
+  local answer = read_answers()[root]
+  if answer == true or (answer == false and not ask_again) then
+    return answer
   end
-  return allowed[root] == true
+  local question = ("Send C++ files in %s to GitHub Copilot for review on every save?"):format(
+    vim.fn.fnamemodify(root, ":~")
+  )
+  answer = vim.fn.confirm(question, "&Yes\n&No", 2) == 1
+  local answers = read_answers()
+  answers[root] = answer
+  vim.fn.mkdir(vim.fs.dirname(answers_path()), "p")
+  vim.fn.writefile({ vim.json.encode(answers) }, answers_path())
+  return answer
 end
 
 --- 判定できなかった理由。すべて判定できていれば nil
+---@param out vim.SystemCompleted
 ---@param result table? jev-lint の JSON
----@param stderr string
 ---@return string?
-local function failure(result, stderr)
+local function failure(out, result)
+  if out.signal ~= 0 then
+    return "timed out"
+  end
   if not result then
-    local lines = vim.split(vim.trim(stderr), "\n")
+    local lines = vim.split(vim.trim(out.stderr), "\n")
     return lines[#lines] ~= "" and lines[#lines] or "no output"
   end
   local first = result.errors[1]
@@ -80,18 +114,28 @@ local function show(buf, findings)
   )
 end
 
----@param buf integer
+---@param check JevCheck
 ---@param out vim.SystemCompleted
-local function report(buf, out)
+local function report(check, out)
   local ok, result = pcall(vim.json.decode, out.stdout, { luanil = { object = true } })
   result = ok and type(result) == "table" and result or nil
   if result then
-    show(buf, result.findings)
+    show(check.buf, result.findings)
   end
-  local reason = out.signal ~= 0 and "timed out" or failure(result, out.stderr)
+  local reason = failure(out, result)
   if reason then
-    notify("check incomplete: " .. reason, vim.log.levels.WARN)
-  elseif result.stats.subjects == 0 then
+    -- オフラインのときに、保存のたびに同じ通知を出さない
+    if check.manual or reason ~= last_failure then
+      notify("check incomplete: " .. reason, vim.log.levels.WARN)
+    end
+    last_failure = reason
+    return
+  end
+  last_failure = nil
+  if not check.manual then
+    return
+  end
+  if result.stats.subjects == 0 then
     notify("No functions to check", vim.log.levels.WARN)
   elseif #result.findings == 0 then
     notify(("No findings in %d functions"):format(result.stats.subjects))
@@ -100,31 +144,38 @@ local function report(buf, out)
   end
 end
 
-function M.check()
-  local buf, file = vim.api.nvim_get_current_buf(), vim.api.nvim_buf_get_name(0)
-  if not FILETYPES[vim.bo.filetype] then
-    return notify("No jev-lint rule for this filetype", vim.log.levels.WARN)
+---@param buf integer
+---@return boolean ファイルの中身が、バッファと同じか
+local function saved(buf)
+  local file = vim.api.nvim_buf_is_loaded(buf) and vim.api.nvim_buf_get_name(buf) or ""
+  return file ~= "" and not vim.bo[buf].modified and vim.uv.fs_stat(file) ~= nil
+end
+
+--- 待っている判定を 1 つ始める。1 回ごとに waiting が 1 つ減るので、必ず終わる
+local function next_check()
+  while not active and #waiting > 0 do
+    local check = table.remove(waiting, 1) ---@type JevCheck
+    -- 未保存の変更があれば飛ばす。次の保存でまた判定する
+    if saved(check.buf) then
+      active = check
+    end
   end
-  if file == "" or vim.bo.modified or not vim.uv.fs_stat(file) then
-    return notify("Save the file first", vim.log.levels.WARN)
-  end
-  if running[buf] then
-    return notify("Already checking this file")
-  end
-  local command = find_cli()
-  if not command then
-    return notify("bigdra50/jev-lint is not found or not built (ghq, node)", vim.log.levels.WARN)
-  end
-  if not may_send(file) then
+end
+
+local function run()
+  next_check()
+  local check = active
+  if not check then
     return
   end
-
-  local tick = vim.api.nvim_buf_get_changedtick(buf)
-  running[buf] = true
-  notify("Checking " .. vim.fs.basename(file))
+  local file = vim.api.nvim_buf_get_name(check.buf)
+  local tick = vim.api.nvim_buf_get_changedtick(check.buf)
+  if check.manual then
+    notify("Checking " .. vim.fs.basename(file))
+  end
   vim.system({
     "node",
-    command,
+    assert(find_cli(false)),
     "check",
     -- 引数のパスはそのまま送られる。絶対パスを渡すと、ユーザー名まで送ってしまう
     "./" .. vim.fs.basename(file),
@@ -135,17 +186,69 @@ function M.check()
     vim.fs.joinpath(vim.fn.stdpath("cache"), "jev-lint", "verdicts"),
   }, { cwd = vim.fs.dirname(file), text = true, timeout = TIMEOUT_MS }, function(out)
     vim.schedule(function()
-      running[buf] = nil
-      if not vim.api.nvim_buf_is_loaded(buf) then
-        return
+      active = nil
+      if vim.api.nvim_buf_is_loaded(check.buf) then
+        if vim.api.nvim_buf_get_changedtick(check.buf) == tick then
+          report(check, out)
+        elseif check.manual then
+          -- 行がずれたまま付けると、別の関数への指摘に見える
+          notify("The buffer changed during the check. Save and run it again", vim.log.levels.WARN)
+        end
       end
-      -- 行がずれたまま付けると、別の関数への指摘に見える
-      if vim.api.nvim_buf_get_changedtick(buf) ~= tick then
-        return notify("The buffer changed during the check. Save and run it again", vim.log.levels.WARN)
-      end
-      report(buf, out)
+      run()
     end)
   end)
+end
+
+---@param buf integer
+---@param manual boolean
+local function request(buf, manual)
+  local queued = vim.iter(waiting):find(function(check)
+    return check.buf == buf
+  end)
+  if queued then
+    queued.manual = queued.manual or manual
+  else
+    table.insert(waiting, { buf = buf, manual = manual })
+  end
+  if not active then
+    run()
+  end
+end
+
+--- 保存したファイルを判定する
+---@param buf integer
+function M.on_save(buf)
+  if not FILETYPES[vim.bo[buf].filetype] then
+    return
+  end
+  -- すぐに尋ねると、:wq で終わる前にも質問が出る
+  vim.schedule(function()
+    if saved(buf) and find_cli(false) and may_send(vim.api.nvim_buf_get_name(buf), false) then
+      request(buf, false)
+    end
+  end)
+end
+
+--- 今のファイルを判定し、結果を知らせる
+function M.check()
+  local buf = vim.api.nvim_get_current_buf()
+  if not FILETYPES[vim.bo.filetype] then
+    return notify("No jev-lint rule for this filetype", vim.log.levels.WARN)
+  end
+  if not saved(buf) then
+    return notify("Save the file first", vim.log.levels.WARN)
+  end
+  if active and active.buf == buf then
+    active.manual = true
+    return notify("Already checking this file")
+  end
+  if not find_cli(true) then
+    return notify("bigdra50/jev-lint is not found or not built (ghq, node)", vim.log.levels.WARN)
+  end
+  if may_send(vim.api.nvim_buf_get_name(buf), true) then
+    request(buf, true)
+  end
 end
 
 return M

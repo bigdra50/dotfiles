@@ -205,7 +205,7 @@ Mason で入れないものは次のとおり。
 | `<leader>cf` | 自動で直せるものをまとめて修正（Python、TypeScript など、`source.fixAll` を返すサーバーだけ） |
 | `<leader>cr` | リネーム |
 | `<leader>ch` | ヘッダーとソースの切り替え（clangd のバッファだけ。plugins/lang/cpp.lua） |
-| `<leader>cj` | 関数の名前と中身の食い違いを jev-lint で調べ、診断に出す（C++ だけ） |
+| `<leader>cj` | 関数の名前と中身の食い違いを jev-lint で調べ、診断に出して結果を知らせる（C++ だけ）。保存時にも自動で調べる |
 
 - WezTerm は標準で `Alt+Enter` を全画面の切り替えに使うので、`.wezterm.lua` で外してある
 - `<leader>ci` は、サーバーが返す操作の題名で import の操作を見分ける。言語サーバーを加えたら、`lua/config/imports.lua` の `TITLES` に題名を加える
@@ -213,7 +213,9 @@ Mason で入れないものは次のとおり。
 - clangd を `--header-insertion=never` で起動すると、補完は include を加えない。`<leader>ci` の結果は clangd の版で変わる（18 は加え、Apple の 21 は加えない）
 - Python で自作のモジュールを加えるには、`pyproject.toml` などのプロジェクトの目印が要る
 - Rust の `<leader>ca` と `Alt+Enter` は、操作をグループにまとめる rustaceanvim の一覧を出す
-- `<leader>cj` は、開いているファイルを GitHub Copilot へ送る。送ってよいかを、リポジトリごとに nvim の起動中 1 回だけ尋ねる
+- jev-lint の判定は、ファイルを GitHub Copilot へ送る。送ってよいかを、最初の保存か `<leader>cj` のときに、リポジトリごとに 1 回だけ尋ねる
+  - 答えは `~/.local/state/nvim/jev-repositories.json` に残る。断ったリポジトリでは、保存しても何も起きない。`<leader>cj` を押すとまた尋ねる
+  - 許可を取り消すには、このファイルから該当の行を消す
   - ghq で取得して `npm run build` した `bigdra50/jev-lint` と、`copilot login` が要る。npm の `jev-lint` は `copilot:` のモデルに対応していない
   - `.h` は C として扱われるので、対象にならない
   - `scripts/nvim-jev-test.lua` が、通信せずに検査する（`mise run nvim:test:jev`）

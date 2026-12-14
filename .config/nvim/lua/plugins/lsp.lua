@@ -41,6 +41,15 @@ local function map_lspsaga_keys()
   vim.keymap.set("n", "<C-T>", "<C-o>", { silent = true, desc = "Jump back" })
 end
 
+local function check_names_on_save()
+  vim.api.nvim_create_autocmd("BufWritePost", {
+    group = vim.api.nvim_create_augroup("jev", { clear = true }),
+    callback = function(args)
+      require("config.jev").on_save(args.buf)
+    end,
+  })
+end
+
 --- 言語によらないコード操作のキー。サーバーの無いバッファでは、無いことを知らせる
 local function map_code_keys()
   local function code(name)
@@ -147,6 +156,7 @@ return {
       -- attach より後に割り当てると、最初のバッファでは本体が K を先に取る
       vim.keymap.set("n", "K", hover, { silent = true, desc = "Hover documentation or folded lines" })
       map_code_keys()
+      check_names_on_save()
       vim.api.nvim_create_autocmd("LspAttach", {
         once = true,
         callback = function()

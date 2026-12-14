@@ -2,14 +2,16 @@
 --
 -- 性質
 --   J1 指摘は、その行の診断になる。もう一度判定すると、前の指摘と入れ替わる
---   J2 判定を起動するのはキーを押したときだけ。開く、保存するだけでは起動しない
---   J3 リポジトリごとに 1 回、送信してよいかを尋ねる。断れば起動せず、次に押したときにまた尋ねる
+--   J2 開くだけでは判定しない。保存すると、送ってよいと答えたリポジトリのファイルを、保存した内容で判定する
+--   J3 送信してよいかは、リポジトリごとに 1 回だけ尋ね、答えを nvim を閉じても覚える。
+--      断ったリポジトリでは、保存しても起動も質問もしない。<leader>cj ではまた尋ねる
 --   J4 渡すのはファイル名だけで、絶対パスは渡さない
---   J5 未保存の変更があるバッファ、C++ でないバッファ、ファイルの無いバッファでは起動せず、理由を知らせる
---   J6 待っている間も編集できる。その間に変わったバッファには、結果を付けずに知らせる
---   J7 判定中のバッファでもう一度押しても、2 つ目は起動しない
+--   J5 未保存の変更があるバッファ、C++ でないバッファ、ファイルの無いバッファでは起動せず、<leader>cj には理由を知らせる
+--   J6 待っている間も編集できる。その間に変わったバッファには、結果を付けない。<leader>cj にはそう知らせる
+--   J7 同時に動く判定は 1 つまで。判定中に保存したファイルは、終わった後に 1 回だけ判定する
 --   J8 指摘なしと知らせるのは、すべての関数を判定できたときだけ。対象が無い、一部が失敗、出力が壊れた場合は、そう知らせる
 --   J9 jev-lint の無いマシンでは、エラーを出さずに知らせる
+--   J10 保存時の判定は、失敗だけを知らせる。同じ理由の失敗が続く間は、1 回だけ知らせる
 --
 -- 前提: プラグインは導入済み。ghq と jev-lint は偽物に置き換えるので、通信しない
 local WAIT_MS = 8000
@@ -125,64 +127,101 @@ end
 
 local SOURCE = "int one() { return 1; }\nint two() { return 3; }\n"
 local a = tmp .. "/repo-a/src/a.cpp"
-vim.fn.mkdir(tmp .. "/repo-a/.git", "p")
-vim.fn.mkdir(tmp .. "/repo-b/.git", "p")
+local b = tmp .. "/repo-b/b.cpp"
+for _, repo in ipairs({ "repo-a", "repo-b", "repo-c" }) do
+  vim.fn.mkdir(tmp .. "/" .. repo .. "/.git", "p")
+end
+
+local function save()
+  req("nvim_command", "silent write")
+end
+local function edit(text)
+  req("nvim_buf_set_lines", 0, 0, 0, false, { text })
+end
+local function asked()
+  return lua("return T.asked")
+end
+local function settle()
+  vim.wait(400)
+end
+local function called(count)
+  wait(count .. " calls", function()
+    return #calls() >= count
+  end)
+  settle()
+  same(#calls(), count, "calls")
+end
+local function hold()
+  write(tmp .. "/hold", "")
+end
+local function release()
+  os.remove(tmp .. "/hold")
+end
 
 local cases = {
   {
-    "J2 opening and saving do not start a check",
+    "J2 J3 opening does nothing, and a declined save is never asked about again",
     function()
       reply({ code = 1, out = result({ finding(2) }) })
-      open(a, SOURCE)
-      req("nvim_command", "silent write")
-      vim.wait(500)
-      same(calls(), {}, "calls")
-    end,
-  },
-  {
-    "J3 declining sends nothing and asks again",
-    function()
       lua("T.answer = 2")
-      press()
+      open(a, SOURCE)
+      settle()
+      same(asked(), 0, "questions after opening")
+      save()
       wait("question", function()
-        return lua("return T.asked") == 1
+        return asked() == 1
       end)
-      vim.wait(300)
+      save()
+      settle()
+      same(asked(), 1, "questions")
       same(calls(), {}, "calls")
-      lua("T.answer = 1")
     end,
   },
   {
-    "J1 J4 a finding becomes a diagnostic, and only the file name is passed",
+    "J1 J3 J4 the key asks again, and only the file name is passed",
     function()
+      lua("T.answer = 1")
       press()
       noted("1 finding")
+      same(asked(), 2, "questions")
       same(found(), { { 2, "jev", "cpp-fn-name-promises" } }, "diagnostics")
       local call = calls()[1]
       same(call.cwd, tmp .. "/repo-a/src", "cwd")
       assert(vim.list_contains(call.args, "./a.cpp"), "file name is missing")
-      assert(not vim.iter(call.args):any(function(x)
-        return x:find("repo-a", 1, true) ~= nil
-      end), "a path was passed")
+      local leaked = vim.iter(call.args):any(function(arg)
+        return arg:find("repo-a", 1, true) ~= nil
+      end)
+      assert(not leaked, "a path was passed")
     end,
   },
   {
-    "J1 J3 the next check replaces the findings without asking",
+    "J1 J2 J10 saving checks silently and replaces the findings",
     function()
+      local before = #calls()
       reply({ code = 0, out = result({}) })
+      save()
+      wait("cleared", function()
+        return #found() == 0
+      end)
+      same(#calls(), before + 1, "calls")
+      same(lua("return T.notes"), {}, "notifications")
       press()
       noted("No findings")
-      same(found(), {}, "diagnostics")
-      same(lua("return T.asked"), 2, "questions")
+      same(asked(), 2, "questions")
     end,
   },
   {
-    "J3 another repository asks again",
+    "J3 another repository asks on its first save, and a new session remembers",
     function()
-      open(tmp .. "/repo-b/b.cpp", SOURCE)
-      press()
-      noted("No findings")
-      same(lua("return T.asked"), 3, "questions")
+      local before = #calls()
+      open(b, SOURCE)
+      save()
+      called(before + 1)
+      same(asked(), 3, "questions")
+      lua('package.loaded["config.jev"] = nil')
+      save()
+      called(before + 2)
+      same(asked(), 3, "questions")
     end,
   },
   {
@@ -190,10 +229,11 @@ local cases = {
     function()
       local before = #calls()
       open(a, SOURCE)
-      req("nvim_buf_set_lines", 0, 0, 0, false, { "// edit" })
+      edit("// edit")
       press()
       noted("[Ss]ave")
       open(tmp .. "/repo-a/x.txt", "x\n")
+      save()
       press()
       noted("No jev%-lint rule")
       req("nvim_command", "enew! | setfiletype cpp")
@@ -203,24 +243,52 @@ local cases = {
     end,
   },
   {
-    "J6 J7 the buffer stays editable, a second press starts nothing, and a stale result is dropped",
+    "J6 the buffer stays editable, and a stale result is dropped",
     function()
       reply({ code = 1, out = result({ finding(2) }) })
-      write(tmp .. "/hold", "")
       open(a, SOURCE)
       local before = #calls()
+      hold()
       press()
       wait("start", function()
         return #calls() == before + 1
       end)
       press()
       noted("[Aa]lready")
-      req("nvim_buf_set_lines", 0, 0, 0, false, { "// edit" })
+      edit("// edit")
       same(req("nvim_buf_get_lines", 0, 0, 1, false), { "// edit" }, "first line")
-      os.remove(tmp .. "/hold")
+      release()
       noted("changed")
       same(found(), {}, "diagnostics")
       same(#calls(), before + 1, "calls")
+    end,
+  },
+  {
+    "J7 saves during a check are checked once, one file at a time",
+    function()
+      open(a, SOURCE)
+      local before = #calls()
+      hold()
+      save()
+      wait("start", function()
+        return #calls() == before + 1
+      end)
+      for _ = 1, 3 do
+        edit("// edit")
+        save()
+      end
+      req("nvim_command", "silent edit " .. b)
+      save()
+      settle()
+      same(#calls(), before + 1, "calls while the first one runs")
+      release()
+      called(before + 3)
+      local ran = vim.tbl_map(function(call)
+        return call.args[2]
+      end, vim.list_slice(calls(), before + 1))
+      same(ran, { "./a.cpp", "./a.cpp", "./b.cpp" }, "order")
+      req("nvim_command", "silent buffer " .. a)
+      same(#found(), 1, "diagnostics of the last save")
     end,
   },
   {
@@ -241,10 +309,36 @@ local cases = {
     end,
   },
   {
-    "J9 a machine without jev-lint is told so",
+    "J10 a repeated failure on save is reported once, until a check succeeds",
+    function()
+      local function save_with(spec)
+        local before = #calls()
+        reply(spec)
+        save()
+        called(before + 1)
+      end
+      local offline = { code = 3, out = result({}, { missing = 2 }, { { error = "offline" } }) }
+      open(a, SOURCE)
+      save_with({ code = 0, out = result({}) })
+      save_with(offline)
+      save_with(offline)
+      same(#lua("return T.notes"), 1, "notifications")
+      save_with({ code = 0, out = result({}) })
+      save_with(offline)
+      same(#lua("return T.notes"), 2, "notifications")
+    end,
+  },
+  {
+    "J9 a machine without jev-lint is told so by the key, and saving stays silent",
     function()
       write(tmp .. "/no-fork", "")
       lua('package.loaded["config.jev"] = nil')
+      open(tmp .. "/repo-c/c.cpp", SOURCE)
+      local before = asked()
+      save()
+      settle()
+      same(lua("return T.notes"), {}, "notifications")
+      same(asked(), before, "questions")
       press()
       noted("not found")
     end,
