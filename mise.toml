@@ -81,6 +81,16 @@ description = "Check code action, import and git hunk keys in Neovim"
 dir = "{{cwd}}"
 run = "nvim -l scripts/nvim-code-test.lua"
 
+[tasks."nvim:test:pairs"]
+description = "Check auto closing pairs and semicolon placement in Neovim"
+dir = "{{cwd}}"
+run = "nvim -l scripts/nvim-pairs-test.lua"
+
+[tasks."nvim:test:typing"]
+description = "Check on-type formatting and C# doc comments in Neovim"
+dir = "{{cwd}}"
+run = "nvim -l scripts/nvim-typing-test.lua"
+
 [tasks."nvim:fmt"]
 description = "Check Neovim Lua formatting"
 dir = "{{cwd}}"

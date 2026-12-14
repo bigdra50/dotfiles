@@ -55,6 +55,8 @@ init.lua
 | 補完の先頭の候補を選んでおくか、`<CR>` で確定するかの判定 | `lua/config/completion.lua` |
 | `<leader>c` から呼ぶコード操作 | `lua/config/code.lua` |
 | 未解決の名前に import を加える処理 | `lua/config/imports.lua` |
+| 括弧と `<>` を閉じる規則、`;` を入れる位置の判定 | `lua/config/pairs.lua` |
+| 入力中の整形、C# の `///` の展開 | `lua/config/typing.lua` |
 | フローティングウィンドウの配色 | `lua/config/highlights.lua` |
 
 ### 言語を追加する手順
@@ -110,6 +112,20 @@ Mason のツールは、各言語の `tools` を集めて mason-tool-installer �
 | Lua | lua_ls | stylua | する |
 | OpenSCAD | openscad_lsp | openscad_lsp | する |
 | ShaderLab、HLSL | なし（色付けとバッファ内の単語の補完だけ） | なし | しない |
+
+C、C++、C# は、入力中にも整形する（`lua/config/typing.lua`）。
+`scripts/nvim-typing-test.lua` が検査する（`mise run nvim:test:typing`）。
+
+| 言語 | 整形する時 | 条件 |
+|------|------------|------|
+| C# | `;`、`}`、Enter を打ったとき | なし |
+| C、C++ | Enter を打ったとき。直前の文を整形する | `.clang-format` があるとき |
+
+- 対象は、各言語の `on_type` に書いた filetype のうち、保存時の整形の条件を満たすファイル
+- コメントの中、補完を確定した Enter、マクロの記録中は整形しない
+- サーバーの応答より先に次の文字を打つと、その回の整形は行わない
+- C# では、宣言の上の行で `///` と打つと、`<summary>` や `<param>` の欄が入る
+- C# の字下げは 4 文字。`.editorconfig` に幅があれば、その値を使う（`plugins/lang/cs.lua`）
 
 Mason で入れないものは次のとおり。
 - rust-analyzer: rustup のコンポーネント（`rustup component add rust-analyzer rust-src`）。rustaceanvim が起動する
@@ -207,7 +223,7 @@ Mason で入れないものは次のとおり。
 
 | キー | 機能 |
 |------|------|
-| `<Tab>` | 選んだ候補（最初は先頭）を確定。候補が無ければスニペットの次の欄、または字下げ |
+| `<Tab>` | 選んだ候補（最初は先頭）を確定。打ち終えた単語と同じ名前のスニペットがあれば展開。候補が無ければスニペットの次の欄、または字下げ |
 | `<S-Tab>` | スニペットの前の欄、または字下げを 1 段戻す |
 | `<C-n>` / `<C-p>` | 次 / 前の候補。候補が出ていなければ出す |
 | `<CR>` | 選んだ候補（最初は先頭）を確定。候補の名前を打ち終えていれば改行（import が加わる候補なら確定） |
@@ -216,10 +232,33 @@ Mason で入れないものは次のとおり。
 
 先頭の候補を最初から選んでおくかは `lua/config/completion.lua` が決める。
 文章（Markdown、テキスト、コミットメッセージ）とコメントの中では選んでおかないので、`<C-n>` で選ぶまで `<CR>` は改行になる。
+まだ閉じていない `/*` の中も、コメントとして扱う。
 スニペットの入力中も選んでおかず、`<Tab>` は自分で選んだ候補だけを確定する。
+`for` のようなキーワードを打ち終えたとき、`<Tab>` は同じ名前のスニペットを展開し、`<CR>` は改行する。
 数字だけを入力したときは、`<C-n>` を押すまで候補を出さない。
 import が加わる候補かは、候補に付く編集で見分ける。
 編集を後から返すサーバー（rust-analyzer、roslyn、tsc、vtsls）は、`completion.lua` の `LAZY_IMPORT` にある目印で見分ける。
+
+括弧と `;` の自動入力（挿入モード、lua/config/pairs.lua）は次のとおり。
+`scripts/nvim-pairs-test.lua` が検査する（`mise run nvim:test:pairs`）。
+
+| 打つ文字 | 動き | 対象 |
+|------|------|------|
+| `;` | 文の終わりの閉じ括弧を越えた先に入る。`v{foo(1\|)}` は `v{foo(1)};` になる | C、C++、C#、Rust、JavaScript、TypeScript |
+| `<` | 型引数なら `>` を補う。`>` を打つと越える | C、C++、C#、Rust、Swift、TypeScript |
+| `{` | class、struct、enum、union なら `};` を補う | C、C++ |
+| `<C-v>;` | `;` をその場に入れる | すべて |
+| 補完の確定 | 値を返さない関数の呼び出しが文になる場所なら、末尾に `;` も入る。`sto` から `stop();` になる | C++ |
+
+- 文字列、コメント、`for` の `( )`、文が並ぶ `{ }` の中では、`;` はその場か、ブロックの内側に入る
+- Rust の `vec![item]` では、`;` はその場に入る。`[0; 3]` と区別できないため
+- `typescriptreact` では `<` を閉じない。タグを閉じる nvim-ts-autotag と `>` の割り当てが重なるため
+- 同じ理由で、Rust と TypeScript では nvim-ts-autotag のタグ閉じを切ってある。`html!` などのマクロの中でも、閉じタグは自動で入らない
+- パーサーが無い言語では、`;` は `)` と `]` だけを越える
+- `<` に続けて空白、`=`、`<` を打つと、補った `>` は消える
+- 補完の確定で `;` が入るのは、clangd が戻り値の型を `void` と返した関数だけ。引数、代入の右辺、`return`、宣言、class の本体では入らない
+- 確定で入った `;` の直後に自分で `;` を打っても、重ならない。2 つ目からと、挿入モードを抜けた後は、そのまま入る
+- マクロの記録中は、どれも動かない
 
 デバッグ関連（nvim-dap + xcodebuild.nvim）のキーバインドは次のとおり。
 

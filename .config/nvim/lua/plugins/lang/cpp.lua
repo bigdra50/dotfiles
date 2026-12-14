@@ -60,4 +60,5 @@ return {
     cpp = { ".clang-format", "_clang-format" },
     cmake = { ".gersemirc" },
   },
+  on_type = { c = true, cpp = true },
 }

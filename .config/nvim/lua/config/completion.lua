@@ -3,6 +3,24 @@ local M = {}
 
 local PROSE = { "gitcommit", "markdown", "text" }
 
+--- 閉じていない /* の中にいるか。パーサーは、閉じるまでコメントとして扱わない
+---@return boolean
+local function in_open_comment()
+  -- HLSL は comments が空で、commentstring だけがある
+  if not (vim.bo.comments:find(":/*", 1, true) or vim.startswith(vim.bo.commentstring, "//")) then
+    return false
+  end
+  local top = math.max(vim.fn.line(".") - 100, 1) -- 一覧を出すたびに呼ばれるので、探す範囲を限る
+  local row, col = unpack(vim.fn.searchpos([[/\*\|\*/]], "bnW", top))
+  if row == 0 or vim.fn.getline(row):sub(col, col + 1) ~= "/*" then
+    return false
+  end
+  -- 文字列と行コメントの中の /* は、コメントの始まりではない
+  local ok, node = pcall(vim.treesitter.get_node, { pos = { row - 1, col - 1 } })
+  local kind = ok and node and node:type() or ""
+  return not (kind:find("string", 1, true) or kind:find("str_text", 1, true) or kind:find("comment", 1, true))
+end
+
 --- 文章（PROSE の filetype とコメント）の中にいるか
 ---@return boolean
 function M.in_prose()
@@ -12,7 +30,7 @@ function M.in_prose()
   local row, col = unpack(vim.api.nvim_win_get_cursor(0))
   -- 行末ではカーソルの下に文字が無いので、直前の文字で調べる
   local ok, node = pcall(vim.treesitter.get_node, { pos = { row - 1, math.max(col - 1, 0) } })
-  return ok and node ~= nil and node:type():find("comment", 1, true) ~= nil
+  return ok and node ~= nil and node:type():find("comment", 1, true) ~= nil or in_open_comment()
 end
 
 --- 先頭の候補を最初から選んでおくか
@@ -48,6 +66,19 @@ local function adds_import(item)
   return lazy ~= nil and item.labelDetails ~= nil and lazy(item.labelDetails)
 end
 
+--- 入力した単語。ctx.get_keyword() は、C-n で仮に挿入された文字を返すので、候補を出した時点の行から取る
+---@param ctx blink.cmp.Context
+---@return string
+local function typed_word(ctx)
+  return ctx.line:sub(ctx.bounds.start_col, ctx.bounds.start_col + ctx.bounds.length - 1)
+end
+
+---@param item blink.cmp.CompletionItem
+---@return string?
+local function new_text(item)
+  return item.textEdit and item.textEdit.newText or item.insertText
+end
+
 --- 確定しても何も変わらない候補か（打ち終えた `end` など）
 ---@param cmp blink.cmp.API
 ---@return boolean
@@ -56,9 +87,30 @@ function M.typed_out(cmp)
   if not ctx or not item or adds_import(item) then
     return false
   end
-  -- ctx.get_keyword() は、C-n で仮に挿入された文字を返す。入力した文字は、候補を出した時点の行から取る
-  local typed = ctx.line:sub(ctx.bounds.start_col, ctx.bounds.start_col + ctx.bounds.length - 1)
-  return typed == item.label or typed == (item.textEdit and item.textEdit.newText or item.insertText)
+  local typed = typed_word(ctx)
+  return typed == item.label or typed == new_text(item)
+end
+
+--- 選んだ候補が、打ち終えたキーワードや単語そのものなら、同じ名前のスニペットの番号を返す。
+--- C# の roslyn は `for` をただの単語として返し、スニペットより先に並べる
+---@param cmp blink.cmp.API
+---@return integer?
+function M.same_name_snippet(cmp)
+  local ctx, item = cmp.get_context(), cmp.get_selected_item()
+  local kind = vim.lsp.protocol.CompletionItemKind
+  -- 関数などは、確定すると括弧が付く
+  if not ctx or not item or (item.kind ~= kind.Keyword and item.kind ~= kind.Text) or adds_import(item) then
+    return nil
+  end
+  local typed = typed_word(ctx)
+  if (new_text(item) or item.label) ~= typed then
+    return nil
+  end
+  for index, other in ipairs(cmp.get_items()) do
+    if other.source_id == "snippets" and other.label == typed then
+      return index
+    end
+  end
 end
 
 return M

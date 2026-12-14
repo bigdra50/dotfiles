@@ -270,7 +270,8 @@ return {
         -- 本文の前にクエリのコンパイルを済ませるので使わない。色付けは config/treesitter.lua が本文の後に始める
         quickfile = { enabled = false },
         scope = { enabled = true },
-        scroll = { enabled = true },
+        -- 使わない。normal! で画面を動かすので、補完で確定した仮の文字の選択中に重なると、その操作が文字として入る
+        scroll = { enabled = false },
         statuscolumn = { enabled = true, right = { "git", "fold" }, folds = { open = true } },
         terminal = {
           win = { position = "bottom", height = 20 },

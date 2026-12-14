@@ -42,6 +42,9 @@ local function on_attach(servers, args)
       end
     end
   end
+  if client then
+    require("config.typing").attach(client)
+  end
   vim.keymap.set("n", "gl", vim.diagnostic.open_float, { buffer = bufnr, desc = "Show line diagnostics" })
   vim.keymap.set("n", "<leader>i", function()
     vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ 0 }), { 0 })

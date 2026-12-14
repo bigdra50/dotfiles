@@ -9,10 +9,12 @@
 --   K6 C-e は候補を閉じ、入力した文字へ戻す
 --   K7 数字だけを入力したとき、候補は C-n を押すまで出ない
 --   K8 入力した単語と選んだ候補の名前が同じで、確定しても import が加わらないなら、Enter は 1 回で改行する
---   K9 文章（Markdown など）とコメントの中では、候補を自分で選んでいなければ、Enter は改行する
+--   K9 文章（Markdown など）とコメントの中では、候補を自分で選んでいなければ、Enter は改行する。閉じていないコメントも含む
 --   K10 入力した単語と選んだ候補の名前が同じでも、確定すると import が加わるなら、Enter は確定する
+--   K12 入力した単語と同じ名前のスニペットがあり、選んだ候補が確定しても何も変わらないものなら、Tab はスニペットを展開する
+--   K11 画面の下端でスニペットを確定しても、仮の文字は選択されたまま残り、ほかの文字は入らない
 --
--- 前提: プラグインは導入済み。候補は、開いているバッファの単語と、プロセス内の模擬サーバーから出る
+-- 前提: プラグインと、K9 の言語のパーサーは導入済み。候補は、開いているバッファの単語と、プロセス内の模擬サーバーから出る
 local WAIT_MS = 5000
 
 local tmp = assert(vim.uv.fs_realpath(vim.fs.dirname(vim.fn.tempname())))
@@ -76,7 +78,7 @@ local SNIPPET = function()
   vim.wait(150)
 end
 
----@type { [1]: string, [2]: (string|fun())[], [3]: string[], ft?: string }[] 名前、操作、期待する行（$1 と $2 は 1 番目と 2 番目の候補）、filetype
+---@type { [1]: string, [2]: (string|fun())[], [3]: string[], ft?: string, head?: string, leader?: true, server?: string, item?: table }[] 名前、操作、期待する行（$1 と $2 は 1 番目と 2 番目の候補）、filetype、1 行目、行頭の空白と * を比べないか、模擬サーバーの名前と候補
 local CASES = {
   { "K1 Tab accepts the first item", { "ban", OPEN, "<Tab>", CLOSED }, { "$1" } },
   { "K1 Tab accepts the selected item", { "ban", OPEN, "<C-n>", "<Tab>", CLOSED }, { "$2" } },
@@ -113,6 +115,68 @@ local CASES = {
   },
 }
 
+-- 閉じていないブロックコメントを、パーサーはコメントとして扱わない
+for _, ft in ipairs({ "c", "cpp", "cs", "typescript", "go", "css", "hlsl" }) do
+  for _, case in ipairs({
+    { "an open comment", { "/* ban", OPEN, "<CR>", "x" }, { "/* ban", "x" } },
+    { "an open doc comment", { "/** ban", OPEN, "<CR>", "x" }, { "/** ban", "x" } },
+    { "the second line of an open comment", { "/* a<CR>ban", OPEN, "<CR>", "x" }, { "/* a", "ban", "x" } },
+    {
+      "an open comment in a block",
+      { "/* ban", OPEN, "<CR>", "x" },
+      { "/* ban", "x" },
+      head = "struct A { // banana_split bandana",
+    },
+    { "after a closed comment", { "/* a */ ban", OPEN, "<CR>", CLOSED }, { "/* a */ $1" } },
+    { "after a string", { 's = "/*"; ban', OPEN, "<CR>", CLOSED }, { 's = "/*"; $1' } },
+    { "after a line comment", { "ban", OPEN, "<CR>", CLOSED }, { "$1" }, head = "// src/* banana_split bandana" },
+  }) do
+    -- CSS には行コメントが無く、文の形も違う
+    if ft ~= "css" or case[1]:find("open") or case[1]:find("closed") then
+      table.insert(CASES, {
+        ("K9 %s: Enter in %s"):format(ft, case[1]),
+        case[2],
+        case[3],
+        ft = ft,
+        leader = true,
+        head = case.head or "/* banana_split bandana */",
+      })
+    end
+  end
+end
+table.insert(CASES, {
+  "K9 sh: Enter after a glob",
+  { "ls /tmp/*<CR>ban", OPEN, "<CR>", CLOSED },
+  { "ls /tmp/*", "$1" },
+  ft = "sh",
+  head = "# banana_split bandana",
+})
+
+local FOR = { "for (int i = 0; i < length; i++)", "{", "    ", "}" }
+local KEYWORD = { label = "for", insertText = "for", kind = 14 }
+for _, case in ipairs({
+  { "Tab expands the snippet of a keyword", { "for", OPEN, "<Tab>", CLOSED }, FOR, item = KEYWORD },
+  { "Enter breaks the line after a keyword", { "for", OPEN, "<CR>", "x" }, { "for", "x" }, item = KEYWORD },
+  { "Tab completes a part of a keyword", { "fo", OPEN, "<Tab>", CLOSED }, { "for" }, item = KEYWORD },
+  {
+    "Tab accepts an item that changes the text",
+    { "for", OPEN, "<Tab>", CLOSED },
+    { "for_each" },
+    item = { label = "for", insertText = "for_each", kind = 14 },
+  },
+  {
+    "Tab accepts a function",
+    { "for", OPEN, "<Tab>", CLOSED },
+    { "for()" },
+    item = { label = "for", insertText = "for", kind = 3 },
+  },
+}) do
+  table.insert(
+    CASES,
+    { "K12 " .. case[1], case[2], case[3], ft = "cs", head = "", server = "roslyn", item = case.item }
+  )
+end
+
 -- 各サーバーが実際に返した候補から、判定に使う欄を抜き出したもの。import = true は、確定すると import が加わる
 for _, case in ipairs({
   { "gopls", import = true, { additionalTextEdits = true } },
@@ -145,7 +209,11 @@ for _, case in ipairs({
   })
 end
 
-lua([[package.loaded["mason-tool-installer"] = { run_on_start = function() end }]]) -- ツールを入れ始めないようにする
+lua([[
+  package.loaded["mason-tool-installer"] = { run_on_start = function() end } -- ツールを入れ始めないようにする
+  package.loaded["config.csharpier"] = { warm = function() end, formatter = {} } -- 整形のプロセスを常駐させない
+  vim.lsp.enable = function() end -- 本物のサーバーを使わない
+]])
 req("nvim_ui_attach", 120, 40, { rgb = true })
 vim.wait(1500)
 lua([[
@@ -196,6 +264,12 @@ lua([[
   end
 ]])
 
+local function wait_server()
+  return vim.wait(WAIT_MS, function()
+    return lua([[return #vim.lsp.get_clients({ bufnr = 0, method = "textDocument/completion" })]]) > 0
+  end, 20)
+end
+
 local failed = 0
 for _, case in ipairs(CASES) do
   local name, steps, want = unpack(case)
@@ -204,16 +278,16 @@ for _, case in ipairs(CASES) do
     lua(
       [[
       vim.snippet.stop()
-      vim.bo.filetype = ...
-      vim.api.nvim_buf_set_lines(0, 0, -1, false, { "-- banana_split bandana utf16 設定ファイル", "" })
+      local ft, head = ...
+      vim.bo.filetype = ft
+      vim.api.nvim_buf_set_lines(0, 0, -1, false, { head, "" })
       vim.api.nvim_win_set_cursor(0, { 2, 0 })
     ]],
-      case.ft or "conf"
+      case.ft or "conf",
+      case.head or "-- banana_split bandana utf16 設定ファイル"
     )
     lua("serve(...)", case.server, case.item)
-    assert(not case.server or vim.wait(WAIT_MS, function()
-      return lua([[return #vim.lsp.get_clients({ bufnr = 0, method = "textDocument/completion" })]]) > 0
-    end, 20), "no server")
+    assert(not case.server or wait_server(), "no server")
     input("i")
     wait_menu(false)
     for _, step in ipairs(steps) do
@@ -229,6 +303,11 @@ for _, case in ipairs(CASES) do
       end))
     end, want)
     local got = req("nvim_buf_get_lines", 0, 1, -1, false)
+    if case.leader then
+      got = vim.tbl_map(function(line)
+        return (line:gsub("^%s*%*?%s*", ""))
+      end, got)
+    end
     assert(vim.deep_equal(got, want), ("expected %s, got %s"):format(vim.inspect(want), vim.inspect(got)))
   end)
   if not ok then
@@ -237,6 +316,42 @@ for _, case in ipairs(CASES) do
   end
 end
 
+-- 滑らかにスクロールするプラグインは、normal! で画面を動かす。仮の文字の選択中に重なると、その操作が文字として入る。
+-- 確定は内部で挿入モードを一度抜ける。そのとき、隠れていた診断の行が出て画面が動く
+local corrupted = {}
+for lines = 2, 5 do
+  input("<Esc>")
+  lua([[
+    vim.snippet.stop()
+    vim.cmd("enew!")
+    vim.bo.filetype = "conf"
+    vim.api.nvim_buf_set_lines(0, 0, -1, false, vim.fn["repeat"]({ "x" }, 60))
+    vim.api.nvim_win_set_cursor(0, { 59, 0 })
+  ]])
+  lua("serve(...)", "clangd", { insertText = "Widget<${1:typename T}>", insertTextFormat = 2 })
+  assert(wait_server(), "no server")
+  vim.wait(500) -- カーソルの移動によるスクロールが終わるまで
+  input("o" .. ("1<CR>"):rep(lines) .. "Widge")
+  wait_menu(true)
+  lua([[
+    local row = vim.fn.line(".") - 1
+    vim.diagnostic.set(vim.api.nvim_create_namespace("k11"), vim.api.nvim_get_current_buf(), {
+      { lnum = row, col = 0, message = "first", severity = vim.diagnostic.severity.ERROR },
+      { lnum = row, col = 1, message = "second", severity = vim.diagnostic.severity.ERROR },
+    })
+  ]])
+  input("<CR>")
+  vim.wait(500)
+  local line, mode = req("nvim_get_current_line"), req("nvim_get_mode").mode
+  if line ~= "Widget<typename T>" or mode ~= "s" then
+    table.insert(corrupted, ("%d lines: %s [%s]"):format(lines, line, mode))
+  end
+end
+if #corrupted > 0 then
+  failed = failed + 1
+  io.write("FAIL K11 snippet at the bottom: " .. table.concat(corrupted, ", ") .. "\n")
+end
+
 vim.fn.jobstop(chan)
-io.write(("%d passed, %d failed\n"):format(#CASES - failed, failed))
+io.write(("%d passed, %d failed\n"):format(#CASES + 1 - failed, failed))
 os.exit(failed == 0 and 0 or 1)

@@ -19,10 +19,32 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
+--- C# の慣習に合わせて 4 文字で字下げする。roslyn の整形も、この幅を使う
+---@param buf integer
+local function set_indent(buf)
+  vim.bo[buf].shiftwidth, vim.bo[buf].tabstop = 4, 4
+  -- ファイルを開いたときは、この後に本体が .editorconfig を読む。それより後に呼ばれたときは、読み直さないと 4 に戻る
+  if type(vim.b[buf].editorconfig) == "table" then
+    require("editorconfig").config(buf)
+  end
+end
+
 vim.api.nvim_create_autocmd("FileType", {
   pattern = "cs",
   callback = function(args)
+    set_indent(args.buf)
     require("config.csharpier").warm(vim.api.nvim_buf_get_name(args.buf))
+  end,
+})
+
+-- sessionoptions の localoptions は字下げの幅も保存する。2 文字で保存したセッションを開いても 4 文字にする
+vim.api.nvim_create_autocmd("SessionLoadPost", {
+  callback = function()
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+      if vim.bo[buf].filetype == "cs" then
+        set_indent(buf)
+      end
+    end
   end,
 })
 
@@ -64,4 +86,5 @@ return {
   formatters = { cs = { "csharpier" } },
   formatter_config = { csharpier = require("config.csharpier").formatter },
   save = { cs = true },
+  on_type = { cs = true },
 }

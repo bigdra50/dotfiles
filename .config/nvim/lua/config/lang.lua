@@ -18,6 +18,7 @@ local M = {}
 ---@field formatters? table<string, table> conform の formatters_by_ft
 ---@field formatter_config? table<string, conform.FormatterConfigOverride> conform の組み込みの定義を上書きするもの
 ---@field save? table<string, true|string[]> 保存時に整形する filetype。true は常に、string[] はその設定ファイルが上の階層にあるときだけ
+---@field on_type? table<string, true> 入力中にも整形する filetype。save の条件を満たす場所だけで行う
 ---@field linters? table<string, string[]> nvim-lint の linters_by_ft
 ---@field dap? fun(dap: table) nvim-dap を読み込んだ直後に呼ぶ
 
@@ -39,7 +40,7 @@ M.names = {
   "web",
 }
 
----@type { plugins: table[], servers: table<string, LangServer>, tools: string[], formatters: table, formatter_config: table, save: table, linters: table, dap: (fun(dap: table))[] }
+---@type { plugins: table[], servers: table<string, LangServer>, tools: string[], formatters: table, formatter_config: table, save: table, on_type: table<string, true>, linters: table, dap: (fun(dap: table))[] }
 local merged
 
 function M.all()
@@ -53,6 +54,7 @@ function M.all()
     formatters = {},
     formatter_config = {},
     save = {},
+    on_type = {},
     linters = {},
     dap = {},
   }
@@ -66,7 +68,7 @@ function M.all()
       end
     end
     table.insert(merged.dap, lang.dap)
-    for _, field in ipairs({ "servers", "formatters", "formatter_config", "save", "linters" }) do
+    for _, field in ipairs({ "servers", "formatters", "formatter_config", "save", "on_type", "linters" }) do
       for key, value in pairs(lang[field] or {}) do
         assert(merged[field][key] == nil, ("%s.%s is defined twice (second: lang/%s.lua)"):format(field, key, name))
         merged[field][key] = value

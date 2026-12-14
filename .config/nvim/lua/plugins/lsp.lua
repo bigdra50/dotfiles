@@ -310,6 +310,10 @@ return {
             if cmp.snippet_active() then
               return cmp.accept()
             end
+            local snippet = require("config.completion").same_name_snippet(cmp)
+            if snippet then
+              return cmp.accept({ index = snippet })
+            end
             return cmp.select_and_accept()
           end,
           "snippet_forward",
@@ -350,6 +354,14 @@ return {
           lsp = {
             fallbacks = {}, -- 既定では、LSP の候補があると buffer の単語を出さない
             async = true, -- 既定では、LSP の応答を最長 2 秒待ってからメニューを出す
+            override = {
+              -- 確定の直前に、値を返さない関数の呼び出しへ ; を加える
+              execute = function(source, ctx, item, callback, accept)
+                source:execute(ctx, item, callback, function()
+                  accept(ctx, require("config.pairs").finish_call(item))
+                end)
+              end,
+            },
           },
         },
       },

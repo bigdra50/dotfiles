@@ -50,15 +50,18 @@ return {
   {
     "windwp/nvim-autopairs",
     event = "InsertEnter",
-    opts = {
-      disable_filetype = { "snacks_picker_input", "vim" },
-    },
+    config = function()
+      require("config.pairs").setup({ disable_filetype = { "snacks_picker_input", "vim" } })
+    end,
   },
   {
     "windwp/nvim-ts-autotag",
     event = "InsertEnter",
     dependencies = { "nvim-treesitter/nvim-treesitter" },
-    config = true,
+    opts = {
+      -- タグを書かない言語。> の割り当てが、型引数の > を越える nvim-autopairs の割り当てを消す
+      per_filetype = { rust = { enable_close = false }, typescript = { enable_close = false } },
+    },
   },
   {
     "kylechui/nvim-surround",

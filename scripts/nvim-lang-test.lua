@@ -10,6 +10,7 @@
 --   P7 Biome の設定があるプロジェクトで選ぶフォーマッタは、Biome が対応する filetype では biome、ほかでは prettier
 --   P8 上の階層に .venv があるプロジェクトでは、basedpyright に .venv の Python を渡す。無ければ渡さない
 --   P9 フローティングウィンドウの枠と中身の背景は、どのプラグインでも同じ不透明な色
+--   P10 C# の字下げは 4 文字。.editorconfig に幅があればその値。filetype を付け直した後と、2 文字で保存したセッションを開いた後も変わらない
 --
 -- 前提: プラグインは導入済み。言語サーバーは WAIT_MS 以内に attach する
 local WAIT_MS = tonumber(vim.env.NVIM_LANG_TEST_WAIT or "15000")
@@ -38,6 +39,7 @@ local OWNER = {
 ---@field extra? table<string, string> 一緒に置くファイル
 ---@field python? string|false P8 で期待する Python。プロジェクトからの相対パスで、false は渡さないこと
 ---@field fmt? string[] P7 で期待するフォーマッタ
+---@field indent? integer P10 で期待する字下げの幅
 ---@field unformatted? boolean P5 の対象。text は整形すると変わる内容にする
 
 local cargo = '[package]\nname = "s"\nversion = "0.1.0"\nedition = "2021"\n'
@@ -170,6 +172,19 @@ local CASES = {
     lang = "cs",
     lsp = { roslyn = "roslyn-language-server" },
     extra = { ["a.csproj"] = '<Project Sdk="Microsoft.NET.Sdk"></Project>\n' },
+    indent = 4,
+  },
+  cs_editorconfig = {
+    file = "a.cs",
+    text = "class A { }\n",
+    ft = "cs",
+    lang = "cs",
+    lsp = { roslyn = "roslyn-language-server" },
+    extra = {
+      ["a.csproj"] = '<Project Sdk="Microsoft.NET.Sdk"></Project>\n',
+      [".editorconfig"] = "root = true\n[*.cs]\nindent_style = space\nindent_size = 3\n",
+    },
+    indent = 3,
   },
   scad = { file = "a.scad", text = "cube(1);\n", ft = "openscad", lsp = { openscad_lsp = "openscad-lsp" } },
   shader = { file = "a.shader", text = 'Shader "A" {}\n', ft = "shaderlab" },
@@ -258,7 +273,18 @@ vim.schedule(function()
   end
   local pyright = vim.lsp.get_clients({ name = "basedpyright" })[1]
   local python = pyright and vim.tbl_get(pyright.settings, "python", "pythonPath") or false
-  vim.fn.writefile({ vim.json.encode({ fmt = fmt, python = python, errors = errors(), ft = vim.bo.filetype, lsp = names(), loaded = loaded, notes = notes, err = vim.v.errmsg }) }, out)
+  local lsp, indent = names(), {} -- 下の %bwipeout は、サーバーも外す
+  if vim.env.PROBE_INDENT == "1" then
+    local function note(when) indent[when] = { vim.fn.shiftwidth(), vim.bo.tabstop } end
+    note("opened")
+    vim.bo.filetype = vim.bo.filetype
+    note("filetype set again")
+    vim.bo.shiftwidth, vim.bo.tabstop = 2, 2
+    local session = vim.fn.getcwd() .. "/.session.vim"
+    vim.cmd("mksession! " .. session .. " | silent %bwipeout! | silent source " .. session)
+    note("session restored")
+  end
+  vim.fn.writefile({ vim.json.encode({ indent = indent, fmt = fmt, python = python, errors = errors(), ft = vim.bo.filetype, lsp = lsp, loaded = loaded, notes = notes, err = vim.v.errmsg }) }, out)
   vim.cmd("qall!")
 end)
 ]==]
@@ -299,6 +325,7 @@ local function probe(name, case, opts)
       PROBE_WAIT = tostring(WAIT_MS),
       PROBE_SAVE = opts.save and "1" or "0",
       PROBE_FMT = case and case.fmt and "1" or "0",
+      PROBE_INDENT = case and case.indent and "1" or "0",
       PATH = opts.path,
       XDG_DATA_HOME = opts.data,
       -- 並列に起動した nvim が、普段のキャッシュと状態を書き合わないようにする
@@ -473,6 +500,9 @@ local function run(name)
   if case.python ~= nil and vim.list_contains(state.lsp, "basedpyright") then
     local python = case.python and state.dir .. "/" .. case.python
     check("P8 " .. name, state.python == python, ("expected %s, got %s"):format(python, state.python))
+  end
+  for when, got in pairs(case.indent and state.indent or {}) do
+    check(("P10 %s (%s)"):format(name, when), vim.deep_equal(got, { case.indent, case.indent }), vim.inspect(got))
   end
   if case.fmt then
     check("P7 " .. name, vim.deep_equal(state.fmt, case.fmt), "chose " .. table.concat(state.fmt, ", "))
