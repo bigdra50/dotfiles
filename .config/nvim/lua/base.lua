@@ -21,6 +21,7 @@ vim.opt.showmatch = true
 vim.opt.display = "lastline"
 vim.opt.wildmode = { "list:longest" }
 vim.opt.autoindent = true
+vim.opt.formatoptions:append("/") -- 文の後ろの // コメントでは、o で次の行に // を入れない
 vim.opt.smartindent = true
 vim.opt.breakindent = true
 vim.opt.hlsearch = true

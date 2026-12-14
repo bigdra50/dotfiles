@@ -43,7 +43,7 @@ local CASES = {
   { "T2 C without a style", "plain/a.c", "  a=1 ;|", "<CR>", "  a=1 ;␤  |", {}, indent = "  " },
   { "T3 Lua", "styled/a.lua", "a=1 |", ";", "a=1 ;|", {} },
   { "T3 TypeScript", "styled/a.ts", "a=1 |", ";", "a=1 ;|", {} },
-  { "T3 open comment", "styled/a.cpp", "    /* a=1|", "<CR>b", "    /* a=1␤    * b|", {}, indent = "    " },
+  { "T3 open comment", "styled/a.cpp", "    /* a=1|", "<CR>b", "    /* a=1␤     * b|", {}, indent = "    " },
   { "T3 block comment", "styled/a.cpp", "    /* a=1| */", "<CR>b", "    /* a=1␤     * b|*/", {}, indent = "    " },
   { "T3 line comment", "plain/a.cs", "    // a=1|", ";", "    // a=1;|", {} },
   { "T3 new line comment", "plain/a.cs", "    |", "// a=1;", "    // a=1;|", {} },

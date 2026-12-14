@@ -13,6 +13,7 @@
 --   K10 入力した単語と選んだ候補の名前が同じでも、確定すると import が加わるなら、Enter は確定する
 --   K12 入力した単語と同じ名前のスニペットがあり、選んだ候補が確定しても何も変わらないものなら、Tab はスニペットを展開する
 --   K11 画面の下端でスニペットを確定しても、仮の文字は選択されたまま残り、ほかの文字は入らない
+--   K13 スニペットの同じ番号の欄は、1 文字だけ打って Tab か Esc を押しても、同じ文字になる
 --
 -- 前提: プラグインと、K9 の言語のパーサーは導入済み。候補は、開いているバッファの単語と、プロセス内の模擬サーバーから出る
 local WAIT_MS = 5000
@@ -78,6 +79,11 @@ local SNIPPET = function()
   vim.wait(150)
 end
 
+local MIRROR = function()
+  lua([[vim.snippet.expand("for (${1:i} = 0; $1 < ${2:n}; $1++)$0")]])
+  vim.wait(300)
+end
+
 ---@type { [1]: string, [2]: (string|fun())[], [3]: string[], ft?: string, head?: string, leader?: true, server?: string, item?: table }[] 名前、操作、期待する行（$1 と $2 は 1 番目と 2 番目の候補）、filetype、1 行目、行頭の空白と * を比べないか、模擬サーバーの名前と候補
 local CASES = {
   { "K1 Tab accepts the first item", { "ban", OPEN, "<Tab>", CLOSED }, { "$1" } },
@@ -89,6 +95,15 @@ local CASES = {
   { "K3 Tab jumps forward over the menu", { SNIPPET, "ban", OPEN, "<Tab>", "X" }, { "f(ban, X)" } },
   { "K3 S-Tab jumps backward", { SNIPPET, "<Tab>", "<S-Tab>", "X" }, { "f(X, b)" } },
   { "K3 Tab accepts the selected item", { SNIPPET, "ban", OPEN, "<C-n>", "<Tab>", CLOSED }, { "f($1, b)" } },
+  { "K13 Tab after one character", { MIRROR, "j", "<Tab>", "m" }, { "for (j = 0; j < m; j++)" } },
+  { "K13 Tab at once", { MIRROR, "j<Tab>", "m" }, { "for (j = 0; j < m; j++)" } },
+  { "K13 Tab after two characters", { MIRROR, "j", "k", "<Tab>", "m" }, { "for (jk = 0; jk < m; jk++)" } },
+  {
+    "K13 S-Tab after one character",
+    { MIRROR, "<Tab>", "m", "<S-Tab>", "j", "<S-Tab>", "x" },
+    { "for (jx = 0; jx < m; jx++)" },
+  },
+  { "K13 Esc after one character", { MIRROR, "j", "<Esc>" }, { "for (j = 0; j < n; j++)" } },
   { "K4 Enter accepts the first item", { "ban", OPEN, "<CR>", CLOSED }, { "$1" } },
   { "K4 Enter accepts the selected item", { "ban", OPEN, "<C-n>", "<CR>", CLOSED }, { "$2" } },
   { "K5 C-n opens the menu", { "<C-n>", OPEN }, { "" } },
@@ -106,7 +121,7 @@ local CASES = {
     { "$1" },
     ft = "markdown",
   },
-  { "K9 Enter breaks the line in a comment", { "-- 設定", OPEN, "<CR>", "x" }, { "-- 設定", "-- x" }, ft = "lua" },
+  { "K9 Enter breaks the line in a comment", { "-- 設定", OPEN, "<CR>", "x" }, { "-- 設定", "x" }, ft = "lua" },
   {
     "K9 Enter accepts the first item outside comments",
     { "ban", OPEN, "<CR>", CLOSED },

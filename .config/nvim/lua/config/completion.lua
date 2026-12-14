@@ -66,6 +66,14 @@ local function adds_import(item)
   return lazy ~= nil and item.labelDetails ~= nil and lazy(item.labelDetails)
 end
 
+--- 打っている単語が、. や -> や :: の後にあるか
+---@param ctx blink.cmp.Context
+---@return boolean
+function M.after_member_access(ctx)
+  local before = ctx.line:sub(1, ctx.bounds.start_col - 1)
+  return before:find("[^%.]%.$") ~= nil or before:find("%->$") ~= nil or before:find("::$") ~= nil
+end
+
 --- 入力した単語。ctx.get_keyword() は、C-n で仮に挿入された文字を返すので、候補を出した時点の行から取る
 ---@param ctx blink.cmp.Context
 ---@return string
@@ -84,7 +92,7 @@ end
 ---@return boolean
 function M.typed_out(cmp)
   local ctx, item = cmp.get_context(), cmp.get_selected_item()
-  if not ctx or not item or adds_import(item) then
+  if not ctx or not item or item.postfix or adds_import(item) then
     return false
   end
   local typed = typed_word(ctx)
@@ -111,6 +119,17 @@ function M.same_name_snippet(cmp)
       return index
     end
   end
+end
+
+--- スニペットの次（direction が 1）か前（-1）の欄へ移る。同じ番号の欄を、先に今の欄の文字にそろえる。
+--- 仮の文字を 1 文字目で置き換えたとき、本体は TextChangedI を発行せず、ほかの欄が古いまま残る
+---@param direction 1|-1
+function M.jump_snippet(direction)
+  if vim.snippet.active() then
+    -- グループの名前は公開されていない。変わった版でも、欄の移動は続ける
+    pcall(vim.api.nvim_exec_autocmds, "TextChangedI", { group = "nvim.snippet", buffer = 0 })
+  end
+  vim.snippet.jump(direction)
 end
 
 return M

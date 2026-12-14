@@ -344,6 +344,11 @@ return {
         ghost_text = { enabled = true, show_without_selection = true }, -- Tab で確定する候補を見せる
       },
       signature = { enabled = true },
+      snippets = {
+        jump = function(direction)
+          require("config.completion").jump_snippet(direction)
+        end,
+      },
       sources = {
         default = { "lsp", "snippets", "buffer", "path" },
         -- 数字だけでは候補を出さない（C-n では出る）。Tab が字下げにならず、数字を含む名前に置き換わる
@@ -355,18 +360,39 @@ return {
             fallbacks = {}, -- 既定では、LSP の候補があると buffer の単語を出さない
             async = true, -- 既定では、LSP の応答を最長 2 秒待ってからメニューを出す
             override = {
-              -- 確定の直前に、値を返さない関数の呼び出しへ ; を加える
+              get_completions = function(source, ctx, callback)
+                return require("config.postfix").get_completions(source, ctx, callback)
+              end,
               execute = function(source, ctx, item, callback, accept)
                 source:execute(ctx, item, callback, function()
-                  accept(ctx, require("config.pairs").finish_call(item))
+                  if item.postfix then
+                    accept(ctx, require("config.postfix").finish(item))
+                  else
+                    -- 値を返さない関数の呼び出しへ ; を加える
+                    local finished, after = require("config.pairs").finish_call(item)
+                    accept(ctx, finished)
+                    if after then
+                      after()
+                    end
+                  end
                 end)
               end,
             },
           },
+          snippets = {
+            should_show_items = function(ctx)
+              return not require("config.completion").after_member_access(ctx)
+            end,
+          },
         },
       },
       -- Rust の照合ライブラリを入れられない環境では Lua 版を使う
-      fuzzy = { implementation = "prefer_rust" },
+      fuzzy = {
+        implementation = "prefer_rust",
+        sorts = function()
+          return require("config.postfix").sorts()
+        end,
+      },
       cmdline = {
         keymap = {
           preset = "none",

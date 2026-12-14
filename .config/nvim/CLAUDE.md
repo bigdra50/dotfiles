@@ -55,7 +55,10 @@ init.lua
 | 補完の先頭の候補を選んでおくか、`<CR>` で確定するかの判定 | `lua/config/completion.lua` |
 | `<leader>c` から呼ぶコード操作 | `lua/config/code.lua` |
 | 未解決の名前に import を加える処理 | `lua/config/imports.lua` |
-| 括弧と `<>` を閉じる規則、`;` を入れる位置の判定 | `lua/config/pairs.lua` |
+| 括弧と `<>` を閉じる規則、`;` を入れる位置の判定、コメントの末尾の Enter | `lua/config/pairs.lua` |
+| 式の後ろに打つひな形（`x.if` など）の判定と展開 | `lua/config/postfix.lua` |
+| 書きかけの行を構文解析する共通の関数 | `lua/config/syntax.lua` |
+| C と C++ の字下げ | `lua/config/indent.lua`、設定は `lua/plugins/lang/cpp.lua` の `CINOPTIONS` |
 | 入力中の整形、C# の `///` の展開 | `lua/config/typing.lua` |
 | フローティングウィンドウの配色 | `lua/config/highlights.lua` |
 
@@ -121,6 +124,7 @@ C、C++、C# は、入力中にも整形する（`lua/config/typing.lua`）。
 | C# | `;`、`}`、Enter を打ったとき | なし |
 | C、C++ | Enter を打ったとき。直前の文を整形する | `.clang-format` があるとき |
 
+- C と C++ の字下げは、本体の `cindent` で LLVM の形にする。ほかの言語は Treesitter で字下げする。書きかけの C++ では構文木が壊れ、Treesitter では引数の行が浅くなるため
 - 対象は、各言語の `on_type` に書いた filetype のうち、保存時の整形の条件を満たすファイル
 - コメントの中、補完を確定した Enter、マクロの記録中は整形しない
 - サーバーの応答より先に次の文字を打つと、その回の整形は行わない
@@ -239,6 +243,23 @@ Mason で入れないものは次のとおり。
 import が加わる候補かは、候補に付く編集で見分ける。
 編集を後から返すサーバー（rust-analyzer、roslyn、tsc、vtsls）は、`completion.lua` の `LAZY_IMPORT` にある目印で見分ける。
 
+式の後ろに `.` と名前を打つと、ひな形に展開できる（挿入モード、lua/config/postfix.lua）。
+`scripts/nvim-postfix-test.lua` が検査する（`mise run nvim:test:postfix`）。
+
+| 打つ文字 | 展開した結果 | 言語 |
+|------|------|------|
+| `a > 0.if` | `if (a > 0) { }` | C、C++、C# |
+| `names().foreach` | C++ は `for (auto &&item : names()) { }`、C# は `foreach (var item in names()) { }` | C++、C# |
+| `now().var` | `auto value = now();`、`var value = now();` | C++、C# |
+| `x.static_cast` | `static_cast<T>(x)` | C++ |
+| `MoveNode.make_shared` | `std::make_shared<MoveNode>()` | C++ |
+
+- ひな形の一覧は `lua/plugins/lang/{cpp,cs}.lua` にある。Go では gopls が同じ働きの候補を返す
+- メンバーの名前が先に並ぶ。ひな形の名前を打ち終えると、ひな形がメンバーの途中までの一致より先になる
+- 文になるひな形（`if`、`var` など）は、その行が式だけの文のときに出る。引数、代入の右辺、`return` の後では出ない
+- 数値の直後では、2 文字打つと出る。`0.f` の後の Enter を、ひな形の確定にしないため
+- 言語を加えるには、`Lang` の `postfix` に、メンバーの参照を表すノードの種類とひな形の表を書き、`scripts/nvim-postfix-test.lua` に例を加える
+
 括弧と `;` の自動入力（挿入モード、lua/config/pairs.lua）は次のとおり。
 `scripts/nvim-pairs-test.lua` が検査する（`mise run nvim:test:pairs`）。
 
@@ -248,6 +269,8 @@ import が加わる候補かは、候補に付く編集で見分ける。
 | `<` | 型引数なら `>` を補う。`>` を打つと越える | C、C++、C#、Rust、Swift、TypeScript |
 | `{` | class、struct、enum、union なら `};` を補う | C、C++ |
 | `<C-v>;` | `;` をその場に入れる | すべて |
+| Enter | 行コメントの末尾では、次の行に `//` や `--` を入れない。コメントの途中と、`///` などの文書コメントでは入れる | パーサーのある言語 |
+| `(` の後の Enter | `)` をカーソルの右に残す。ほかの言語では、`)` は独立した行になる | C、C++ |
 | 補完の確定 | 値を返さない関数の呼び出しが文になる場所なら、末尾に `;` も入る。`sto` から `stop();` になる | C++ |
 
 - 文字列、コメント、`for` の `( )`、文が並ぶ `{ }` の中では、`;` はその場か、ブロックの内側に入る
@@ -256,7 +279,8 @@ import が加わる候補かは、候補に付く編集で見分ける。
 - 同じ理由で、Rust と TypeScript では nvim-ts-autotag のタグ閉じを切ってある。`html!` などのマクロの中でも、閉じタグは自動で入らない
 - パーサーが無い言語では、`;` は `)` と `]` だけを越える
 - `<` に続けて空白、`=`、`<` を打つと、補った `>` は消える
-- 補完の確定で `;` が入るのは、clangd が戻り値の型を `void` と返した関数だけ。引数、代入の右辺、`return`、宣言、class の本体では入らない
+- 補完の確定で `;` が入るのは、clangd が戻り値の型を `void` と返した関数だけ。多重定義のある関数（`push_back` など）では、確定の後に引数ヒントを求め、どの定義も値を返さなければ `;` を加える
+- 引数、代入の右辺、`return`、宣言、class の本体では入らない
 - 確定で入った `;` の直後に自分で `;` を打っても、重ならない。2 つ目からと、挿入モードを抜けた後は、そのまま入る
 - マクロの記録中は、どれも動かない
 
@@ -309,7 +333,7 @@ Rust バッファのキーバインド（plugins/lang/rust.lua、バッファロ
 - Snacks.nvim: dashboard、picker、terminal、input、notifier、image preview（wezterm）等を統合。ファジーファインダーとターミナルは Snacks だけを使う
 - picker の files と grep は Unity の `*.meta` を除く。入力欄の `<C-u>` / `<C-d>` は挿入モードの既定の動きのまま
 - Snacks の input、picker（`vim.ui.select`）、dashboard は UIEnter で有効になる。headless の `:checkhealth snacks` ではエラーになるが、異常ではない
-- nvim-treesitter は main ブランチ。パーサーは `tree-sitter` CLI（mise で入れる）でビルドし、`stdpath("data")/site` に入る。highlight と indent は `plugins/editor.lua` の FileType の autocmd で有効にする。クエリのコンパイルは画面を止めるので、`config/treesitter.lua` が 1 種類ずつ間を空けて行う。一覧に無い言語のパーサーは、その言語のファイルを開いたときに入る
+- nvim-treesitter は main ブランチ。パーサーは `tree-sitter` CLI（mise で入れる）でビルドし、`stdpath("data")/site` に入る。highlight と indent（C と C++ を除く）は `plugins/editor.lua` の FileType の autocmd で有効にする。クエリのコンパイルは画面を止めるので、`config/treesitter.lua` が 1 種類ずつ間を空けて行う。一覧に無い言語のパーサーは、その言語のファイルを開いたときに入る
 - inlay hints は最初の LspAttach で有効になる。`<leader>i` で消すと、次のファイルを開いても消えたまま
 - Haskell の hoogle 検索（`<leader>hs`）は telescope が無いのでブラウザーで開く。ローカルの hoogle と fast-tags は入れていない
 - Haskell のデバッグは hdb（mise の `github:well-typed/haskell-debugger`、ラッパーを PATH に出す）と nvim-dap で行う

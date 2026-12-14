@@ -102,8 +102,12 @@ local function start(buf, lang)
   if not vim.api.nvim_buf_is_valid(buf) or not pcall(vim.treesitter.start, buf, lang) then
     return
   end
+  local cinoptions = require("config.lang").all().cinoptions[vim.bo[buf].filetype]
+  if cinoptions then
+    vim.bo[buf].cinoptions = cinoptions
+    vim.bo[buf].indentexpr = "v:lua.require'config.indent'.c()"
   -- indents クエリの無い言語で indentexpr を差し替えると、インデントが計算されなくなる
-  if vim.treesitter.query.get(lang, "indents") then
+  elseif vim.treesitter.query.get(lang, "indents") then
     vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
   end
 end

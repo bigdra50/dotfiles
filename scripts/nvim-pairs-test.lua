@@ -15,6 +15,13 @@
 --   V3 値を返す関数、関数のアドレス、C++ 以外では、V1 の ; は入らない
 --   V4 カーソルの右に、空白、}、コメントのほかの文字があれば、V1 の ; は入らない
 --   V5 V1 の ; の直後に打った ; は、1 つだけ無視する。挿入モードを抜けた後は無視しない
+--   V6 多重定義を 1 件にまとめた候補では、どの定義も値を返さないときだけ、確定の直後に V1 の ; が入る。
+--      応答を待つ間に打った文字と、カーソルの左右の文字は変わらない
+--   E1 行コメントの末尾の Enter では、次の行にコメントの記号が入らない。コメントの途中の Enter と、/// や --- では入る
+--   E2 文の後ろの行コメントでは、ノーマルモードの o でも、次の行に記号が入らない。コメントだけの行の o では入る
+--   E3 : を打っても、case、default、アクセス指定子で始まる行のほかでは、字下げが変わらない
+--   E4 C と C++ の Enter では、次の行が LLVM の字下げになる。呼び出しが書きかけでも変わらない
+--   E5 C と C++ の ( ) の間の Enter では、) はカーソルのすぐ右に残る。ほかの言語では、) は独立した行になる
 --
 -- 前提: プラグインと、下の言語のパーサーは導入済み。V の候補は、プロセス内の模擬サーバーが clangd と同じ形で返す
 local tmp = assert(vim.uv.fs_realpath(vim.fs.dirname(vim.fn.tempname())))
@@ -74,6 +81,27 @@ local CASES = {
   -- class と struct の };
   { "cpp", "class A |", "{", "class A {|};" }, { "cpp", "class A : public B |", "{\r", "class A : public B {␤  |␤};" }, { "cpp", "enum class A : int |", "{X}", "enum class A : int {X}|;" }, { "cpp", "template <typename T> struct A |", "{", "template <typename T> struct A {|};" }, { "cpp", "class A␤|", "{", "class A␤{|};" },
   { "cpp", "struct A a = |", "{", "struct A a = {|}" }, { "cpp", "int a[] = {|};", "\b", "int a[] = |;" }, { "cpp", "x = {|}", "{", "x = {{|}}" }, { "cpp", "std::vector<|>", "\b", "std::vector|" }, { "cpp", "std::vector<|> a; int b;", "int>", "std::vector<int>| a; int b;" }, { "cpp", "void f() |", "{", "void f() {|}" }, { "cpp", "struct A f() |", "{", "struct A f() {|}" }, { "cs", "class A |", "{", "class A {|}" }, { "cpp", "namespace n |", "{", "namespace n {|}" }, { "cpp", "if (a) |", "{", "if (a) {|}" }, { "cpp", "class A |", "{\b", "class A |" }, { "cpp", "class A |", "{};", "class A {};|" },
+  -- E1
+  { "cpp", "void f() {␤  a(); // b|␤}", "\rx", "void f() {␤  a(); // b␤  x|␤}" }, { "cpp", "void f() {␤  // あ|␤}", "\rx", "void f() {␤  // あ␤  x|␤}" }, { "cpp", "if (a) { // b|␤}", "\rx", "if (a) { // b␤  x|␤}" }, { "cpp", "// a| b", "\r", "// a␤// |b" },
+  { "cpp", "/// a|", "\rx", "/// a␤/// x|" }, { "cpp", "/*␤ * a|␤ */", "\rx", "/*␤ * a␤ * x|␤ */" }, { "cpp", 'f("// a|', "\rx", 'f("// a␤  x|' }, { "cpp", "// a|", "\rb\rc", "// a␤b␤c|" }, { "cpp", "// a|", "\r/// b\rc", "// a␤/// b␤/// c|" },
+  { "cs", "// a|", "\rx", "// a␤x|" }, { "cs", "/// a|", "\rx", "/// a␤/// x|" }, { "rust", "// a|", "\rx", "// a␤x|" }, { "rust", "//! a|", "\rx", "//! a␤//! x|" }, { "typescript", "// a|", "\rx", "// a␤x|" }, { "go", "// a|", "\rx", "// a␤x|" },
+  { "lua", "-- a|", "\rx", "-- a␤x|" }, { "lua", "--- a|", "\rx", "--- a␤--- x|" }, { "python", "# a|", "\rx", "# a␤x|" },
+  -- E3
+  { "cpp", "void f() {␤  a();␤  |␤}", "std:", "void f() {␤  a();␤  std:|␤}" }, { "cpp", "class A {␤  void f() {␤    a();␤    |␤  }␤␤  b::C<d::E>::F c;␤};", "std::vec", "class A {␤  void f() {␤    a();␤    std::vec|␤  }␤␤  b::C<d::E>::F c;␤};" },
+  { "cpp", "class A {␤  |␤};", "public:", "class A {␤public:|␤};" }, { "cpp", "void f() {␤  switch (a) {␤  |␤  }␤}", "case A::B:", "void f() {␤  switch (a) {␤  case A::B:|␤  }␤}" }, { "c", "void f() {␤  a();␤  |␤}", "b ? c :", "void f() {␤  a();␤  b ? c :|␤}" },
+  { "cs", "class A {␤  void F() {␤    G(␤      |);␤  }␤}", "name:", "class A {␤  void F() {␤    G(␤      name:|);␤  }␤}" }, { "cs", "class A {␤  void F() {␤    a();␤    |␤  }␤}", "global::B", "class A {␤  void F() {␤    a();␤    global::B|␤  }␤}" },
+  -- E4
+  { "cpp", "void f() {␤  a = g<T>(|);␤}", "\r1, 2,\r[this](int b) {\rh(b);", "void f() {␤  a = g<T>(␤      1, 2,␤      [this](int b) {␤        h(b);|␤      });␤}" }, { "cpp", "void f() {␤  LOG(a(),|);␤}", "\rb.get()->c", "void f() {␤  LOG(a(),␤      b.get()->c|);␤}" },
+  { "cpp", "void f() {␤  auto a =|␤}", "\rg();", "void f() {␤  auto a =␤      g();|␤}" }, { "cpp", "namespace n {|}", "\rint a;", "namespace n {␤int a;|␤}" }, { "cpp", "void f() {␤  switch (a) {|}␤}", "\rcase 1:\rb();", "void f() {␤  switch (a) {␤  case 1:␤    b();|␤  }␤}" },
+  { "cpp", "void f() {␤  switch (a) {␤  case 1: {|}␤  }␤}", "\rb();", "void f() {␤  switch (a) {␤  case 1: {␤    b();|␤  }␤  }␤}" }, { "cpp", "int|", "\rf();", "int␤f();|" }, { "cpp", "A::A()|", "\r: a(1) {}", "A::A()␤    : a(1) {}|" },
+  { "cpp", "A::A()|", "\r: a(1),\rb(2) {\rc();\rd();", "A::A()␤    : a(1),␤      b(2) {␤  c();␤  d();|␤}" }, { "cpp", "A::A()␤    : a(1) {␤  b();␤    |", "}", "A::A()␤    : a(1) {␤  b();␤}|" }, { "cpp", "void f() {␤  g(a,␤    ::b,|);␤}", "\rc", "void f() {␤  g(a,␤    ::b,␤    c|);␤}" },
+  { "cpp", "class A {␤  A(int b,␤    int c)|␤};", "\r: a(1) {\rc();", "class A {␤  A(int b,␤    int c)␤      : a(1) {␤    c();|␤  }␤};" },
+  { "cpp", "void f() {␤  a = b ? c(1)␤        : d(1,|);␤}", "\re", "void f() {␤  a = b ? c(1)␤        : d(1,␤            e|);␤}" }, { "cpp", "void f() {␤  if (a &&␤      b) {|}␤}", "\rc();", "void f() {␤  if (a &&␤      b) {␤    c();|␤  }␤}" },
+  { "cpp", "void f() {␤  if ((a &&|) || c) {}␤}", "\rb", "void f() {␤  if ((a &&␤       b|) || c) {}␤}" },
+  -- E5
+  { "cpp", "void f() {␤  g(|);␤}", "\ra);", "void f() {␤  g(␤      a);|␤}" }, { "cpp", "void f() {␤  g(␤      a␤  |␤}", ");", "void f() {␤  g(␤      a␤  );|␤}" }, { "c", "void f() {␤  |␤}", "g(\r", "void f() {␤  g(␤      |)␤}" },
+  { "typescript", "g(|);", "\r", "g(␤  |␤);" }, { "rust", "fn f() {␤  g(|);␤}", "\r", "fn f() {␤  g(␤    |␤  );␤}" }, { "cpp", "int a[] = {|};", "\r", "int a[] = {␤  |␤};" },
+  { "c", "void f() {␤  g(a,|);␤}", "\rb", "void f() {␤  g(a,␤    b|);␤}" }, { "cpp", "class A {␤  A()|␤};", "\r: a(1) {}", "class A {␤  A()␤      : a(1) {}|␤};" },
 }
 
 -- 乱数で作った入れ子の式。閉じ括弧で終わる
@@ -124,6 +152,25 @@ local TEMPLATE =
   { label = "cast", kind = 2, detail = "void", insertText = "cast<${1:class U}>()", insertTextFormat = 2 }
 local OVERRIDE = { label = "ovr", kind = 2, insertText = "void ovr(int) override", insertTextFormat = 1 }
 
+--- clangd が、多重定義を 1 件にまとめて返す候補。returns は、引数ヒントに出る戻り値の型
+local function overloads(returns, delay)
+  local signatures = vim.tbl_map(function(result)
+    return { label = ("post(std::function<void () -> int> a, T b = T()) -> %s"):format(result) }
+  end, returns)
+  local item = { label = "post", kind = 2, detail = ("[%d overloads]"):format(#returns), sortText = "post" }
+  return vim.tbl_extend("error", item, {
+    insertText = "post($0)",
+    insertTextFormat = 2,
+    signatures = signatures,
+    delay = delay,
+  })
+end
+local SFINAE = "typename std::enable_if_t<is_message<T>::value && std::is_same<T, M>::value>"
+local POST = overloads({ "void", SFINAE, "__pstl::__enable_if_execution_policy<E, void>" })
+local INSERT = overloads({ "void", "iterator" })
+local ASSIGN = overloads({ "void", "std::enable_if_t<is_message<T>::value, int>" })
+local LATE = overloads({ "void", "void" }, 400)
+
 local function body(statement)
   return "void f() {␤  " .. statement .. "␤  int y;␤}"
 end
@@ -160,6 +207,11 @@ local COMPLETED = {
   -- V5
   { { STOP }, body("|"), "sto", "<CR>;", body("stop();|") }, { { STOP }, body("|"), "sto", "<CR>;;", body("stop();;|") }, { { RUN }, body("|"), "ru", "<CR>5;", body("run(5);|") }, { { RUN }, body("|"), "ru", "<CR>5<Tab>;", body("run(5);|") },
   { { STOP }, body("|"), "sto", "<CR><Esc>a;", body("stop();;|") }, { { STOP }, body("|"), "sto", "<CR><CR>a;", body("stop();␤  a;|") },
+  -- V6
+  { { POST }, body("|"), "pos", "<CR>", body("post(|);") }, { { POST }, body("t->|"), "pos", "<CR>a;", body("t->post(a);|") }, { { POST }, body("t.|"), "pos", "<CR>a);", body("t.post(a);|") }, { { POST }, body("run([this] { | });"), "pos", "<CR>a", body("run([this] { post(a|); });") },
+  { { INSERT }, body("|"), "pos", "<CR>", body("post(|)") }, { { ASSIGN }, body("|"), "pos", "<CR>", body("post(|)") }, { { POST }, body("auto x = |"), "pos", "<CR>", body("auto x = post(|)") }, { { POST }, body("|;"), "pos", "<CR>", body("post(|);") }, { { POST }, body("g(|);"), "pos", "<CR>", body("g(post(|));") },
+  { { LATE }, body("|"), "pos", "<CR>ab<WAIT>c", body("post(abc|);") }, { { LATE }, body("|"), "pos", "<CR>a;<WAIT>", body("post(a);|") }, { { LATE }, body("|"), "pos", "<CR>a)<WAIT>", body("post(a);|") }, { { LATE }, body("|"), "pos", "<CR>a)<WAIT>;", body("post(a);|") },
+  { { LATE }, body("|"), "pos", "<CR>a).b<WAIT>", body("post(a).b|") }, { { LATE }, body("|"), "pos", "<CR>a<Esc><WAIT>", body("post(|a)") }, { { LATE }, body("|"), "pos", "<CR>a, g(1)<WAIT>", body("post(a, g(1)|);") },
 }
 
 local chan = vim.fn.jobstart(
@@ -278,7 +330,19 @@ check("S6 literal semicolon", "foo(1;|)", buffer("|"))
 req("nvim_input", "<Esc>")
 vim.wait(20)
 
--- V1〜V5
+-- E2
+open("cpp", "a(); // b|", "|")
+req("nvim_input", "<Esc>ox")
+vim.wait(100)
+check("E2 after a statement", "a(); // b␤x|", buffer("|"))
+open("cpp", "// b|", "|")
+req("nvim_input", "<Esc>ox")
+vim.wait(100)
+check("E2 comment line", "// b␤// x|", buffer("|"))
+req("nvim_input", "<Esc>")
+vim.wait(20)
+
+-- V1〜V6
 lua([[
   require("blink.cmp.config").fuzzy.frecency.enabled = false -- 前の例で確定した候補が、先頭に来ないようにする
 
@@ -290,6 +354,7 @@ lua([[
     local results = {
       initialize = { capabilities = { completionProvider = { triggerCharacters = { ".", ":", ">" } } } },
       ["textDocument/completion"] = { isIncomplete = false, items = items },
+      ["textDocument/signatureHelp"] = { signatures = items[1].signatures or {} },
     }
     vim.lsp.start({
       name = "clangd",
@@ -299,7 +364,8 @@ lua([[
             if method == "initialize" then
               callback(nil, results[method])
             else
-              vim.schedule(function() callback(nil, results[method]) end)
+              local delay = method == "textDocument/signatureHelp" and items[1].delay or 0
+              vim.defer_fn(function() callback(nil, results[method]) end, delay)
             end
             return true, 1
           end,
@@ -319,14 +385,16 @@ end
 for _, case in ipairs(COMPLETED) do
   local items, before, word, keys, after = unpack(case)
   open(case.ft or "cpp", before, "|", items)
-  if before:find("[.:]|") then
+  if before:find("[.:>]|") then
     wait_menu() -- . と : で始めた要求の応答より先に次の文字を打つと、blink.cmp は届いた候補を捨てることがある
   end
   typed(word)
   local shown = wait_menu()
   vim.wait(150) -- 候補の並びが決まるまで
   for key in keys:gsub("<[%w-]+>", "\0%0\0"):gmatch("%Z+") do
-    if key:find("^<") then
+    if key == "<WAIT>" then
+      vim.wait(500)
+    elseif key:find("^<") then
       req("nvim_input", key)
       vim.wait(150)
     else
@@ -350,6 +418,19 @@ check("V1 before undo", body("stop();|"), buffer("|"))
 req("nvim_input", "<Esc>u")
 vim.wait(200)
 check("V1 undo", body(""), buffer())
+
+-- V6 でも同じ
+open("cpp", body("|"), "|", { POST })
+typed("pos")
+wait_menu()
+vim.wait(150)
+req("nvim_input", "<CR>")
+vim.wait(150)
+typed("a")
+check("V6 before undo", body("post(a|);"), buffer("|"))
+req("nvim_input", "<Esc>u")
+vim.wait(200)
+check("V6 undo", body(""), buffer())
 
 vim.fn.jobstop(chan)
 io.write(("%d passed, %d failed\n"):format(passed, failed))

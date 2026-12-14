@@ -48,6 +48,42 @@ vim.api.nvim_create_autocmd("SessionLoadPost", {
   end,
 })
 
+-- ReSharper の C# の一覧にあるもののうち、この場の書き換えだけで済むもの
+---@type table<string, PostfixTemplate>
+local POSTFIX = {
+  ["if"] = { "if (<expr>)\n{\n\t$0\n}", statement = true },
+  ["else"] = { "if (!<operand>)\n{\n\t$0\n}", statement = true },
+  ["while"] = { "while (<expr>)\n{\n\t$0\n}", statement = true },
+  null = { "if (<operand> == null)\n{\n\t$0\n}", statement = true },
+  notnull = { "if (<operand> != null)\n{\n\t$0\n}", statement = true },
+  ["for"] = {
+    "for (var ${1:i} = 0; $1 < <operand>.${2:Length}; $1++)\n{\n\t$0\n}",
+    statement = true,
+  },
+  forr = {
+    "for (var ${1:i} = <operand>.${2:Length} - 1; $1 >= 0; $1--)\n{\n\t$0\n}",
+    statement = true,
+  },
+  foreach = { "foreach (var ${1:item} in <expr>)\n{\n\t$0\n}", statement = true },
+  switch = { "switch (<expr>)\n{\n\t$0\n}", statement = true },
+  lock = { "lock (<expr>)\n{\n\t$0\n}", statement = true },
+  using = { "using (<expr>)\n{\n\t$0\n}", statement = true },
+  var = { "var ${1:value} = <expr>;$0", statement = true },
+  to = { "${1:target} = <expr>;$0", statement = true },
+  ["return"] = { "return <expr>;$0", statement = true },
+  yield = { "yield return <expr>;$0", statement = true },
+  throw = { "throw <expr>;$0", statement = true },
+  await = { "await <operand>$0" },
+  ["not"] = { "!<operand>$0" },
+  par = { "(<expr>)$0" },
+  cast = { "((${1:Type}) <operand>)$0" },
+  arg = { "${1:Method}(<expr>)$0" },
+  parse = { "${1:int}.Parse(<expr>)$0" },
+  tryparse = { "${1:int}.TryParse(<expr>, out var ${2:value})$0" },
+  new = { "new <expr>($1)$0", type = true },
+  typeof = { "typeof(<expr>)$0", type = true },
+}
+
 ---@type Lang
 return {
   plugins = {
@@ -87,4 +123,11 @@ return {
   formatter_config = { csharpier = require("config.csharpier").formatter },
   save = { cs = true },
   on_type = { cs = true },
+  postfix = {
+    cs = {
+      member = "member_access_expression",
+      types = { "generic_name", "identifier", "member_access_expression", "predefined_type" },
+      templates = POSTFIX,
+    },
+  },
 }

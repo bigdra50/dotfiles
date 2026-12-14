@@ -1,8 +1,8 @@
--- 対になる括弧を入れるかと、; をどこへ入れるかの判定。性質は scripts/nvim-pairs-test.lua の S1〜S6、A1、B1、B2、V1〜V5
-local M = {}
+-- 対になる括弧と、;、行コメントの記号を、どこへ入れるかの判定。
+-- 性質は scripts/nvim-pairs-test.lua の S1〜S6、A1、B1、B2、V1〜V6、E1、E5
+local syntax = require("config.syntax")
 
-local SCAN_LINES = 200 -- 対応する開き括弧を、さかのぼって探す行数
-local CLOSER = { ["("] = ")", ["["] = "]", ["{"] = "}" }
+local M = {}
 
 -- ; を右の閉じ括弧の外へ出す filetype
 local SEMICOLON = { "c", "cpp", "cs", "javascript", "javascriptreact", "rust", "typescript", "typescriptreact" }
@@ -27,22 +27,6 @@ M.GENERIC = { "c", "cpp", "cs", "rust", "swift", "typescript" }
 -- 小文字で始まる名前の後ろでも < を閉じる filetype。ほかは、型の名前が大文字で始まる
 local LOWER_GENERIC = { "cpp", "typescript" }
 
---- row 行 col 列（0 始まり）の文字が、文字列かコメントの中か
-local function in_literal(row, col)
-  local ok, node = pcall(vim.treesitter.get_node, { pos = { row, math.max(col, 0) } })
-  node = ok and node or nil
-  while node do
-    local kind = node:type()
-    if kind:find("interpolation", 1, true) or kind == "template_substitution" then
-      return false
-    elseif kind:find("comment", 1, true) or kind:find("string", 1, true) or kind:find("^char") then
-      return true
-    end
-    node = node:parent()
-  end
-  return false
-end
-
 --- カーソルが文字列かコメントの中にあるか
 local function cursor_in_literal(row, col)
   local parser = vim.treesitter.get_parser(0, nil, { error = false })
@@ -51,88 +35,12 @@ local function cursor_in_literal(row, col)
   end
   parser:parse()
   local line = vim.api.nvim_get_current_line()
-  return in_literal(row, col - 1) and (col >= #line or in_literal(row, col))
-end
-
----@class Opener
----@field row integer
----@field col integer 0 始まり
----@field char string
-
---- カーソルを囲む開き括弧のうち、内側から i 番目を返す関数を作る。SCAN_LINES の中に無ければ nil を返す
----@return fun(i: integer): Opener?
-local function enclosing(row, col)
-  local first = math.max(row - SCAN_LINES, 0)
-  local lines = vim.api.nvim_buf_get_lines(0, first, row + 1, false)
-  local r, c, depth, found = row, col, 0, {}
-  local function search()
-    while r >= first do
-      local line = lines[r - first + 1]
-      while c > 0 do
-        local char = line:sub(c, c)
-        c = c - 1
-        if char:find("[%(%)%[%]{}]") and not in_literal(r, c) then
-          if not CLOSER[char] then
-            depth = depth + 1
-          elseif depth > 0 then
-            depth = depth - 1
-          else
-            return { row = r, col = c, char = char }
-          end
-        end
-      end
-      r = r - 1
-      c = r >= first and #lines[r - first + 1] or 0
-    end
-  end
-  return function(i)
-    while #found < i do
-      local opener = search()
-      if not opener then
-        return nil
-      end
-      table.insert(found, opener)
-    end
-    return found[i]
-  end
-end
-
---- row 行 col 列より前にある、空白を除いた直前の文字列。行頭なら前の行を見る
-local function text_before(row, col)
-  local text = vim.api.nvim_buf_get_lines(0, row, row + 1, false)[1]:sub(1, col)
-  while not text:find("%S") and row > 0 do
-    row = row - 1
-    text = vim.api.nvim_buf_get_lines(0, row, row + 1, false)[1]
-  end
-  return vim.trim(text)
-end
-
---- text を構文解析し、誤りの数と根のノードを返す。パーサーが無ければ根は nil
----@return number errors
----@return TSNode? root
-local function parse(lang, text)
-  local ok, parser = pcall(vim.treesitter.get_string_parser, text, lang)
-  if not ok then
-    return math.huge, nil
-  end
-  local root, errors = parser:parse()[1]:root(), 0
-  local function count(node)
-    if node:type() == "ERROR" or node:missing() then
-      errors = errors + 1
-    end
-    for child in node:iter_children() do
-      if child:has_error() or child:missing() then
-        count(child)
-      end
-    end
-  end
-  count(root)
-  return errors, root
+  return syntax.in_literal(row, col - 1) and (col >= #line or syntax.in_literal(row, col))
 end
 
 --- at（1 始まりのバイト位置）の前に ; を入れて構文解析し、誤りの数と、brace にある } の親の種類を返す
 local function probe(lang, text, at, brace)
-  local errors, root = parse(lang, text:sub(1, at - 1) .. ";" .. text:sub(at))
+  local errors, root = syntax.parse(lang, text:sub(1, at - 1) .. ";" .. text:sub(at))
   if not root then
     return errors, ""
   end
@@ -143,114 +51,11 @@ local function probe(lang, text, at, brace)
   return errors, parent and parent:type() or ""
 end
 
---- カーソルを囲む括弧の先頭の宣言から、カーソルの行までを抜き出し、残りの括弧を閉じたもの。
---- ファイル全体を構文解析すると、5000 行で 0.3 秒かかる
----@return string text
----@return integer start text の中での、カーソルの行の始まり（0 始まり）
-local function excerpt(opener, row, col)
-  local open, first = {}, row
-  while opener(#open + 1) do
-    table.insert(open, opener(#open + 1))
-    first = open[#open].row
-  end
-  local lines = vim.api.nvim_buf_get_lines(0, 0, row + 1, false)
-  while
-    first > 0
-    and lines[first]:find("%S")
-    and not lines[first]:find("[;{}]%s*$")
-    and not lines[first]:find("^%s*[#/]")
-  do
-    first = first - 1 -- 宣言が { より前の行から始まるとき
-  end
-  local closers = {}
-  for i = #open, 1, -1 do
-    table.insert(closers, CLOSER[open[i].char])
-  end
-  for at, char in lines[row + 1]:sub(col + 1):gmatch("()([%(%)%[%]{}])") do
-    if not in_literal(row, col + at - 1) then
-      if CLOSER[char] then
-        table.insert(closers, CLOSER[char])
-      else
-        table.remove(closers)
-      end
-    end
-  end
-  local head = table.concat(lines, "\n", first + 1, row + 1)
-  return head .. "\n" .. table.concat(closers):reverse(), #head - #lines[row + 1]
-end
-
--- 中に文が並ぶか、文を 1 つ取るノード
-local STATEMENT_PARENTS = {
-  "case_statement",
-  "compound_statement",
-  "do_statement",
-  "else_clause",
-  "for_range_loop",
-  "for_statement",
-  "if_statement",
-  "labeled_statement",
-  "while_statement",
-}
-
---- カーソルの行で切ると閉じない #if と try を、行と桁を変えずに、閉じなくてよい形へ置き換える
-local function neutral(text)
-  return (
-    ("\n" .. text)
-      :gsub("(\n[ \t]*)#[^\n]*", "%1")
-      :gsub("%f[%w_]try(%s*{)", "   %1")
-      :gsub("%f[%w_]catch[ \t]*%b()", function(clause)
-        return "if(1)" .. (" "):rep(#clause - 5)
-      end)
-      :sub(2)
-  )
-end
-
---- row 行の from から to まで（0 始まり、to は含まない）を関数の呼び出しに置き換えると、それだけで 1 つの文になるか
-local function stands_alone(row, from, to)
-  local opener = enclosing(row, from)
-  if not opener(1) then
-    return false -- 関数の外
-  end
-  local text, start = excerpt(opener, row, from)
-  local before, after = neutral(text:sub(1, start + from)), text:sub(start + to + 1)
-  local errors, root = parse("cpp", before .. "f();" .. after)
-  -- 初期化子の `T t{f()}` も、; を入れると関数の本体と読まれる。; が無いときの誤りの数と比べて見分ける
-  if not root or errors >= parse("cpp", before .. "f()" .. after) then
-    return false
-  end
-  local _, line = before:gsub("\n", "")
-  local node = root:descendant_for_range(line, from, line, from + 1)
-  while node and node:type() ~= "call_expression" do
-    node = node:parent()
-  end
-  local statement = node and node:parent()
-  return statement ~= nil
-    and statement:type() == "expression_statement"
-    and vim.list_contains(STATEMENT_PARENTS, statement:parent():type())
-end
-
 local ADDED = vim.api.nvim_create_namespace("pairs-added-semicolon")
 
---- 補完の候補が、値を返さない C++ の関数の呼び出しで、それだけで 1 つの文になるなら、; を加えた候補を返す
----@param item blink.cmp.CompletionItem textEdit の範囲は、バイト単位に直してあること
----@return blink.cmp.CompletionItem
-function M.finish_call(item)
-  local edit, kinds = item.textEdit, vim.lsp.protocol.CompletionItemKind
-  if
-    vim.bo.filetype ~= "cpp"
-    or not vim.list_contains({ kinds.Function, kinds.Method }, item.kind)
-    or item.detail ~= "void" -- clangd は、戻り値の型を detail に入れる
-    or not vim.endswith(edit.newText, ")") -- 関数のアドレスを取る場所では、括弧が付かない
-  then
-    return item
-  end
-  local row, from, to = edit.range.start.line, edit.range.start.character, edit.range["end"].character
-  local rest = vim.api.nvim_buf_get_lines(0, row, row + 1, false)[1]:sub(to + 1)
-  if not (rest:find("^%s*$") or rest:find("^%s*}") or rest:find("^%s*/[/*]")) or not stands_alone(row, from, to) then
-    return item
-  end
-  -- 候補が入ると、この目印は加えた ; の直後へ動く
-  vim.api.nvim_buf_set_extmark(0, ADDED, row, to, { id = 1 })
+--- 加えた ; の直後（row 行の col 桁）に目印を付ける。候補が入る前に付けると、その分だけ動く
+local function mark_added(row, col)
+  vim.api.nvim_buf_set_extmark(0, ADDED, row, col, { id = 1 })
   vim.schedule(function() -- スニペットの展開は、途中で挿入モードを一度抜ける
     vim.api.nvim_create_autocmd("ModeChanged", {
       group = vim.api.nvim_create_augroup("PairsAddedSemicolon", { clear = true }),
@@ -262,6 +67,103 @@ function M.finish_call(item)
       end,
     })
   end)
+end
+
+--- 呼び出しの右に続く文字列が、; を加えても文を壊さないか
+local function ends_statement(rest)
+  return rest:find("^%s*$") ~= nil or rest:find("^%s*}") ~= nil or rest:find("^%s*/[/*]") ~= nil
+end
+
+--- 引数ヒントの見出し `f(int a) -> void` の、戻り値が無いか
+---@param label string
+---@return boolean
+local function returns_nothing(label)
+  local result = label:match("^.*%) %-> (.+)$")
+  if not result or result == "void" then
+    return result ~= nil
+  end
+  -- std::enable_if_t<条件> は void、std::enable_if_t<条件, 型> は型になる
+  local name, args = result:match("^[%w_: ]-([%w_]+)(%b<>)$")
+  if not name or not name:find("enable_if") then
+    return false
+  end
+  local last = args:sub(2, -2):gsub("%b<>", ""):gsub("%b()", ""):match(",%s*([^,]*)$")
+  return last == "void" or (last == nil and name == "enable_if_t")
+end
+
+local PENDING = vim.api.nvim_create_namespace("pairs-pending-semicolon")
+
+--- mark の直前で閉じた呼び出しの引数ヒントを求め、どの定義も値を返さなければ ; を加える
+---@param client_id integer
+---@param mark integer PENDING の目印
+local function finish_overloads(client_id, mark)
+  local client, buf = vim.lsp.get_client_by_id(client_id), vim.api.nvim_get_current_buf()
+  -- 記録中に加えると、再生の結果が記録と変わる
+  if not client or vim.fn.reg_recording() ~= "" or vim.fn.reg_executing() ~= "" then
+    return vim.api.nvim_buf_del_extmark(buf, PENDING, mark)
+  end
+  local params = vim.lsp.util.make_position_params(0, client.offset_encoding)
+  client:request("textDocument/signatureHelp", params, function(_, result)
+    if not vim.api.nvim_buf_is_valid(buf) then
+      return
+    end
+    local row, col = unpack(vim.api.nvim_buf_get_extmark_by_id(buf, PENDING, mark, {}))
+    vim.api.nvim_buf_del_extmark(buf, PENDING, mark)
+    local signatures = type(result) == "table" and result.signatures or {}
+    if
+      not row
+      or vim.api.nvim_get_current_buf() ~= buf
+      or not vim.api.nvim_get_mode().mode:find("^[is]")
+      or #signatures == 0
+      or not vim.iter(signatures):all(function(signature)
+        return returns_nothing(signature.label)
+      end)
+    then
+      return
+    end
+    -- 待つ間に ) の後ろへ続きを打つと、目印もその後ろへ動いている
+    if vim.api.nvim_buf_get_lines(buf, row, row + 1, false)[1]:sub(col, col) ~= ")" then
+      return
+    end
+    local cursor = vim.api.nvim_win_get_cursor(0)
+    vim.api.nvim_buf_set_text(buf, row, col, row, col, { ";" })
+    mark_added(row, col + 1)
+    if cursor[1] == row + 1 and cursor[2] == col then
+      vim.api.nvim_win_set_cursor(0, { row + 1, col + 1 })
+    end
+  end, buf)
+end
+
+--- 補完の候補が、値を返さない C++ の関数の呼び出しで、それだけで 1 つの文になるなら、; を加えた候補を返す。
+--- clangd は多重定義を 1 件にまとめ、戻り値の型を返さない。その候補には、確定した後に呼ぶ関数も返す
+---@param item blink.cmp.CompletionItem textEdit の範囲は、バイト単位に直してあること
+---@return blink.cmp.CompletionItem item
+---@return fun()? after
+function M.finish_call(item)
+  local edit, kinds = item.textEdit, vim.lsp.protocol.CompletionItemKind
+  local overloaded = item.detail ~= nil and item.detail:find("^%[%d+ overloads%]$") ~= nil
+  if
+    vim.bo.filetype ~= "cpp"
+    or not vim.list_contains({ kinds.Function, kinds.Method }, item.kind)
+    or not (item.detail == "void" or overloaded) -- clangd は、戻り値の型を detail に入れる
+    or not vim.endswith(edit.newText, ")") -- 関数のアドレスを取る場所では、括弧が付かない
+  then
+    return item
+  end
+  local row, from, to = edit.range.start.line, edit.range.start.character, edit.range["end"].character
+  local rest = vim.api.nvim_buf_get_lines(0, row, row + 1, false)[1]:sub(to + 1)
+  if
+    not ends_statement(rest) or not syntax.stands_alone("cpp", syntax.enclosing(row, from), { row, from }, { row, to })
+  then
+    return item
+  end
+  if overloaded then
+    local mark = vim.api.nvim_buf_set_extmark(0, PENDING, row, to, {})
+    return item, function()
+      finish_overloads(item.client_id, mark)
+    end
+  end
+  mark_added(row, to)
   return vim.tbl_deep_extend("force", item, { textEdit = { newText = edit.newText .. ";" } })
 end
 
@@ -298,7 +200,7 @@ function M.semicolon()
   if not vim.list_contains(SEMICOLON, vim.bo.filetype) or cursor_in_literal(row, col) then
     return ";"
   end
-  local line, opener, level = vim.api.nvim_get_current_line(), enclosing(row, col), 0
+  local line, opener, level = vim.api.nvim_get_current_line(), syntax.enclosing(row, col), 0
 
   --- pos の右に続く ) と ] を越えた位置と、その次の } の位置（無ければ nil）
   local function skip(pos)
@@ -323,12 +225,12 @@ function M.semicolon()
     -- } が、文の並ぶブロックと値の並び（初期化子など）のどちらを閉じるかは、; を入れてみないと分からない。
     -- } を越えるごとに構文解析して、誤りが最も少ない場所を選ぶ
     local lang = vim.treesitter.language.get_lang(vim.bo.filetype) or vim.bo.filetype
-    local text, start = excerpt(opener, row, col)
+    local text, start = syntax.excerpt(opener, row, col)
     local fewest = probe(lang, text, start + stop + 1, start + brace + 2)
     while brace do
       level = level + 1
       local open = opener(level)
-      local before = open and text_before(open.row, open.col)
+      local before = open and syntax.text_before(open.row, open.col)
       if not before or before:find("=>$") then
         break -- 本体が { } のラムダ
       end
@@ -404,9 +306,9 @@ local function balanced(opts)
     return nil
   end
   local row = vim.api.nvim_win_get_cursor(0)[1] - 1
-  local opener, level, depth = enclosing(row, opts.col - 1), 0, 0
+  local opener, level, depth = syntax.enclosing(row, opts.col - 1), 0, 0
   for char in opts.line:sub(opts.col):gmatch("[%(%)%[%]{}]") do
-    if CLOSER[char] then
+    if syntax.CLOSER[char] then
       depth = depth + 1
     elseif depth > 0 then
       depth = depth - 1
@@ -424,7 +326,7 @@ local function opens_type(opts)
   if opts.line:sub(opts.col):find("%S") then
     return false
   end
-  local head = text_before(vim.api.nvim_win_get_cursor(0)[1] - 1, opts.col - 1)
+  local head = syntax.text_before(vim.api.nvim_win_get_cursor(0)[1] - 1, opts.col - 1)
   head = head:gsub("^typedef%s+", ""):gsub("^template%s*%b<>%s*", "")
   local word = head:match("^(%a+)%f[^%w_]")
   return vim.list_contains({ "class", "enum", "struct", "union" }, word) and not head:find("[=%(%);{}]")
@@ -449,6 +351,44 @@ local function watch_comparison()
   })
 end
 
+--- カーソルが、行コメントの末尾にあるか。/// や --- のように記号の続く文書コメントは含めない
+local function ends_line_comment()
+  local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+  local line, leader = vim.api.nvim_get_current_line(), vim.bo.commentstring:match("^(%S+)%s*%%s%s*$")
+  local parser = leader and line:sub(col + 1):find("^%s*$") and vim.treesitter.get_parser(0, nil, { error = false })
+  if not parser then
+    return false
+  end
+  parser:parse()
+  local node = vim.treesitter.get_node({ pos = { row - 1, math.max(col - 1, 0) } })
+  while node do -- 親をたどるので、根で止まる
+    local start_row, start_col = node:start()
+    if start_row ~= row - 1 then
+      return false
+    end
+    if node:type():find("comment", 1, true) and vim.startswith(line:sub(start_col + 1), leader) then
+      return not line:sub(start_col + 1 + #leader):find("^%p")
+    end
+    node = node:parent()
+  end
+  return false
+end
+
+--- Enter を打ったときに送るキー
+---@return string
+function M.enter()
+  local buf, saved = vim.api.nvim_get_current_buf(), vim.bo.formatoptions
+  if saved:find("r", 1, true) and ends_line_comment() then
+    vim.bo.formatoptions = saved:gsub("r", "")
+    vim.schedule(function() -- 返したキーが処理された後
+      if vim.api.nvim_buf_is_valid(buf) then
+        vim.bo[buf].formatoptions = saved
+      end
+    end)
+  end
+  return require("nvim-autopairs").autopairs_cr()
+end
+
 function M.setup(opts)
   local npairs, cond = require("nvim-autopairs"), require("nvim-autopairs.conds")
   local Rule = require("nvim-autopairs.rule")
@@ -459,6 +399,10 @@ function M.setup(opts)
       rule:with_pair(balanced):with_move(cond.is_bracket_line_move())
     end
   end
+  -- clang-format は、最後の引数の後ろで閉じる。1 行の ) が残ると、打った ) と重なる
+  npairs.get_rules("(")[1]:with_cr(function()
+    return not vim.list_contains({ "c", "cpp" }, vim.bo.filetype)
+  end)
   local function deletes_type(o)
     return opens_type({ line = o.line:sub(1, o.col - 1), col = o.col })
   end
@@ -490,6 +434,7 @@ function M.setup(opts)
     M.semicolon,
     { expr = true, replace_keycodes = false, desc = "Semicolon after closing brackets" }
   )
+  vim.keymap.set("i", "<CR>", M.enter, { expr = true, replace_keycodes = false, desc = "New line" })
 end
 
 return M
