@@ -17,11 +17,33 @@ local function setup_dap(dap)
   dap.configurations.c = dap.configurations.c or dap.configurations.cpp
 end
 
+--- lspconfig の LspClangdSwitchSourceHeader は使わない。設定での名前が clangd のサーバーにしか付かない
+---@param bufnr integer
+---@param client vim.lsp.Client
+local function switch_source_header(bufnr, client)
+  local params = vim.lsp.util.make_text_document_params(bufnr)
+  client:request("textDocument/switchSourceHeader", params, function(_, uri)
+    if uri and uri ~= "" then
+      vim.lsp.util.show_document({ uri = uri }, client.offset_encoding, { focus = true })
+    else
+      vim.notify("No matching header or source", vim.log.levels.INFO)
+    end
+  end, bufnr)
+end
+
 ---@type Lang
 return {
   dap = setup_dap,
   servers = {
-    clangd = { ft = { "c", "cpp", "objc", "objcpp", "cuda" }, exe = "clangd" },
+    clangd = {
+      ft = { "c", "cpp", "objc", "objcpp", "cuda" },
+      exe = "clangd",
+      keys = function(bufnr, client)
+        vim.keymap.set("n", "<leader>ch", function()
+          switch_source_header(bufnr, client)
+        end, { buffer = bufnr, desc = "Switch between header and source" })
+      end,
+    },
     neocmake = { ft = { "cmake" }, exe = "neocmakelsp" },
   },
   tools = vim.list_extend(

@@ -13,7 +13,9 @@ local function rust_keymaps(bufnr)
     end
   end
 
-  map("<leader>ca", rust_lsp("codeAction"), "Rust: code action (grouped)")
+  for _, lhs in ipairs({ "<leader>ca", "<M-CR>" }) do
+    map(lhs, rust_lsp("codeAction"), "Rust: code action (grouped)")
+  end
   map("<leader>re", rust_lsp("explainError", "current"), "Rust: explain error code (rustc --explain)")
   map("<leader>rf", rust_lsp("renderDiagnostic", "current"), "Rust: full diagnostic as cargo prints it")
   map("<leader>rr", rust_lsp("run"), "Rust: run target under cursor")

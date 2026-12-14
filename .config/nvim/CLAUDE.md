@@ -53,6 +53,8 @@ init.lua
 | 常駐する csharpier とのやり取り | `lua/config/csharpier.lua` |
 | パーサーの一覧と導入、クエリのコンパイル | `lua/config/treesitter.lua` |
 | 補完の先頭の候補を選んでおくか、`<CR>` で確定するかの判定 | `lua/config/completion.lua` |
+| `<leader>c` から呼ぶコード操作 | `lua/config/code.lua` |
+| 未解決の名前に import を加える処理 | `lua/config/imports.lua` |
 | フローティングウィンドウの配色 | `lua/config/highlights.lua` |
 
 ### 言語を追加する手順
@@ -138,7 +140,7 @@ Mason で入れないものは次のとおり。
 | `gd`, `<C-]>` | 定義へジャンプ | plugins/lsp.lua |
 | `gf` | 参照検索（Lspsaga finder） | plugins/lsp.lua |
 | `K` | ホバードキュメント。閉じた折りたたみの上では、折りたたんだ中身 | plugins/lsp.lua |
-| `rn` | リネーム | plugins/lsp.lua |
+| `rn` | リネーム（`<leader>cr` と同じ） | plugins/lsp.lua |
 | `g[`, `g]` | 前後の診断へ移動 | plugins/lsp.lua |
 | `<leader>ff` / `<leader>fg` / `<leader>fb` / `<leader>fh` | ファイル / grep / バッファ / ヘルプの検索（Snacks.picker） | plugins/ui.lua |
 | `<leader><leader>` | 開いているファイル、最近のファイル、作業フォルダー、編集中のファイルのプロジェクトをまとめて検索 | plugins/ui.lua |
@@ -169,6 +171,25 @@ Mason で入れないものは次のとおり。
 - `<leader>d` には名前を付けない。付けると `<leader>d` だけのキーマップができる
 - 1 つの言語だけで使うグループ（Rust の `r` など）には名前を付けない。一覧では `…` だけが出る
 
+コード操作のキー（plugins/lsp.lua）は次のとおり。
+`scripts/nvim-code-test.lua` が検査する（`mise run nvim:test:code`）。
+
+| キー | 機能 |
+|------|------|
+| `<leader>ca`、`Alt+Enter` | カーソル位置か選択範囲への操作の一覧。編集を返す操作は差分も出る |
+| `<leader>ci` | 未解決の名前すべてに include や import を加える。候補が 2 つ以上なら選ぶ |
+| `<leader>co` | import の整理（Python、TypeScript、Go） |
+| `<leader>cf` | 自動で直せるものをまとめて修正（Python、TypeScript など、`source.fixAll` を返すサーバーだけ） |
+| `<leader>cr` | リネーム |
+| `<leader>ch` | ヘッダーとソースの切り替え（clangd のバッファだけ。plugins/lang/cpp.lua） |
+
+- WezTerm は標準で `Alt+Enter` を全画面の切り替えに使うので、`.wezterm.lua` で外してある
+- `<leader>ci` は、サーバーが返す操作の題名で import の操作を見分ける。言語サーバーを加えたら、`lua/config/imports.lua` の `TITLES` に題名を加える
+- C++ で自作のヘッダーを加えるには、`compile_commands.json` が要る
+- clangd を `--header-insertion=never` で起動すると、補完は include を加えない。`<leader>ci` の結果は clangd の版で変わる（18 は加え、Apple の 21 は加えない）
+- Python で自作のモジュールを加えるには、`pyproject.toml` などのプロジェクトの目印が要る
+- Rust の `<leader>ca` と `Alt+Enter` は、操作をグループにまとめる rustaceanvim の一覧を出す
+
 折りたたみのキー（plugins/editor.lua の nvim-ufo）は次のとおり。
 一覧と合わせて `scripts/nvim-fold-test.lua` が検査する（`mise run nvim:test:fold`）。
 
@@ -187,7 +208,7 @@ Mason で入れないものは次のとおり。
 | `<Tab>` | 選んだ候補（最初は先頭）を確定。候補が無ければスニペットの次の欄、または字下げ |
 | `<S-Tab>` | スニペットの前の欄、または字下げを 1 段戻す |
 | `<C-n>` / `<C-p>` | 次 / 前の候補。候補が出ていなければ出す |
-| `<CR>` | 選んだ候補（最初は先頭）を確定。候補の名前を打ち終えていれば改行 |
+| `<CR>` | 選んだ候補（最初は先頭）を確定。候補の名前を打ち終えていれば改行（import が加わる候補なら確定） |
 | `<C-e>` | 候補を閉じ、入力した文字へ戻す |
 | `<C-u>` / `<C-b>` | 説明を上 / 下へスクロール |
 
@@ -195,6 +216,8 @@ Mason で入れないものは次のとおり。
 文章（Markdown、テキスト、コミットメッセージ）とコメントの中では選んでおかないので、`<C-n>` で選ぶまで `<CR>` は改行になる。
 スニペットの入力中も選んでおかず、`<Tab>` は自分で選んだ候補だけを確定する。
 数字だけを入力したときは、`<C-n>` を押すまで候補を出さない。
+import が加わる候補かは、候補に付く編集で見分ける。
+編集を後から返すサーバー（rust-analyzer、roslyn、tsc、vtsls）は、`completion.lua` の `LAZY_IMPORT` にある目印で見分ける。
 
 デバッグ関連（nvim-dap + xcodebuild.nvim）のキーバインドは次のとおり。
 
@@ -214,7 +237,7 @@ Rust バッファのキーバインド（plugins/lang/rust.lua、バッファロ
 
 | キー | 機能 |
 |------|------|
-| `<leader>ca` | code action（グループ表示） |
+| `<leader>ca`、`Alt+Enter` | code action（グループ表示） |
 | `<leader>re` | カーソル行のエラーコードの解説（`rustc --explain`） |
 | `<leader>rf` | カーソル行の診断の全文（cargo の出力と同じ形） |
 | `<leader>rr` / `<leader>rR` | カーソル下のターゲットを実行 / 一覧から選んで実行 |

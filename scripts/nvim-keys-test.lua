@@ -8,10 +8,11 @@
 --   K5 C-n と C-p は、候補が出ていなければ出し、出ていれば次と前の候補を選ぶ
 --   K6 C-e は候補を閉じ、入力した文字へ戻す
 --   K7 数字だけを入力したとき、候補は C-n を押すまで出ない
---   K8 入力した単語と選んだ候補の名前が同じなら、Enter は 1 回で改行する
+--   K8 入力した単語と選んだ候補の名前が同じで、確定しても import が加わらないなら、Enter は 1 回で改行する
 --   K9 文章（Markdown など）とコメントの中では、候補を自分で選んでいなければ、Enter は改行する
+--   K10 入力した単語と選んだ候補の名前が同じでも、確定すると import が加わるなら、Enter は確定する
 --
--- 前提: プラグインは導入済み。候補は、開いているバッファの単語から出る
+-- 前提: プラグインは導入済み。候補は、開いているバッファの単語と、プロセス内の模擬サーバーから出る
 local WAIT_MS = 5000
 
 local tmp = assert(vim.uv.fs_realpath(vim.fs.dirname(vim.fn.tempname())))
@@ -112,11 +113,87 @@ local CASES = {
   },
 }
 
+-- 各サーバーが実際に返した候補から、判定に使う欄を抜き出したもの。import = true は、確定すると import が加わる
+for _, case in ipairs({
+  { "gopls", import = true, { additionalTextEdits = true } },
+  { "gopls", { detail = "func(key string) string" } },
+  { "clangd", import = true, { additionalTextEdits = true, label = "•Widget", filterText = "Widget" } },
+  { "clangd", { label = " Widget", filterText = "Widget", labelDetails = vim.empty_dict() } },
+  { "basedpyright", import = true, { additionalTextEdits = true, labelDetails = { description = "pkg.geo" } } },
+  { "basedpyright", {} },
+  {
+    "rust-analyzer",
+    import = true,
+    { labelDetails = { detail = "(use a::Widget)", description = "Widget<{unknown}>" }, data = "resolve" },
+  },
+  { "rust-analyzer", { labelDetails = { description = "Widget" } } },
+  { "tsc", import = true, { labelDetails = { description = "./geo" }, data = "resolve" } },
+  { "tsc", {} },
+  { "vtsls", import = true, { labelDetails = { description = "./geo" }, data = "resolve" } },
+  { "vtsls", { labelDetails = vim.empty_dict() } },
+  { "roslyn", import = true, { labelDetails = { description = "System.Text" }, data = "resolve" } },
+  { "roslyn", {} },
+  { "unknown", { labelDetails = { description = "Widget" } } },
+}) do
+  local server, item = case[1], case[2]
+  table.insert(CASES, {
+    ("%s %s: Enter after a whole word"):format(case.import and "K10" or "K8", server),
+    { "Widget", OPEN, "<CR>", "x" },
+    case.import and { "import Widget", "Widgetx" } or { "Widget", "x" },
+    server = server,
+    item = item,
+  })
+end
+
+lua([[package.loaded["mason-tool-installer"] = { run_on_start = function() end }]]) -- ツールを入れ始めないようにする
 req("nvim_ui_attach", 120, 40, { rgb = true })
 vim.wait(1500)
 lua([[
   require("lazy").load({ plugins = { "blink.cmp" } })
   require("blink.cmp.config").fuzzy.frecency.enabled = false -- 前の例で確定した候補が、先頭に来ないようにする
+
+  local client
+  --- item を 1 つだけ返すサーバーを付ける。name が nil なら外すだけ
+  function _G.serve(name, item)
+    if client then
+      vim.lsp.get_client_by_id(client):stop(true)
+      client = nil
+    end
+    if not name then
+      return
+    end
+    local edits = { { range = { start = { line = 1, character = 0 }, ["end"] = { line = 1, character = 0 } }, newText = "import Widget\n" } }
+    item = vim.tbl_extend("keep", item, { label = "Widget", insertText = "Widget" })
+    item.additionalTextEdits = item.additionalTextEdits and edits
+    local handlers = {
+      initialize = function()
+        return { capabilities = { completionProvider = { resolveProvider = true } } }
+      end,
+      ["textDocument/completion"] = function()
+        return { isIncomplete = false, items = { item } }
+      end,
+      ["completionItem/resolve"] = function(params)
+        params.additionalTextEdits = params.data == "resolve" and edits or params.additionalTextEdits
+        return params
+      end,
+    }
+    client = vim.lsp.start({
+      name = name,
+      cmd = function(dispatchers)
+        return {
+          request = function(method, params, callback)
+            vim.schedule(function()
+              callback(nil, handlers[method] and handlers[method](params) or nil)
+            end)
+            return true, 1
+          end,
+          notify = function() return true end,
+          is_closing = function() return false end,
+          terminate = function() dispatchers.on_exit(0, 15) end,
+        }
+      end,
+    })
+  end
 ]])
 
 local failed = 0
@@ -133,6 +210,10 @@ for _, case in ipairs(CASES) do
     ]],
       case.ft or "conf"
     )
+    lua("serve(...)", case.server, case.item)
+    assert(not case.server or vim.wait(WAIT_MS, function()
+      return lua([[return #vim.lsp.get_clients({ bufnr = 0, method = "textDocument/completion" })]]) > 0
+    end, 20), "no server")
     input("i")
     wait_menu(false)
     for _, step in ipairs(steps) do

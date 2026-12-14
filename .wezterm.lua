@@ -46,6 +46,8 @@ local config = {
 	--hide_tab_bar_if_onely_one_tab = false,
 	leader = { key = "a", mods = "CTRL", timeout_milliseconds = 2000 },
 	keys = {
+		-- 既定の全画面の切り替えを外し、Neovim のコード操作の一覧へ渡す
+		{ key = "Enter", mods = "ALT", action = wezterm.action.DisableDefaultAssignment },
 		{ key = '"', mods = "LEADER", action = wezterm.action.SplitVertical({ domain = "CurrentPaneDomain" }) },
 		{ key = "%", mods = "LEADER", action = wezterm.action.SplitHorizontal({ domain = "CurrentPaneDomain" }) },
 		{ key = "c", mods = "LEADER", action = wezterm.action({ SpawnTab = "CurrentPaneDomain" }) },

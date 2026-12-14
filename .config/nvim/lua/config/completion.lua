@@ -23,12 +23,37 @@ function M.preselect()
   return not require("blink.cmp").snippet_active() and not M.in_prose()
 end
 
---- 選んだ候補の名前が、入力した単語と同じか（打ち終えた `end` など）
+--- import の編集を後から（completionItem/resolve で）返すサーバーの、候補に付く目印
+---@type table<string, fun(details: lsp.CompletionItemLabelDetails): boolean>
+local LAZY_IMPORT = {
+  -- description は、import の要らない候補にも型の名前が入る
+  ["rust-analyzer"] = function(details)
+    return vim.startswith(details.detail or "", "(use ")
+  end,
+}
+for _, server in ipairs({ "roslyn", "tsc", "vtsls" }) do
+  LAZY_IMPORT[server] = function(details)
+    return details.description ~= nil
+  end
+end
+
+--- 確定すると、import の行も加わる候補か
+---@param item blink.cmp.CompletionItem
+---@return boolean
+local function adds_import(item)
+  if item.additionalTextEdits and #item.additionalTextEdits > 0 then
+    return true
+  end
+  local lazy = LAZY_IMPORT[item.client_name]
+  return lazy ~= nil and item.labelDetails ~= nil and lazy(item.labelDetails)
+end
+
+--- 確定しても何も変わらない候補か（打ち終えた `end` など）
 ---@param cmp blink.cmp.API
 ---@return boolean
 function M.typed_out(cmp)
   local ctx, item = cmp.get_context(), cmp.get_selected_item()
-  if not ctx or not item then
+  if not ctx or not item or adds_import(item) then
     return false
   end
   -- ctx.get_keyword() は、C-n で仮に挿入された文字を返す。入力した文字は、候補を出した時点の行から取る

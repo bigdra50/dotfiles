@@ -41,6 +41,30 @@ local function map_lspsaga_keys()
   vim.keymap.set("n", "<C-T>", "<C-o>", { silent = true, desc = "Jump back" })
 end
 
+--- 言語によらないコード操作のキー。サーバーの無いバッファでは、無いことを知らせる
+local function map_code_keys()
+  local function code(name)
+    return function()
+      require("config.code")[name]()
+    end
+  end
+  for lhs, map in pairs({
+    ["<leader>ca"] = { code("actions"), "Code actions", { "n", "x" } },
+    ["<M-CR>"] = { code("actions"), "Code actions", { "n", "x" } },
+    ["<leader>ci"] = {
+      function()
+        require("config.imports").add_missing()
+      end,
+      "Add missing imports",
+    },
+    ["<leader>co"] = { code("organize_imports"), "Organize imports" },
+    ["<leader>cf"] = { code("fix_all"), "Fix all" },
+    ["<leader>cr"] = { code("rename"), "Rename symbol" },
+  }) do
+    vim.keymap.set(map[3] or "n", lhs, map[1], { silent = true, desc = map[2] })
+  end
+end
+
 return {
   -- Mason (言語サーバーとツールの導入)
   {
@@ -116,6 +140,7 @@ return {
     init = function()
       -- attach より後に割り当てると、最初のバッファでは本体が K を先に取る
       vim.keymap.set("n", "K", hover, { silent = true, desc = "Hover documentation or folded lines" })
+      map_code_keys()
       vim.api.nvim_create_autocmd("LspAttach", {
         once = true,
         callback = function()

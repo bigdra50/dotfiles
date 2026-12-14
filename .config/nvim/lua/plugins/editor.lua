@@ -457,7 +457,7 @@ return {
     config = function()
       local menu = require("key-menu")
       menu.set("n", "<leader>", { desc = "Show leader keys" })
-      for key, desc in pairs({ a = "Claude", f = "Find", fm = "Format", g = "Git", t = "Test" }) do
+      for key, desc in pairs({ a = "Claude", c = "Code", f = "Find", fm = "Format", g = "Git", t = "Test" }) do
         menu.set("n", "<leader>" .. key, { desc = desc })
       end
     end,

@@ -9,6 +9,7 @@ local M = {}
 ---@field ft string[] 使う filetype。lspconfig の filetypes はこの値で上書きする
 ---@field exe? string|string[] PATH に要る実行ファイル。1 つでも無いマシンでは有効にしない。nil は config.root_dir が判定する
 ---@field config? vim.lsp.Config lspconfig の定義に重ねる設定
+---@field keys? fun(bufnr: integer, client: vim.lsp.Client) attach したバッファだけに割り当てるキー
 
 ---@class Lang
 ---@field plugins? table[] lazy.nvim の spec

@@ -1,6 +1,13 @@
 -- 言語サーバーを、その filetype を初めて開いたときに有効にする
 local M = {}
 
+--- サーバーが自分で名乗る名前。設定での名前は、プロジェクトごとのプラグインが別に付けることがある
+---@param client vim.lsp.Client
+---@return string
+function M.server_name(client)
+  return vim.tbl_get(client, "server_info", "name") or client.name
+end
+
 ---@param name string
 ---@param server LangServer
 ---@return boolean 有効にしてよいか
@@ -14,9 +21,14 @@ local function prepare(name, server)
   return true
 end
 
-local function on_attach(args)
+---@param servers table<string, LangServer>
+local function on_attach(servers, args)
   local bufnr = args.buf
   local client = vim.lsp.get_client_by_id(args.data.client_id)
+  local server = client and (servers[client.name] or servers[M.server_name(client)])
+  if server and server.keys then
+    server.keys(bufnr, client)
+  end
   -- nightly は client:request(...) の形しか受けないが、snacks.rename と oil は client.request(...) と呼ぶ。
   -- どちらでも動くようにする。2 つとも直ったら消す
   for _, name in ipairs({ "request", "request_sync", "notify", "supports_method" }) do
@@ -48,7 +60,12 @@ function M.setup(servers)
   end
 
   local group = vim.api.nvim_create_augroup("LangServers", { clear = true })
-  vim.api.nvim_create_autocmd("LspAttach", { group = group, callback = on_attach })
+  vim.api.nvim_create_autocmd("LspAttach", {
+    group = group,
+    callback = function(args)
+      on_attach(servers, args)
+    end,
+  })
   -- attach のたびに有効にすると、<leader>i で消した表示が次のファイルで戻る
   vim.api.nvim_create_autocmd("LspAttach", {
     group = group,

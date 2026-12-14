@@ -76,6 +76,11 @@ description = "Check folding and the leader key menu in Neovim"
 dir = "{{cwd}}"
 run = "nvim -l scripts/nvim-fold-test.lua"
 
+[tasks."nvim:test:code"]
+description = "Check code action and import keys in Neovim"
+dir = "{{cwd}}"
+run = "nvim -l scripts/nvim-code-test.lua"
+
 [tasks."nvim:fmt"]
 description = "Check Neovim Lua formatting"
 dir = "{{cwd}}"
