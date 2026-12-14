@@ -14,13 +14,24 @@ local function tools_check_due()
   return true
 end
 
+--- 閉じた折りたたみなら中身を、言語サーバーがあれば説明を出す。どちらでもなければ標準の K
+local function hover()
+  if vim.fn.foldclosed(".") ~= -1 and require("ufo").peekFoldedLinesUnderCursor() then
+    return
+  end
+  if #vim.lsp.get_clients({ bufnr = 0, method = "textDocument/hover" }) > 0 then
+    vim.cmd("Lspsaga hover_doc")
+  else
+    vim.cmd("normal! K")
+  end
+end
+
 local function map_lspsaga_keys()
   for lhs, map in pairs({
     gf = { "Lspsaga finder", "LSP finder" },
     gd = { "Lspsaga goto_definition", "Go to definition" },
     ["<C-]>"] = { "Lspsaga goto_definition", "Go to definition" },
     rn = { "Lspsaga rename", "Rename symbol" },
-    K = { "Lspsaga hover_doc", "Hover documentation" },
     ["<space>e"] = { "Lspsaga show_line_diagnostics", "Line diagnostics" },
     ["g["] = { "Lspsaga diagnostic_jump_prev", "Previous diagnostic" },
     ["g]"] = { "Lspsaga diagnostic_jump_next", "Next diagnostic" },
@@ -103,6 +114,8 @@ return {
       "nvim-tree/nvim-web-devicons",
     },
     init = function()
+      -- attach より後に割り当てると、最初のバッファでは本体が K を先に取る
+      vim.keymap.set("n", "K", hover, { silent = true, desc = "Hover documentation or folded lines" })
       vim.api.nvim_create_autocmd("LspAttach", {
         once = true,
         callback = function()

@@ -136,7 +136,7 @@ Mason で入れないものは次のとおり。
 | `<Space>` | Leader | base.lua |
 | `gd`, `<C-]>` | 定義へジャンプ | plugins/lsp.lua |
 | `gf` | 参照検索（Lspsaga finder） | plugins/lsp.lua |
-| `K` | ホバードキュメント | plugins/lsp.lua |
+| `K` | ホバードキュメント。閉じた折りたたみの上では、折りたたんだ中身 | plugins/lsp.lua |
 | `rn` | リネーム | plugins/lsp.lua |
 | `g[`, `g]` | 前後の診断へ移動 | plugins/lsp.lua |
 | `<leader>ff` / `<leader>fg` / `<leader>fb` / `<leader>fh` | ファイル / grep / バッファ / ヘルプの検索（Snacks.picker） | plugins/ui.lua |
@@ -159,6 +159,24 @@ Mason で入れないものは次のとおり。
 | `<leader>ab` | 現在バッファをClaudeへ追加 | plugins/ai.lua |
 | `<leader>aa` / `<leader>ad` | Claude diffを承認 / 却下 | plugins/ai.lua |
 | `<leader>ai` | Claude接続状態 | plugins/ai.lua |
+
+`<Space>` を押して 0.3 秒（`timeoutlen`）待つと、続きのキーの一覧が出る（key-menu.nvim、plugins/editor.lua）。
+一覧の説明は、キーマップの `desc` から作る。
+`<BS>` は 1 つ前の一覧へ戻り、`<Esc>` は閉じる。
+
+- グループの名前（`a` の Claude など）は、plugins/editor.lua の表に加える。名前を付けると、そのキーに一覧を出すキーマップが入る
+- `<leader>d` には名前を付けない。付けると `<leader>d` だけのキーマップができる
+- 1 つの言語だけで使うグループ（Rust の `r` など）には名前を付けない。一覧では `…` だけが出る
+
+折りたたみのキー（plugins/editor.lua の nvim-ufo）は次のとおり。
+一覧と合わせて `scripts/nvim-fold-test.lua` が検査する（`mise run nvim:test:fold`）。
+
+| キー | 機能 |
+|------|------|
+| `za` | カーソル位置の折りたたみを開閉 |
+| `zc` / `zo` | 閉じる / 開く |
+| `zM` / `zR` | すべて閉じる / すべて開く |
+| `zj` / `zk` | 次の折りたたみの先頭 / 前の折りたたみの末尾へ移動 |
 
 補完のキー（挿入モード、plugins/lsp.lua の blink.cmp）は次のとおり。
 `scripts/nvim-keys-test.lua` が検査する（`mise run nvim:test:keys`）。
@@ -238,6 +256,8 @@ Rust バッファのキーバインド（plugins/lang/rust.lua、バッファロ
 - 外部プロセス（Claude Code等）のファイル変更は、0.13 以降は本体の `autoread` の監視で自動反映する。0.12 以前では、1秒間隔のタイマーとフォーカス系イベントの`checktime`を使う（`utils/autocmd.lua`の`setup_external_file_reload`）
 - フローティングウィンドウは、枠と中身を同じ不透明な背景にそろえる（`config/highlights.lua`）。編集画面の背景は WezTerm に合わせて透過なので、窓を出すプラグインを加えたら、そのグループを `LINKS` に加える
 - 使っていない変数や import のヒントは、文字の色だけで示し、行の下には出さない（`utils/signs.lua` の `virtual_lines`）。全文は `gl` で出る
+- 折りたたみの範囲は Treesitter から得る。C# だけは、`#region` の範囲を返す roslyn を先に使い、roslyn が応えない間は Treesitter を使う
+- 折りたたみは `foldlevel` を 99 のまま使う。`foldlevel=0` を持つ古いセッションは、開いたときに 99 へ直す（`plugins/editor.lua` の `SessionFoldLevel`）
 - 補完は blink.cmp v1。LSP、スニペット、バッファ内の単語、パスの候補を出す
 - `config/warmup.lua` は、最後の打鍵から 200 ms 空くたびに、共通のプラグインと、作業フォルダーで最近開いた 2 言語のクエリを先に読み込む
 - claudecode.nvimは`terminal.provider = "none"`。Claude CLIはWezTermの別ペインで起動し、`~/.claude/ide/<port>.lock`経由でWebSocket自動接続される

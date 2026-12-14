@@ -404,4 +404,62 @@ return {
     "digitaltoad/vim-pug",
     ft = "pug",
   },
+  -- 折りたたみ。範囲は Treesitter から得る（言語サーバーの起動を待たない）
+  {
+    "kevinhwang91/nvim-ufo",
+    dependencies = { "kevinhwang91/promise-async" },
+    event = "VeryLazy",
+    init = function()
+      -- ufo は、開いた状態を foldlevel で表せる範囲で管理する。小さいと、編集したときに勝手に閉じる
+      vim.o.foldlevel = 99
+      vim.o.foldlevelstart = 99
+      -- ufo を使わずに保存したセッションは foldlevel=0 を持ち、開くとすべて閉じる
+      vim.api.nvim_create_autocmd("SessionLoadPost", {
+        group = vim.api.nvim_create_augroup("SessionFoldLevel", { clear = true }),
+        callback = function()
+          for _, win in ipairs(vim.api.nvim_list_wins()) do
+            if vim.wo[win].foldlevel < 99 then
+              vim.wo[win].foldlevel = 99
+            end
+          end
+        end,
+      })
+    end,
+    keys = {
+      {
+        "zR",
+        function()
+          require("ufo").openAllFolds()
+        end,
+        desc = "Open all folds",
+      },
+      {
+        "zM",
+        function()
+          require("ufo").closeAllFolds()
+        end,
+        desc = "Close all folds",
+      },
+    },
+    opts = {
+      provider_selector = function(_, filetype)
+        -- C# の #region は、言語サーバーだけが範囲を返す
+        return filetype == "cs" and { "lsp", "treesitter" } or { "treesitter", "indent" }
+      end,
+      preview = { win_config = { winblend = 0, winhighlight = "Normal:NormalFloat" } },
+    },
+  },
+
+  -- <leader> を押して止まると、続きのキーの一覧を出す
+  {
+    "emmanueltouzery/key-menu.nvim",
+    event = "VeryLazy",
+    config = function()
+      local menu = require("key-menu")
+      menu.set("n", "<leader>", { desc = "Show leader keys" })
+      for key, desc in pairs({ a = "Claude", f = "Find", fm = "Format", g = "Git", t = "Test" }) do
+        menu.set("n", "<leader>" .. key, { desc = desc })
+      end
+    end,
+  },
 }

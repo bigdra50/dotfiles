@@ -271,7 +271,7 @@ return {
         quickfile = { enabled = false },
         scope = { enabled = true },
         scroll = { enabled = true },
-        statuscolumn = { enabled = true },
+        statuscolumn = { enabled = true, right = { "git", "fold" }, folds = { open = true } },
         terminal = {
           win = { position = "bottom", height = 20 },
         },

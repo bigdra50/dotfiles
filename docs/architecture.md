@@ -133,6 +133,8 @@ graph TB
         lualine["lualine.nvim"]
         wintabs["vim-wintabs"]
         surround["nvim-surround"]
+        ufo["nvim-ufo<br/>keys: zR, zM"]
+        keymenu["key-menu.nvim"]
     end
 
     subgraph buf_read["BufReadPre / BufNewFile / BufReadPost"]

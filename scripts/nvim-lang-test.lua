@@ -332,6 +332,8 @@ local FLOATS = {
   "BlinkCmpDocBorder",
   "BlinkCmpSignatureHelp",
   "BlinkCmpSignatureHelpBorder",
+  "KeyMenuNormal",
+  "KeyMenuFloatBorder",
   "SnacksPicker",
   "SnacksPickerBorder",
   "SnacksPickerTitle",

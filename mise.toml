@@ -71,6 +71,11 @@ description = "Check completion keys in Neovim (Tab, Enter, C-n, C-p, C-e)"
 dir = "{{cwd}}"
 run = "nvim -l scripts/nvim-keys-test.lua"
 
+[tasks."nvim:test:fold"]
+description = "Check folding and the leader key menu in Neovim"
+dir = "{{cwd}}"
+run = "nvim -l scripts/nvim-fold-test.lua"
+
 [tasks."nvim:fmt"]
 description = "Check Neovim Lua formatting"
 dir = "{{cwd}}"
