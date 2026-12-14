@@ -52,6 +52,7 @@ init.lua
 | 保存時に整形するかの判定、Biome と Prettier の選択 | `lua/config/format.lua` |
 | 常駐する csharpier とのやり取り | `lua/config/csharpier.lua` |
 | パーサーの一覧と導入、クエリのコンパイル | `lua/config/treesitter.lua` |
+| 補完の先頭の候補を選んでおくか、`<CR>` で確定するかの判定 | `lua/config/completion.lua` |
 | フローティングウィンドウの配色 | `lua/config/highlights.lua` |
 
 ### 言語を追加する手順
@@ -158,6 +159,23 @@ Mason で入れないものは次のとおり。
 | `<leader>ab` | 現在バッファをClaudeへ追加 | plugins/ai.lua |
 | `<leader>aa` / `<leader>ad` | Claude diffを承認 / 却下 | plugins/ai.lua |
 | `<leader>ai` | Claude接続状態 | plugins/ai.lua |
+
+補完のキー（挿入モード、plugins/lsp.lua の blink.cmp）は次のとおり。
+`scripts/nvim-keys-test.lua` が検査する（`mise run nvim:test:keys`）。
+
+| キー | 機能 |
+|------|------|
+| `<Tab>` | 選んだ候補（最初は先頭）を確定。候補が無ければスニペットの次の欄、または字下げ |
+| `<S-Tab>` | スニペットの前の欄、または字下げを 1 段戻す |
+| `<C-n>` / `<C-p>` | 次 / 前の候補。候補が出ていなければ出す |
+| `<CR>` | 選んだ候補（最初は先頭）を確定。候補の名前を打ち終えていれば改行 |
+| `<C-e>` | 候補を閉じ、入力した文字へ戻す |
+| `<C-u>` / `<C-b>` | 説明を上 / 下へスクロール |
+
+先頭の候補を最初から選んでおくかは `lua/config/completion.lua` が決める。
+文章（Markdown、テキスト、コミットメッセージ）とコメントの中では選んでおかないので、`<C-n>` で選ぶまで `<CR>` は改行になる。
+スニペットの入力中も選んでおかず、`<Tab>` は自分で選んだ候補だけを確定する。
+数字だけを入力したときは、`<C-n>` を押すまで候補を出さない。
 
 デバッグ関連（nvim-dap + xcodebuild.nvim）のキーバインドは次のとおり。
 

@@ -255,24 +255,59 @@ return {
         preset = "none",
         ["<C-u>"] = { "scroll_documentation_up", "fallback" },
         ["<C-b>"] = { "scroll_documentation_down", "fallback" },
-        ["<C-p>"] = { "select_prev", "fallback" },
-        ["<C-n>"] = { "select_next", "fallback" },
-        ["<C-e>"] = { "hide", "fallback" },
-        ["<CR>"] = { "accept", "fallback" },
+        -- 候補が出ていなければ出す。macOS では C-Space を入力ソースの切り替えが使う
+        ["<C-p>"] = { "show", "select_prev" },
+        ["<C-n>"] = { "show", "select_next" },
+        ["<C-e>"] = { "cancel", "fallback" },
+        ["<CR>"] = {
+          function(cmp)
+            -- 打ち終えた `end` などで確定すると、改行に Enter が 2 回要る
+            return not require("config.completion").typed_out(cmp) and cmp.accept()
+          end,
+          "fallback",
+        },
+        ["<Tab>"] = {
+          function(cmp)
+            -- スニペットの入力中に先頭を確定すると、次の欄へ移れない
+            if cmp.snippet_active() then
+              return cmp.accept()
+            end
+            return cmp.select_and_accept()
+          end,
+          "snippet_forward",
+          "fallback",
+        },
+        ["<S-Tab>"] = {
+          "snippet_backward",
+          function()
+            return vim.keycode("<C-d>")
+          end,
+        },
       },
       completion = {
-        list = { selection = { preselect = false, auto_insert = true } },
+        list = {
+          selection = {
+            preselect = function()
+              return require("config.completion").preselect()
+            end,
+            auto_insert = true,
+          },
+        },
         keyword = { range = "full" }, -- 確定したとき、カーソルの後ろに残る単語も置き換える
         documentation = { auto_show = true, window = { border = "rounded" } },
         menu = {
           border = "rounded",
           draw = { columns = { { "label", "label_description", gap = 1 }, { "kind_icon" } } },
         },
-        ghost_text = { enabled = true },
+        ghost_text = { enabled = true, show_without_selection = true }, -- Tab で確定する候補を見せる
       },
       signature = { enabled = true },
       sources = {
         default = { "lsp", "snippets", "buffer", "path" },
+        -- 数字だけでは候補を出さない（C-n では出る）。Tab が字下げにならず、数字を含む名前に置き換わる
+        min_keyword_length = function(ctx)
+          return ctx.get_keyword():find("^%d+$") and math.huge or 0
+        end,
         providers = {
           lsp = {
             fallbacks = {}, -- 既定では、LSP の候補があると buffer の単語を出さない

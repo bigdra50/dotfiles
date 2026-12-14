@@ -66,6 +66,11 @@ description = "Check what each language loads in Neovim (servers, plugins, forma
 dir = "{{cwd}}"
 run = "nvim -l scripts/nvim-lang-test.lua"
 
+[tasks."nvim:test:keys"]
+description = "Check completion keys in Neovim (Tab, Enter, C-n, C-p, C-e)"
+dir = "{{cwd}}"
+run = "nvim -l scripts/nvim-keys-test.lua"
+
 [tasks."nvim:fmt"]
 description = "Check Neovim Lua formatting"
 dir = "{{cwd}}"
