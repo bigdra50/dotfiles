@@ -122,6 +122,7 @@ Cursor が `cli-config.json` へ認証情報を書き込み、同じディレク
 セットアップは `mise run setup:claude`（`scripts/setup/claude.sh`）で実行。
 
 skills は [bigdra50/skills](https://github.com/bigdra50/skills) と [bigdra50/unity-cli](https://github.com/bigdra50/unity-cli) で管理し、このリポジトリには置かない。
+例外は、このリポジトリのコードを検査するスキル（`.claude/skills/verify-*`）で、対象のコードと同じ変更で直す。
 導入は apm（[Microsoft Agent Package Manager](https://github.com/microsoft/apm)）で行う。
 宣言的マニフェスト `.apm/apm.yml` に各スキルを `<owner/repo>/<skill-dir>` のサブパスで列挙する。
 リポジトリ直下は apm パッケージではないため、個別のスキルフォルダを指す。

@@ -233,6 +233,7 @@ Mason で入れないものは次のとおり。
 補完のキー（挿入モード、plugins/lsp.lua の blink.cmp）は次のとおり。
 `scripts/nvim-keys-test.lua` が検査する（`mise run nvim:test:keys`）。
 キーと応答が重なる順番は `mise run nvim:verify` が検査する。
+守る性質と調べ方は、リポジトリ直下の `.claude/skills/verify-nvim-insert/SKILL.md` にある。
 
 | キー | 機能 |
 |------|------|
