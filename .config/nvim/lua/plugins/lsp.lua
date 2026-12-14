@@ -315,22 +315,13 @@ return {
         ["<C-e>"] = { "cancel", "fallback" },
         ["<CR>"] = {
           function(cmp)
-            -- 打ち終えた `end` などで確定すると、改行に Enter が 2 回要る
-            return not require("config.completion").typed_out(cmp) and cmp.accept()
+            return require("config.completion").enter(cmp)
           end,
           "fallback",
         },
         ["<Tab>"] = {
           function(cmp)
-            -- スニペットの入力中に先頭を確定すると、次の欄へ移れない
-            if cmp.snippet_active() then
-              return cmp.accept()
-            end
-            local snippet = require("config.completion").same_name_snippet(cmp)
-            if snippet then
-              return cmp.accept({ index = snippet })
-            end
-            return cmp.select_and_accept()
+            return require("config.completion").tab(cmp)
           end,
           "snippet_forward",
           "fallback",

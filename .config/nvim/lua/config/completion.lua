@@ -87,15 +87,23 @@ local function new_text(item)
   return item.textEdit and item.textEdit.newText or item.insertText
 end
 
---- 確定しても何も変わらない候補か（打ち終えた `end` など）
+--- 単語を打ち終えていて、Enter では確定せずに改行する候補か（打ち終えた `end` など）
 ---@param cmp blink.cmp.API
 ---@return boolean
-function M.typed_out(cmp)
+local function typed_out(cmp)
   local ctx, item = cmp.get_context(), cmp.get_selected_item()
-  if not ctx or not item or item.postfix or adds_import(item) then
+  if not ctx or not item or item.postfix then
     return false
   end
   local typed = typed_word(ctx)
+  if item.source_id == "buffer" and not vim.startswith(item.label:lower(), typed:lower()) then
+    -- 言語サーバーの準備ができる前は、途中が一致しただけの単語が先頭に来る
+    return not require("blink.cmp.completion.list").is_explicitly_selected
+  end
+  -- clangd は、ほかのヘッダー経由で使える名前にも、include の追加を付ける
+  if adds_import(item) and not vim.list_contains({ "c", "cpp" }, vim.bo.filetype) then
+    return false
+  end
   return typed == item.label or typed == new_text(item)
 end
 
@@ -103,7 +111,7 @@ end
 --- C# の roslyn は `for` をただの単語として返し、スニペットより先に並べる
 ---@param cmp blink.cmp.API
 ---@return integer?
-function M.same_name_snippet(cmp)
+local function same_name_snippet(cmp)
   local ctx, item = cmp.get_context(), cmp.get_selected_item()
   local kind = vim.lsp.protocol.CompletionItemKind
   -- 関数などは、確定すると括弧が付く
@@ -118,6 +126,88 @@ function M.same_name_snippet(cmp)
     if other.source_id == "snippets" and other.label == typed then
       return index
     end
+  end
+end
+
+-- 確定は、blink.cmp の cmp.accept を使わずに、終わるまで待つ。cmp.accept は後で確定し、単語の始まりから
+-- その時点のカーソルまでを置き換えるので、間に打った文字が消える。性質は scripts/nvim-race-test.lua の R1〜R3
+
+local REBUILD_MS = 500 -- 候補の作り直しを待つ上限。言語サーバーへ問い合わせ直す候補では、応答が要る
+local ACCEPT_MS = 1000 -- 確定を待つ上限。blink.cmp は、completionItem/resolve を 100 ms で打ち切って確定する
+
+M.accepted = 0 -- 確定を始めた回数
+
+--- 出ている候補が、今の行から作られたものか。続けて届いたキーの間では、候補は作り直されない
+---@return boolean
+local function is_current()
+  local list = require("blink.cmp.completion.list")
+  local col = vim.api.nvim_win_get_cursor(0)[2]
+  if list.is_explicitly_selected and list.preview_undo then
+    return list.preview_undo.cursor_after[2] == col -- C-n で選んだ候補は、仮に挿入されている
+  end
+  return list.context ~= nil and list.context.line == vim.api.nvim_get_current_line() and list.context.cursor[2] == col
+end
+
+--- index 番目の候補を確定し、終わるまで待つ。待つ間に届いたキーは、その後で処理される
+---@param index integer
+local function accept(index)
+  M.accepted = M.accepted + 1
+  local done = false
+  local started = require("blink.cmp.completion.list").accept({
+    index = index,
+    callback = function()
+      done = true
+    end,
+  })
+  if started then
+    vim.wait(ACCEPT_MS, function()
+      return done
+    end, 1)
+  end
+end
+
+--- <CR> の割り当てが返した <Cmd> から呼ぶ
+function M.accept_enter()
+  accept(require("blink.cmp.completion.list").selected_item_idx)
+end
+
+--- <Tab> の割り当てが返した <Cmd> から呼ぶ
+function M.accept_tab()
+  local cmp, list = require("blink.cmp"), require("blink.cmp.completion.list")
+  if not is_current() then
+    require("blink.cmp.completion.trigger").show({ trigger_kind = "keyword" })
+    vim.wait(REBUILD_MS, function()
+      return list.context == nil or is_current()
+    end, 1)
+  end
+  local index = list.selected_item_idx
+  if not cmp.snippet_active() then
+    index = same_name_snippet(cmp) or index or 1
+  end
+  if is_current() and list.items[index] then
+    return accept(index)
+  end
+  -- 合う候補が無かった。一覧を閉じてから送り直すので、Tab の割り当ては次の処理へ進む
+  list.hide()
+  vim.api.nvim_feedkeys(vim.keycode("<Tab>"), "im", false)
+end
+
+--- Enter の割り当てが返すキー。<Cmd> は、続けて届いたキーより先に走る
+---@param cmp blink.cmp.API
+---@return string? 改行するなら nil
+function M.enter(cmp)
+  if cmp.is_visible() and cmp.get_selected_item() and is_current() and not typed_out(cmp) then
+    return vim.keycode("<Cmd>lua require('config.completion').accept_enter()<CR>")
+  end
+end
+
+--- Tab の割り当てが返すキー
+---@param cmp blink.cmp.API
+---@return string? 確定しないなら nil
+function M.tab(cmp)
+  -- スニペットの入力中に先頭を確定すると、次の欄へ移れない
+  if cmp.is_visible() and (cmp.get_selected_item() or not cmp.snippet_active()) then
+    return vim.keycode("<Cmd>lua require('config.completion').accept_tab()<CR>")
   end
 end
 

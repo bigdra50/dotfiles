@@ -116,13 +116,15 @@ local function on_key(_, typed)
     return
   end
   local buf, row = vim.api.nvim_get_current_buf(), vim.api.nvim_win_get_cursor(0)[1]
+  local completion = require("config.completion")
+  local accepted = completion.accepted
   -- ここはまだ、文字がバッファに入る前
   vim.schedule(function()
     if vim.api.nvim_get_current_buf() ~= buf or vim.api.nvim_get_mode().mode ~= "i" then
       return
     end
-    -- 補完を確定した Enter では、行が増えない
-    if ch == "\n" and vim.api.nvim_win_get_cursor(0)[1] <= row then
+    -- 改行しなかった Enter。複数行の候補を確定すると、行は増える
+    if ch == "\n" and (completion.accepted ~= accepted or vim.api.nvim_win_get_cursor(0)[1] <= row) then
       return
     end
     for _, client in ipairs(vim.lsp.get_clients({ bufnr = buf })) do

@@ -102,6 +102,11 @@ local function finish_overloads(client_id, mark)
   if not client or vim.fn.reg_recording() ~= "" or vim.fn.reg_executing() ~= "" then
     return vim.api.nvim_buf_del_extmark(buf, PENDING, mark)
   end
+  -- 候補が入るまでは、目印は置き換えに押されて ) の後ろへ動く。入った後は、続きを打っても動かないようにする。
+  -- id を指定して置き直すだけでは、right_gravity は変わらない
+  local at = vim.api.nvim_buf_get_extmark_by_id(buf, PENDING, mark, {})
+  vim.api.nvim_buf_del_extmark(buf, PENDING, mark)
+  mark = vim.api.nvim_buf_set_extmark(buf, PENDING, at[1], at[2], { right_gravity = false })
   local params = vim.lsp.util.make_position_params(0, client.offset_encoding)
   client:request("textDocument/signatureHelp", params, function(_, result)
     if not vim.api.nvim_buf_is_valid(buf) then
@@ -121,8 +126,9 @@ local function finish_overloads(client_id, mark)
     then
       return
     end
-    -- 待つ間に ) の後ろへ続きを打つと、目印もその後ろへ動いている
-    if vim.api.nvim_buf_get_lines(buf, row, row + 1, false)[1]:sub(col, col) ~= ")" then
+    -- 待つ間に呼び出しを消したか、) の後ろへ続きを打った
+    local line = vim.api.nvim_buf_get_lines(buf, row, row + 1, false)[1]
+    if line:sub(col, col) ~= ")" or not ends_statement(line:sub(col + 1)) then
       return
     end
     local cursor = vim.api.nvim_win_get_cursor(0)

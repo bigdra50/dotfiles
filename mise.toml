@@ -101,6 +101,16 @@ description = "Check on-type formatting and C# doc comments in Neovim"
 dir = "{{cwd}}"
 run = "nvim -l scripts/nvim-typing-test.lua"
 
+[tasks."nvim:test:race"]
+description = "Replay key and server reply orders in Neovim"
+dir = "{{cwd}}"
+run = "nvim -l scripts/nvim-race-test.lua"
+
+[tasks."nvim:verify"]
+description = "Model check insert mode key and reply orders (TLA+), then replay them in Neovim"
+dir = "{{cwd}}"
+run = ["bash formal/check.sh", "nvim -l scripts/nvim-race-test.lua"]
+
 [tasks."nvim:fmt"]
 description = "Check Neovim Lua formatting"
 dir = "{{cwd}}"

@@ -10,9 +10,11 @@
 --   K7 数字だけを入力したとき、候補は C-n を押すまで出ない
 --   K8 入力した単語と選んだ候補の名前が同じで、確定しても import が加わらないなら、Enter は 1 回で改行する
 --   K9 文章（Markdown など）とコメントの中では、候補を自分で選んでいなければ、Enter は改行する。閉じていないコメントも含む
---   K10 入力した単語と選んだ候補の名前が同じでも、確定すると import が加わるなら、Enter は確定する
+--   K10 入力した単語と選んだ候補の名前が同じでも、確定すると import が加わるなら、Enter は確定する。
+--       C と C++ では改行する。include の追加は Tab で確定する
 --   K12 入力した単語と同じ名前のスニペットがあり、選んだ候補が確定しても何も変わらないものなら、Tab はスニペットを展開する
 --   K11 画面の下端でスニペットを確定しても、仮の文字は選択されたまま残り、ほかの文字は入らない
+--   K14 単語の途中が一致しただけのバッファの単語は、自分で選んでいなければ、Enter では確定しない
 --   K13 スニペットの同じ番号の欄は、1 文字だけ打って Tab か Esc を押しても、同じ文字になる
 --
 -- 前提: プラグインと、K9 の言語のパーサーは導入済み。候補は、開いているバッファの単語と、プロセス内の模擬サーバーから出る
@@ -84,6 +86,8 @@ local MIRROR = function()
   vim.wait(300)
 end
 
+local SPLIT = "-- banana_split lemon_split"
+
 ---@type { [1]: string, [2]: (string|fun())[], [3]: string[], ft?: string, head?: string, leader?: true, server?: string, item?: table }[] 名前、操作、期待する行（$1 と $2 は 1 番目と 2 番目の候補）、filetype、1 行目、行頭の空白と * を比べないか、模擬サーバーの名前と候補
 local CASES = {
   { "K1 Tab accepts the first item", { "ban", OPEN, "<Tab>", CLOSED }, { "$1" } },
@@ -106,6 +110,9 @@ local CASES = {
   { "K13 Esc after one character", { MIRROR, "j", "<Esc>" }, { "for (j = 0; j < n; j++)" } },
   { "K4 Enter accepts the first item", { "ban", OPEN, "<CR>", CLOSED }, { "$1" } },
   { "K4 Enter accepts the selected item", { "ban", OPEN, "<C-n>", "<CR>", CLOSED }, { "$2" } },
+  { "K14 Enter after a part of a word", { "split", OPEN, "<CR>", "x" }, { "split", "x" }, head = SPLIT },
+  { "K14 Tab after a part of a word", { "split", OPEN, "<Tab>", CLOSED }, { "$1" }, head = SPLIT },
+  { "K14 Enter accepts the selected item", { "split", OPEN, "<C-n>", "<CR>", CLOSED }, { "$2" }, head = SPLIT },
   { "K5 C-n opens the menu", { "<C-n>", OPEN }, { "" } },
   { "K5 C-p opens the menu", { "<C-p>", OPEN }, { "" } },
   { "K5 C-p selects the previous item", { "ban", OPEN, "<C-n>", "<C-p>", "<CR>", CLOSED }, { "$1" } },
@@ -196,7 +203,7 @@ end
 for _, case in ipairs({
   { "gopls", import = true, { additionalTextEdits = true } },
   { "gopls", { detail = "func(key string) string" } },
-  { "clangd", import = true, { additionalTextEdits = true, label = "•Widget", filterText = "Widget" } },
+  { "clangd", import = true, ft = "cpp", { additionalTextEdits = true, label = "•Widget", filterText = "Widget" } },
   { "clangd", { label = " Widget", filterText = "Widget", labelDetails = vim.empty_dict() } },
   { "basedpyright", import = true, { additionalTextEdits = true, labelDetails = { description = "pkg.geo" } } },
   { "basedpyright", {} },
@@ -218,11 +225,21 @@ for _, case in ipairs({
   table.insert(CASES, {
     ("%s %s: Enter after a whole word"):format(case.import and "K10" or "K8", server),
     { "Widget", OPEN, "<CR>", "x" },
-    case.import and { "import Widget", "Widgetx" } or { "Widget", "x" },
+    case.import and not case.ft and { "import Widget", "Widgetx" } or { "Widget", "x" },
+    ft = case.ft,
+    leader = case.ft and true,
     server = server,
     item = item,
   })
 end
+table.insert(CASES, {
+  "K10 clangd: Tab after a whole word adds the include",
+  { "Widget", OPEN, "<Tab>", CLOSED, "x" },
+  { "import Widget", "Widgetx" },
+  ft = "cpp",
+  server = "clangd",
+  item = { additionalTextEdits = true, label = "•Widget", filterText = "Widget" },
+})
 
 lua([[
   package.loaded["mason-tool-installer"] = { run_on_start = function() end } -- ツールを入れ始めないようにする
