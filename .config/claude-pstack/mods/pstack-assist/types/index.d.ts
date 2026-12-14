@@ -66,8 +66,11 @@ export type Monitor = {
   lastFailure: string | null
 }
 
+/** 使い方のペインで開いているページ */
+export type GuidePage = 'flow' | 'ask' | 'skills' | 'status'
+
 declare module 'claude-code' {
   interface PluginState {
-    'pstack-assist': { activity: Shaped<Activity>; monitor: Shaped<Monitor> }
+    'pstack-assist': { activity: Shaped<Activity>; monitor: Shaped<Monitor>; page: Shaped<GuidePage> }
   }
 }

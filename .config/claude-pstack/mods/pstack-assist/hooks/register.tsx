@@ -10,8 +10,9 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { GeminiHealth } from '../types'
+import type { GeminiHealth, GuidePage } from '../types'
 import { EMPTY, bandLines, formatElapsed, pstackFileOf, pstackFilesIn, reduce, seatLabel, titleOf, type ActivityEvent } from './activity'
+import { HELP_CHORD, PAGES, START_HINT, clip, pageSections, type GuideSection } from './guide'
 import {
   INITIAL_MONITOR,
   blocksSeat,
@@ -34,7 +35,6 @@ const PANE = 'pstack-help'
 // ボタンの hotkey は帯にフォーカスがあるときしか効かず、入力欄で押しても文字が入るだけなので使わない。
 // この割り当ては差分の画面の外では使われていない。同じものを使う recap-plus は、claude-pstack では読み込まれない
 const HELP_ACTION = 'app:cycleDiffBase'
-const HELP_CHORD = 'ctrl+x b'
 // PATH から引く。claude-pstack は対話シェルから起動するので ~/.local/bin が入っている
 const AGENT = 'agent'
 // 動いているサブエージェントがある間だけ、経過時間を描き直す間隔
@@ -54,6 +54,9 @@ const monitor = atom({ plugin: 'pstack-assist', key: 'monitor' } as const, INITI
   shape: 'monitor-1',
 })
 
+// 開き直しても、最後に見ていたページを出す
+const page = atom({ plugin: 'pstack-assist', key: 'page' } as const, 'flow' as GuidePage, { shape: 'page-1' })
+
 const TONE_COLOR: Record<HealthTone, string | undefined> = { quiet: undefined, warn: 'yellow', bad: 'red' }
 
 const GEMINI_RULE = `# pstack の Gemini の席
@@ -72,33 +75,6 @@ pstack の Claude Code アダプターは、\`gemini-*\` のスラッグを「\`
 const TOOL_DESCRIPTION =
   'pstack の Gemini の席（arena runners、arena cross-judge pool、interrogate reviewers）を Cursor の agent -p で動かし、' +
   'その席の最後の返答を返す。エラーが返ったら、model を省いた Agent で同じ席を動かす'
-
-const START_HINT = '/pm <ゴールと、終わったと分かる確かめ方>'
-
-const GUIDE: readonly { heading: string; rows: readonly [string, string][] }[] = [
-  {
-    heading: '始め方',
-    rows: [
-      [START_HINT, '/pstack:poteto-mode と同じ。課題に合う playbook を選び、手順を todo に写して進める'],
-      [`${HELP_CHORD} か /pstack-help`, 'このペインを開閉する'],
-      ['/pstack:poteto-help <質問>', 'どのスキルや playbook を使うかを聞く。作業は始めない'],
-    ],
-  },
-  {
-    heading: 'このモードの決まり',
-    rows: [
-      ['Gemini の席', `Cursor の agent -p で動く（${TOOL_NAME}）。動かせないときは model を省いた Agent に切り替わる`],
-      ['Gemini の監視', '起動時と 10 分ごとに、Cursor のログイン、CLI、モデル、API 枠を確かめる。動かせないと分かっている間は、席を起動せずに Agent へ回す'],
-      ['日本語の文書', 'docs、PR と Issue の本文、レポートは、出す前に yomiyasu で推敲する'],
-      ['外部への送信', 'poteto-mode は確認なしで進める。PR や投稿の前に止めたいときは、/pm の指示に書く'],
-    ],
-  },
-]
-
-function clip(text: string, max: number): string {
-  const points = [...text.replace(/\s+/g, ' ').trim()]
-  return points.length > max ? `${points.slice(0, max - 1).join('')}…` : points.join('')
-}
 
 // 進行の記録は表示のためだけにある。失敗しても、観察しているツール呼び出しやエージェントの結果を変えない
 async function record($: EngineInterface, event: ActivityEvent): Promise<void> {
@@ -140,6 +116,13 @@ function checkGemini($: EngineInterface): Promise<GeminiHealth> {
     }
   })()
   return checking
+}
+
+async function showPage($: EngineInterface, id: GuidePage): Promise<void> {
+  await update($, page, () => id)
+  // 前のページのスクロール位置を引き継がない。戻せなくてもページは切り替わっているので、失敗は捨てる。
+  // claude plugin test は ui.scroll に答えられず、必ずここで失敗する
+  await $.ui.scroll({ in: PANE, to: 'start' }).catch(() => undefined)
 }
 
 async function toggleHelp($: EngineInterface): Promise<void> {
@@ -312,71 +295,115 @@ export const register: Register = on => {
     const current = await read($, activity)
     const now = await $.clock.now()
     const commands = await $.command.list().catch(() => [])
-    const skills = commands.filter(
-      one => one.plugin === 'pstack' && !one.name.includes('principle-') && one.name !== 'pstack:setup-pstack',
-    )
     const seats = current.seats.slice(-10)
     const watch = await read($, monitor)
     const { health } = watch
+    // 折り返した行を、記号の下ではなく文の先頭にそろえる
+    const marked = (indent: number, mark: string, text: string) => (
+      <Box marginLeft={indent}>
+        <Box flexShrink={0}>
+          <Text>{mark}</Text>
+        </Box>
+        <Box flexShrink={1}>
+          <Text wrap="wrap">{text}</Text>
+        </Box>
+      </Box>
+    )
+    const drawn = (section: GuideSection) => (
+      <Box flexDirection="column" marginBottom={1}>
+        <Text color="cyan">{section.heading}</Text>
+        {section.items.map((item, index) => (
+          <Box flexDirection="column">
+            {marked(2, section.isNumbered ? `${index + 1}. ` : '- ', item.text)}
+            {(item.notes ?? []).map(note => marked(5, '- ', note))}
+          </Box>
+        ))}
+        {section.closing !== undefined && (
+          <Box marginLeft={2}>
+            <Text wrap="wrap">{section.closing}</Text>
+          </Box>
+        )}
+      </Box>
+    )
+
+    const opened = await read($, page)
+    const lead = PAGES.find(one => one.id === opened)?.lead
+    const lines = bandLines(current, now)
+    // 入力欄の上に出るペインは本文が 10 行ほどしか無いので、余白を省く
+    const gap = e.props.placement === 'inline' ? 0 : 1
 
     return (
       <Box flexDirection="column">
-        {GUIDE.map(section => (
-          <Box flexDirection="column" marginBottom={1}>
-            <Text color="cyan">{section.heading}</Text>
-            {section.rows.map(([name, what]) => (
-              <Box flexDirection="column">
-                <Text wrap="wrap">{`  ${name}`}</Text>
+        <Text wrap="truncate-end">{lines.context ?? `始め方: ${START_HINT}`}</Text>
+        <Text color={TONE_COLOR[healthTone(health)]} dimColor={healthTone(health) === 'quiet'} wrap="truncate-end">
+          {healthLine(health)}
+        </Text>
+        {lines.seats !== null && <Text wrap="truncate-end">{`agents: ${lines.seats}`}</Text>}
+        <Box marginTop={gap} marginBottom={gap}>
+          {PAGES.map(one => (
+            <Box marginRight={3}>
+              {one.id === opened ? (
+                <Text color="cyan" inverse>{` ${one.label} `}</Text>
+              ) : (
+                <Button key={`page-${one.id}`} hotkey={one.hotkey} label={one.label} plain onPress={() => showPage($, one.id)} />
+              )}
+            </Box>
+          ))}
+        </Box>
+        <Box flexDirection="column" overflowY="scroll">
+          {lead !== undefined && (
+            <Box marginBottom={1}>
+              <Text wrap="wrap">{lead}</Text>
+            </Box>
+          )}
+          {pageSections(opened, commands).map(drawn)}
+          {opened === 'status' && (
+            <Box flexDirection="column" marginBottom={1}>
+              <Text color="cyan">Gemini の席</Text>
+              <Text color={TONE_COLOR[healthTone(health)]}>{`  ${healthLine(health)}`}</Text>
+              {health.kind === 'unusable' && (
                 <Box marginLeft={4}>
-                  <Text dimColor wrap="wrap">
-                    {what}
-                  </Text>
+                  <Text wrap="wrap">{problemText(health.problem, health.detail)}</Text>
                 </Box>
+              )}
+              {health.kind === 'ok' && health.note !== null && (
+                <Box marginLeft={4}>
+                  <Text dimColor wrap="wrap">{`確かめられなかった: ${health.note}`}</Text>
+                </Box>
+              )}
+              {health.kind !== 'unknown' && <Text dimColor>{`  最後の確認: ${formatElapsed(now - health.checkedAt)} 前`}</Text>}
+              <Text>{`  Agent へ回した席: ${watch.failures}`}</Text>
+              {watch.lastFailure !== null && (
+                <Box marginLeft={4}>
+                  <Text dimColor wrap="wrap">{`最後: ${watch.lastFailure}`}</Text>
+                </Box>
+              )}
+              <Box marginLeft={2}>
+                <Button key="recheck" label="確かめ直す" plain onPress={() => void checkGemini($)} />
               </Box>
-            ))}
-          </Box>
-        ))}
-        <Box flexDirection="column" marginBottom={1}>
-          <Text color="cyan">Gemini の席</Text>
-          <Text color={TONE_COLOR[healthTone(health)]}>{`  ${healthLine(health)}`}</Text>
-          {health.kind === 'unusable' && (
-            <Box marginLeft={4}>
-              <Text wrap="wrap">{problemText(health.problem, health.detail)}</Text>
             </Box>
           )}
-          {health.kind === 'ok' && health.note !== null && (
-            <Box marginLeft={4}>
-              <Text dimColor wrap="wrap">{`確かめられなかった: ${health.note}`}</Text>
+          {opened === 'status' && (
+            <Box flexDirection="column" marginBottom={1}>
+              <Text color="cyan">この session</Text>
+              <Text>{`  playbook: ${current.playbook === null ? 'まだ選んでいない' : titleOf(current.playbook)}`}</Text>
+              <Text wrap="wrap">{`  skill: ${current.skills.length === 0 ? 'なし' : current.skills.join(', ')}`}</Text>
+              <Text wrap="wrap">{`  原則: ${current.principles.length === 0 ? 'なし' : current.principles.map(name => name.replace('principle-', '')).join(', ')}`}</Text>
+              {seats.length === 0 && <Text>{'  agents: なし'}</Text>}
+              {seats.map(seat => (
+                <Text wrap="truncate-end">{`  ${seatLabel(seat, now)}  ${clip(seat.description, DESCRIPTION_MAX)}`}</Text>
+              ))}
             </Box>
           )}
-          {health.kind !== 'unknown' && <Text dimColor>{`  最後の確認: ${formatElapsed(now - health.checkedAt)} 前`}</Text>}
-          <Text>{`  Agent へ回した席: ${watch.failures}`}</Text>
-          {watch.lastFailure !== null && (
-            <Box marginLeft={4}>
-              <Text dimColor wrap="wrap">{`最後: ${watch.lastFailure}`}</Text>
-            </Box>
-          )}
-          <Box marginLeft={2}>
-            <Button key="recheck" label="確かめ直す" plain onPress={() => void checkGemini($)} />
+        </Box>
+        <Box>
+          <Button key="close" label={`閉じる（${HELP_CHORD}）`} action={HELP_ACTION} plain onPress={() => $.ui.close({ id: PANE })} />
+          <Box marginLeft={3} flexShrink={1}>
+            <Text dimColor wrap="truncate-end">
+              ページ: クリック、または ctrl+x tab の後に数字
+            </Text>
           </Box>
         </Box>
-        <Box flexDirection="column" marginBottom={1}>
-          <Text color="cyan">この session</Text>
-          <Text>{`  playbook: ${current.playbook === null ? 'まだ選んでいない' : titleOf(current.playbook)}`}</Text>
-          <Text wrap="wrap">{`  skill: ${current.skills.length === 0 ? 'なし' : current.skills.join(', ')}`}</Text>
-          <Text wrap="wrap">{`  原則: ${current.principles.length === 0 ? 'なし' : current.principles.map(name => name.replace('principle-', '')).join(', ')}`}</Text>
-          {seats.length === 0 && <Text>{'  agents: なし'}</Text>}
-          {seats.map(seat => (
-            <Text wrap="truncate-end">{`  ${seatLabel(seat, now)}  ${clip(seat.description, DESCRIPTION_MAX)}`}</Text>
-          ))}
-        </Box>
-        <Box flexDirection="column" marginBottom={1}>
-          <Text color="cyan">pstack のスキル</Text>
-          {skills.map(one => (
-            <Text wrap="truncate-end">{`  /${one.name}  ${clip(one.description, DESCRIPTION_MAX)}`}</Text>
-          ))}
-        </Box>
-        <Button key="close" label={`閉じる（${HELP_CHORD}）`} action={HELP_ACTION} plain onPress={() => $.ui.close({ id: PANE })} />
       </Box>
     )
   })

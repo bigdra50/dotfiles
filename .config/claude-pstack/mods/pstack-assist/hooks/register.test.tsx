@@ -113,6 +113,7 @@ function engine(
     value: [
       { name: 'pstack:arena', description: 'Bakeoff across models', source: 'plugin', plugin: 'pstack' },
       { name: 'pstack:principle-prove-it-works', description: 'p', source: 'plugin', plugin: 'pstack' },
+      { name: 'my:yomiyasu', description: 'y', source: 'plugin', plugin: 'my' },
       { name: 'commit', description: 'c', source: 'builtin' },
     ],
   }))
@@ -159,7 +160,7 @@ async function checked($: Engine, seen: { clock: { advance: (ms: number) => Prom
   await until(async () => !(await bandText($)).includes('gemini: 確認中'))
 }
 
-async function paneText($: Engine): Promise<string> {
+async function paneText($: Engine, page?: 'flow' | 'ask' | 'skills' | 'status'): Promise<string> {
   const ui = await $.ui.mount({
     plugin: 'pstack-assist',
     surface: 'terminal',
@@ -174,6 +175,7 @@ async function paneText($: Engine): Promise<string> {
       view: {},
     },
   })
+  if (page !== undefined && (await ui.find({ key: `page-${page}` })) !== undefined) await ui.press({ key: `page-${page}` })
   const texts = await ui.findAll({ type: 'Text' })
   await ui.unmount()
   return texts.map(one => one.text).join('\n')
@@ -353,33 +355,52 @@ test('/pm は引数を poteto-mode に渡し、引数が無ければ使い方だ
   expect(seen.ran.length).toBe(before)
 })
 
-test('/pstack-help はペインを開閉し、始め方とこのモードの決まりと pstack のスキルを載せる', async ($, on) => {
+test('/pstack-help はペインを開閉し、どのページも今の進行と Gemini の状態を先頭に出す', async ($, on) => {
   const seen = engine(on)
   await start($)
+  await checked($, seen)
   await run($, 'pstack-help')
   expect(seen.opened).toContain('pstack-help')
-  const ui = await $.ui.mount({
-    plugin: 'pstack-assist',
-    surface: 'terminal',
-    component: 'Pane',
-    requestId: 'pstack-help',
-    props: {
-      title: 'pstack',
-      isFocused: false,
-      bodyColumns: 100,
-      placement: 'dock',
-      scroll: { offset: 0, bodyRows: 60 },
-      view: {},
-    },
-  })
-  const text = (await ui.findAll({ type: 'Text' })).map(one => one.text).join('\n')
-  await ui.unmount()
-  expect(text).toContain('/pm')
-  expect(text).toContain('yomiyasu')
-  expect(text).toContain('/pstack:arena')
-  expect(text).not.toContain('principle-prove-it-works')
+  for (const page of ['flow', 'ask', 'skills', 'status'] as const) {
+    const [context, health] = (await paneText($, page)).split('\n')
+    expect(context).toContain('始め方: /pm')
+    expect(health).toContain('gemini: ok · API 1%')
+  }
   await run($, 'pstack-help')
   expect(seen.closed).toContain('pstack-help')
+})
+
+test('ペインは流れのページから始まり、選んだページの文だけを出す', async ($, on) => {
+  engine(on)
+  await start($)
+  const marks = {
+    flow: '機能を追加するとき',
+    ask: '依頼に書くこと',
+    skills: '/pstack:arena: 同じ課題を',
+    status: 'このモードの決まり',
+  }
+  const pages = ['flow', 'ask', 'skills', 'status'] as const
+  for (const page of [undefined, ...pages] as const) {
+    const text = await paneText($, page)
+    for (const other of pages) expect(text.includes(marks[other])).toBe(other === (page ?? 'flow'))
+  }
+  const skills = await paneText($, 'skills')
+  expect(skills).toContain('/my:yomiyasu: ')
+  expect(skills).not.toContain('principle-prove-it-works')
+})
+
+test('流れのページは、全体、機能追加、バグ修正の順に、1 からの連番の手順を出す', async ($, on) => {
+  engine(on)
+  await start($)
+  const lines = (await paneText($)).split('\n').map(line => line.trim())
+  const at = ['全体の流れ', '機能を追加するとき', 'バグを直すとき'].map(heading => lines.indexOf(heading))
+  expect(at).not.toContain(-1)
+  expect(at).toEqual([...at].sort((a, b) => a - b))
+  const counts = [4, 6, 4]
+  at.forEach((from, index) => {
+    const numbers = lines.slice(from, at[index + 1] ?? lines.length).filter(line => /^\d+\.$/.test(line))
+    expect(numbers).toEqual(Array.from({ length: counts[index] ?? 0 }, (_, n) => `${n + 1}.`))
+  })
 })
 
 test('起動すると Gemini の席を確かめ、帯に ok と API 枠の使用率を出す', async ($, on) => {
@@ -425,6 +446,7 @@ test('トークンとメールアドレスは、利用量 API へのヘッダー
     ...seen.fetches.map(one => JSON.stringify(one.body)),
     await bandText($),
     await paneText($),
+    await paneText($, 'status'),
   ].join('\n')
   expect(visible).not.toContain('SECRET')
   expect(visible).not.toContain('person@example.com')
@@ -440,7 +462,7 @@ test('未ログインなら帯に ✗ を出し、席を起動せずに切り替
   expect(out).toContain(FALLBACK_NOTE)
   expect(out).toContain('agent login')
   expect(seen.spawned.length).toBe(0)
-  expect(await paneText($)).toContain('Agent へ回した席: 1')
+  expect(await paneText($, 'status')).toContain('Agent へ回した席: 1')
 })
 
 test('ログインし直すと、RECHECK_MS 後の次の席で確かめ直して動かす', async ($, on) => {
@@ -466,7 +488,7 @@ test('席が失敗したら回数を数えて確かめ直し、入力の誤り�
   expect(denied(await seat($, 'f'))).toContain('rate limited')
   await until(() => seen.runs.length > before)
   await seat($, 'bad', { workspace: 'relative' })
-  const pane = await paneText($)
+  const pane = await paneText($, 'status')
   expect(pane).toContain('Agent へ回した席: 1')
   expect(pane).toContain('終了コード 1')
   expect(pane).not.toContain('rate limited')
@@ -498,7 +520,7 @@ test('利用量 API が 401 を返しても席は止めず、帯は API ? を出
   await start($)
   await checked($, seen)
   expect(await bandText($)).toContain('gemini: ok · API ?')
-  expect(await paneText($)).toContain('HTTP 401')
+  expect(await paneText($, 'status')).toContain('HTTP 401')
   await seat($, 's')
   expect(seen.spawned.length).toBe(1)
 })
@@ -530,7 +552,7 @@ test('ペインに Gemini の席の状態と、確かめ直すボタンを出す
   const seen = engine(on)
   await start($)
   await checked($, seen)
-  const pane = await paneText($)
+  const pane = await paneText($, 'status')
   expect(pane).toContain('Gemini の席')
   expect(pane).toContain('gemini: ok · API 1%')
   expect(pane).toContain('Agent へ回した席: 0')
