@@ -43,6 +43,7 @@
   "vim-pug": { "branch": "master", "commit": "ea39cd942cf3194230cf72bfb838901a5344d3b3" },
   "vim-wintabs": { "branch": "master", "commit": "6d18d62ae0f293a108afee8c514706027faefcf3" },
   "vim-wintabs-powerline": { "branch": "master", "commit": "c6713349aa965ed32c0f6927e7121c8e04b27163" },
+  "vivify.vim": { "branch": "main", "commit": "cd4e0b8ebfd8c824ba98736790e33b0d1f820bbc" },
   "winresizer": { "branch": "master", "commit": "299076f7f79e2e2f7706b2dfacbb3c074ce53257" },
   "xcodebuild.nvim": { "branch": "main", "commit": "45fe63834becbd879c8bff4165f92d1e460cfb46" }
 }

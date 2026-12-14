@@ -25,6 +25,7 @@ local OWNER = {
   ["roslyn.nvim"] = "cs",
   ["rustaceanvim"] = "rust",
   ["vim-pug"] = "pug",
+  ["vivify.vim"] = "markdown",
   ["xcodebuild.nvim"] = "swift",
 }
 

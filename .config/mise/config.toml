@@ -111,6 +111,17 @@ actionlint = "1.7.12"
 shellcheck = "0.11.0"
 # magi: fbprophet依存がビルド不可のためpipxで維持
 
+# Markdown のプレビュー（Neovim の :Vivify も使う）。配布物の名前から arm64 を判別できないので、名前を指定する
+# サーバーは全インターフェイスで待ち受けるので、viv に localhost だけにする処理を組み込む（.config/vivify/loopback.cjs）。
+# 組み込めなければ導入を失敗させる
+[tools."github:jannis-baum/Vivify"]
+version = "0.15.0"  # 上げるときは、viv を起動して lsof で待ち受け先が localhost だけかを確かめる
+os = ["macos", "linux/x64"]
+platforms.macos-arm64.asset_pattern = "vivify-macos-arm.tar.gz"
+platforms.macos-x64.asset_pattern = "vivify-macos-x86.tar.gz"
+platforms.linux-x64.asset_pattern = "vivify-linux.tar.gz"
+postinstall = '''perl -pi -e 'print "export NODE_OPTIONS=--require=\$HOME/.config/vivify/loopback.cjs\n" if $. == 2' "$MISE_TOOL_INSTALL_PATH/viv" && grep -q loopback.cjs "$MISE_TOOL_INSTALL_PATH/viv"'''
+
 [tasks.runner]
 description = "Manage GitHub Actions self-hosted runners"
 run = "~/.config/mise/tasks/runner {{arg(name=\"args\", var=true)}}"

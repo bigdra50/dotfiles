@@ -151,6 +151,7 @@ graph TB
         trouble["trouble.nvim<br/>cmd: Trouble"]
         dap["nvim-dap<br/>keys: F5,F10..."]
         fugitive["vim-fugitive<br/>cmd: Git,Gdiff..."]
+        vivify["vivify.vim<br/>cmd: Vivify"]
     end
 
     subgraph ft["ファイルタイプ"]

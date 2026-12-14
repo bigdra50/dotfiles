@@ -201,6 +201,10 @@ Rust バッファのキーバインド（plugins/lang/rust.lua、バッファロ
 - Node.js と Perl の provider は無効（`base.lua`）。lazy.nvim の luarocks 連携も無効
 - 0.14 nightly で全プラグインを読み込み、引数なしの `:checkhealth` を headless で流すと、`vim.deprecated` の後で止まった。名前を指定すれば最後まで流れる
 - Python環境: `~/.venvs/nvim/bin/python`を優先、なければuvプロジェクト
+- Markdown のプレビューは 2 つある
+  - `:Vivify`: mise で入れた `viv` を使う。`viv` が無いマシンと Windows では、コマンドが無い
+  - `:MarkdownPreview`: Windows でも使える
+- `viv` のサーバーは、そのままでは LAN の機器からもファイルを読める。mise の `postinstall` と `.config/vivify/loopback.cjs` で localhost だけに限定しているので、Homebrew の版は使わない
 - Snacks.nvim: dashboard、picker、terminal、input、notifier、image preview（wezterm）等を統合。ファジーファインダーとターミナルは Snacks だけを使う
 - picker の files と grep は Unity の `*.meta` を除く。入力欄の `<C-u>` / `<C-d>` は挿入モードの既定の動きのまま
 - Snacks の input、picker（`vim.ui.select`）、dashboard は UIEnter で有効になる。headless の `:checkhealth snacks` ではエラーになるが、異常ではない
