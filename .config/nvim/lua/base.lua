@@ -2,6 +2,11 @@
 vim.g.loaded_node_provider = 0
 vim.g.loaded_perl_provider = 0
 
+-- Mason で入れたツールを PATH の先頭に置く。mason.nvim を起動時に読み込まずに済ませる
+vim.env.PATH = vim.fs.joinpath(vim.fn.stdpath("data"), "mason", "bin")
+  .. (vim.fn.has("win32") == 1 and ";" or ":")
+  .. vim.env.PATH
+
 vim.scriptencoding = "utf-8"
 vim.opt.encoding = "utf-8"
 vim.opt.fileencoding = "utf-8"
@@ -45,12 +50,14 @@ vim.opt.winblend = 0
 vim.opt.signcolumn = "yes"
 vim.opt.hidden = true
 vim.opt.swapfile = false
-vim.opt.pumblend = 7
+vim.opt.pumblend = 0
+vim.opt.winborder = "rounded" -- 枠を指定しない窓（本体のホバーなど）にも枠を付ける
 vim.wo.relativenumber = true
 
--- nvim-cmp補完メニューの設定
+-- 補完メニューの設定
 vim.opt.pumheight = 15 -- 補完メニューの最大高さ
 vim.opt.pumwidth = 30 -- 補完メニューの最小幅
+vim.opt.completeopt = { "menu", "menuone", "noselect" }
 
 -- 不可視文字を非表示(colorscheme用)
 vim.opt.list = false
@@ -66,8 +73,6 @@ vim.filetype.add({
   extension = {
     razor = "razor",
     cshtml = "razor",
-    asmdef = "json",
-    asmref = "json",
   },
 })
 

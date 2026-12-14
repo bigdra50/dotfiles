@@ -1,208 +1,124 @@
+-- 言語をまたいで使う LSP、整形、リンター、補完。言語ごとの設定は plugins/lang/*.lua にある
+local lang = require("config.lang").all()
+
+--- ツールの不足を確かめる日か。前回から 24 時間たったか、一覧が変わったときだけ真。
+--- 確認のための Mason のレジストリの読み込みは画面を止めるので、毎回の起動では行わない
+local function tools_check_due()
+  local stamp = vim.fs.joinpath(vim.fn.stdpath("state"), "mason-tools-checked")
+  local list = table.concat(lang.tools, " ")
+  local stat = vim.uv.fs_stat(stamp)
+  if stat and os.time() - stat.mtime.sec < 24 * 60 * 60 and vim.fn.readfile(stamp)[1] == list then
+    return false
+  end
+  vim.fn.writefile({ list }, stamp)
+  return true
+end
+
+local function map_lspsaga_keys()
+  for lhs, map in pairs({
+    gf = { "Lspsaga finder", "LSP finder" },
+    gd = { "Lspsaga goto_definition", "Go to definition" },
+    ["<C-]>"] = { "Lspsaga goto_definition", "Go to definition" },
+    rn = { "Lspsaga rename", "Rename symbol" },
+    K = { "Lspsaga hover_doc", "Hover documentation" },
+    ["<space>e"] = { "Lspsaga show_line_diagnostics", "Line diagnostics" },
+    ["g["] = { "Lspsaga diagnostic_jump_prev", "Previous diagnostic" },
+    ["g]"] = { "Lspsaga diagnostic_jump_next", "Next diagnostic" },
+  }) do
+    vim.keymap.set("n", lhs, "<cmd>" .. map[1] .. "<CR>", { silent = true, desc = map[2] })
+  end
+  vim.keymap.set("n", "<C-T>", "<C-o>", { silent = true, desc = "Jump back" })
+end
+
 return {
-  -- Mason (LSPサーバー管理)
+  -- Mason (言語サーバーとツールの導入)
   {
     "williamboman/mason.nvim",
     build = ":MasonUpdate",
-    cmd = { "Mason", "MasonInstall", "MasonUninstall", "MasonUpdate", "MasonLog" },
-    config = function()
-      require("mason").setup({
-        ui = {
-          icons = {
-            package_installed = "✓",
-            package_pending = "➜",
-            package_uninstalled = "✗",
-          },
+    cmd = { "Mason", "MasonInstall", "MasonUninstall", "MasonUninstallAll", "MasonUpdate", "MasonLog" },
+    opts = {
+      PATH = "skip", -- base.lua が起動時に加える
+      ui = {
+        icons = {
+          package_installed = "✓",
+          package_pending = "➜",
+          package_uninstalled = "✗",
         },
-        -- Roslyn LSP用カスタムレジストリ
-        registries = {
-          "github:mason-org/mason-registry",
-          "github:Crashdummyy/mason-registry",
-        },
-      })
-    end,
+      },
+      -- Roslyn LSP用カスタムレジストリ
+      registries = {
+        "github:mason-org/mason-registry",
+        "github:Crashdummyy/mason-registry",
+      },
+    },
   },
   {
     "WhoIsSethDaniel/mason-tool-installer.nvim",
     dependencies = { "williamboman/mason.nvim" },
-    config = function()
-      require("mason-tool-installer").setup({
-        ensure_installed = {
-          "bash-language-server",
-          "codelldb",
-          "csharpier",
-          "goimports",
-          "gopls",
-          "jsonlint",
-          "netcoredbg",
-          "prettier",
-          "pyright",
-          "roslyn", -- Crashdummyy のレジストリから入る
-          "ruff",
-          "stylua",
-        },
-        auto_update = false,
-        run_on_start = true,
-        start_delay = 3000, -- 3秒遅延
-        debounce_hours = 24, -- 24時間に1回
-      })
-    end,
-  },
-  {
-    "williamboman/mason-lspconfig.nvim",
-    dependencies = { "williamboman/mason.nvim", "neovim/nvim-lspconfig" },
-    event = { "BufReadPre", "BufNewFile" },
-    config = function()
-      local cmp_nvim_lsp = require("cmp_nvim_lsp")
-      local capabilities = cmp_nvim_lsp.default_capabilities()
-
-      require("mason-lspconfig").setup({
-        -- rust-analyzer は rustaceanvim が起動する。ここでも有効にすると二重に attach する
-        automatic_enable = { exclude = { "rust_analyzer" } },
-      })
-
-      -- LSP共通の on_attach（Lspsaga が K, gd, rn を担当するため、ここでは補助的な設定のみ）
-      vim.api.nvim_create_autocmd("LspAttach", {
-        callback = function(args)
-          local bufnr = args.buf
-          local client = vim.lsp.get_client_by_id(args.data.client_id)
-          -- nightly は client:request(...) の形しか受けないが、cmp-nvim-lsp-signature-help、snacks.rename、oil は
-          -- client.request(...) と呼ぶ。どちらでも動くようにする。3 つとも直ったら消す
-          for _, name in ipairs({ "request", "request_sync", "notify", "supports_method" }) do
-            if client and not rawget(client, name) then
-              local method = client[name]
-              client[name] = function(first, ...)
-                if type(first) == "string" then
-                  return method(client, first, ...)
-                end
-                return method(first, ...)
-              end
+    cmd = {
+      "MasonToolsInstall",
+      "MasonToolsInstallSync",
+      "MasonToolsUpdate",
+      "MasonToolsUpdateSync",
+      "MasonToolsClean",
+    },
+    init = function()
+      vim.api.nvim_create_autocmd("User", {
+        pattern = "VeryLazy",
+        once = true,
+        callback = function()
+          vim.defer_fn(function()
+            if tools_check_due() then
+              require("mason-tool-installer").run_on_start()
             end
-          end
-          vim.keymap.set("n", "gl", vim.diagnostic.open_float, { buffer = bufnr, desc = "Show line diagnostics" })
-          vim.keymap.set("n", "<leader>i", function()
-            vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ 0 }), { 0 })
-          end, { buffer = bufnr, desc = "Toggle inlay hints" })
-          vim.bo[bufnr].omnifunc = "v:lua.vim.lsp.omnifunc"
-
-          if client and client.name == "gopls" then
-            vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
-          end
+          end, 3000)
         end,
       })
-
-      -- gopls
-      vim.lsp.config("gopls", {
-        capabilities = capabilities,
-        settings = {
-          gopls = {
-            analyses = { unusedparams = true, shadow = true },
-            staticcheck = true,
-            gofumpt = true,
-            usePlaceholders = true,
-            completeUnimported = true,
-            vulncheck = "Imports",
-            hints = {
-              assignVariableTypes = true,
-              compositeLiteralFields = true,
-              compositeLiteralTypes = true,
-              constantValues = true,
-              functionTypeParameters = true,
-              parameterNames = true,
-              rangeVariableTypes = true,
-            },
-          },
-        },
-      })
-
-      -- sourcekit (Swift)
-      vim.lsp.config("sourcekit", {
-        capabilities = capabilities,
-        filetypes = { "swift", "objective-c", "objective-cpp", "c", "cpp" },
-        root_markers = { "Package.swift", ".git" },
-      })
-      -- Mason 管理外で、Swift のツールチェーンが無いマシン（Windows）には無い
-      if vim.fn.executable("sourcekit-lsp") == 1 then
-        vim.lsp.enable("sourcekit")
-      end
-
-      -- UPM LSP (Unity Package Manager manifest.json)
-      vim.lsp.config("upm_lsp", {
-        cmd = { "npx", "--yes", "github:bigdra50/upm-lsp", "--stdio" },
-        filetypes = { "json" },
-        root_markers = { "Packages/manifest.json", "Assets" },
-        capabilities = capabilities,
-      })
-      vim.lsp.enable("upm_lsp")
-
-      -- openscad-lsp (OpenSCAD) — Mason 管理外。バイナリは `cargo install openscad-lsp`
-      vim.lsp.config("openscad_lsp", {
-        capabilities = capabilities,
-      })
-      if vim.fn.executable("openscad-lsp") == 1 then
-        vim.lsp.enable("openscad_lsp")
-      end
-
-      -- 診断サイン
-      require("utils.signs").setup_diagnostics()
-
-      -- lsp-file-operations
-      local ok, lsp_file_ops = pcall(require, "lsp-file-operations")
-      if ok then
-        lsp_file_ops.setup()
-      end
     end,
+    opts = {
+      ensure_installed = lang.tools,
+      auto_update = false,
+      run_on_start = true,
+      integrations = { ["mason-lspconfig"] = false, ["mason-null-ls"] = false, ["mason-nvim-dap"] = false },
+    },
   },
+
+  -- 言語サーバーの定義（cmd、root_dir）。最初に使う filetype を開いたときに config/lsp.lua が読み込む
   {
     "neovim/nvim-lspconfig",
     lazy = true,
-  },
-
-  -- Roslyn LSP (C#)
-  {
-    "seblyng/roslyn.nvim",
-    ft = { "cs", "razor" },
-    dependencies = { "williamboman/mason.nvim" },
-    opts = {
-      filewatching = "off",
-      broad_search = true,
-    },
     init = function()
-      -- Unity プロジェクトの .csproj が未インストールの Unity バージョンを参照している場合、
-      -- インストール済みバージョンにフォールバックする
-      vim.api.nvim_create_autocmd("FileType", {
-        pattern = { "cs", "razor" },
-        once = true,
-        callback = function()
-          local root = vim.fs.root(0, "ProjectSettings")
-          if not root then
-            return
-          end
-          local version_file = root .. "/ProjectSettings/ProjectVersion.txt"
-          if vim.fn.filereadable(version_file) ~= 1 then
-            return
-          end
-          local script = vim.fn.expand("~/dev/github.com/bigdra50/dotfiles/scripts/unity-fix-csproj.sh")
-          if vim.fn.executable(script) == 1 then
-            vim.fn.system({ script, root })
-          end
-        end,
-      })
+      require("config.lsp").setup(lang.servers)
+      -- サイン、診断の表示
+      require("utils.signs").setup_diagnostics()
     end,
   },
 
   -- LSP UI強化
   {
     "nvimdev/lspsaga.nvim",
-    event = "LspAttach",
+    cmd = "Lspsaga",
     dependencies = {
       "nvim-treesitter/nvim-treesitter",
       "nvim-tree/nvim-web-devicons",
     },
+    init = function()
+      vim.api.nvim_create_autocmd("LspAttach", {
+        once = true,
+        callback = function()
+          map_lspsaga_keys()
+          -- 最初の K や gd を待たせないよう、attach の処理が済んでから読み込む
+          vim.defer_fn(function()
+            require("lazy").load({ plugins = { "lspsaga.nvim" } })
+          end, 100)
+        end,
+      })
+    end,
     config = function()
+      map_lspsaga_keys() -- キーバインド一覧の抽出は、attach せずに本体だけを読み込む
       require("lspsaga").setup({
         ui = {
           border = "rounded",
-          winblend = 6,
           code_action = "💡",
         },
         lightbulb = { enable = false },
@@ -219,16 +135,6 @@ return {
           show_source = true,
         },
       })
-      local keymap = vim.keymap.set
-      keymap("n", "gf", "<cmd>Lspsaga finder<CR>", { silent = true, desc = "LSP finder" })
-      keymap("n", "gd", "<cmd>Lspsaga goto_definition<CR>", { silent = true, desc = "Go to definition" })
-      keymap("n", "<C-]>", "<cmd>Lspsaga goto_definition<CR>", { silent = true, desc = "Go to definition" })
-      keymap("n", "<C-T>", "<C-o>", { silent = true, desc = "Jump back" })
-      keymap("n", "rn", "<cmd>Lspsaga rename<CR>", { silent = true, desc = "Rename symbol" })
-      keymap("n", "K", "<cmd>Lspsaga hover_doc<CR>", { silent = true, desc = "Hover documentation" })
-      keymap("n", "<space>e", "<cmd>Lspsaga show_line_diagnostics<CR>", { silent = true, desc = "Line diagnostics" })
-      keymap("n", "g[", "<cmd>Lspsaga diagnostic_jump_prev<CR>", { silent = true, desc = "Previous diagnostic" })
-      keymap("n", "g]", "<cmd>Lspsaga diagnostic_jump_next<CR>", { silent = true, desc = "Next diagnostic" })
     end,
   },
   {
@@ -276,14 +182,17 @@ return {
     event = { "BufWritePost", "BufReadPost", "InsertLeave" },
     config = function()
       local lint = require("lint")
-      lint.linters_by_ft = {
-        json = { "jsonlint" },
-        swift = { "swiftlint" },
-      }
+      lint.linters_by_ft = lang.linters
       vim.api.nvim_create_autocmd({ "BufWritePost", "BufReadPost", "InsertLeave" }, {
         group = vim.api.nvim_create_augroup("nvim-lint", { clear = true }),
-        callback = function()
+        callback = function(args)
           lint.try_lint()
+          -- yaml のうち GitHub Actions のワークフローだけ
+          if
+            vim.fs.normalize(args.file):find(".github/workflows/", 1, true) and vim.fn.executable("actionlint") == 1
+          then
+            lint.try_lint("actionlint")
+          end
         end,
       })
     end,
@@ -302,7 +211,7 @@ return {
           local result
           -- conform 自身の通知と重ならないよう quiet にし、結果はここで 1 回だけ通知する
           local ran = require("conform").format(
-            { lsp_fallback = true, async = false, timeout_ms = 500, quiet = true },
+            { lsp_format = "fallback", async = false, timeout_ms = 3000, quiet = true },
             function(err, did_edit)
               result = { err = err, did_edit = did_edit }
             end
@@ -322,140 +231,69 @@ return {
       },
     },
     config = function()
-      -- dotnet tool の版を優先し、無いマシン（Windows）では Mason の csharpier を使う
-      local dotnet_csharpier = vim.fn.expand("~/.dotnet/tools/csharpier")
-      local csharpier = vim.fn.executable(dotnet_csharpier) == 1 and dotnet_csharpier or "csharpier"
-      local path_utils = require("utils.path")
       require("conform").setup({
-        formatters_by_ft = {
-          go = { "goimports", "gofmt" },
-          python = { "ruff_format", "ruff_organize_imports" },
-          cs = { "csharpier" },
-          swift = { "swiftformat" },
-          haskell = { "fourmolu" },
-          lua = { "stylua" },
-          javascript = { "prettier" },
-          typescript = { "prettier" },
-          javascriptreact = { "prettier" },
-          typescriptreact = { "prettier" },
-          css = { "prettier" },
-          html = { "prettier" },
-          json = { "prettier" },
-          yaml = { "prettier" },
-          markdown = { "prettier" },
-        },
-        formatters = {
-          csharpier = {
-            command = csharpier,
-            args = { "format", "--write-stdout" },
-            stdin = true,
-          },
-        },
+        formatters_by_ft = lang.formatters,
+        formatters = lang.formatter_config,
         format_on_save = function(bufnr)
-          local ignore_filetypes = { "oil" }
-          if vim.tbl_contains(ignore_filetypes, vim.bo[bufnr].filetype) then
+          if not require("config.format").on_save(bufnr) then
             return
           end
-          return { timeout_ms = 500, lsp_fallback = true }
+          return { timeout_ms = 500, lsp_format = "fallback" }
         end,
       })
     end,
   },
 
-  -- 補完システム
+  -- 補完
   {
-    "hrsh7th/nvim-cmp",
-    event = "InsertEnter",
-    dependencies = {
-      "hrsh7th/cmp-nvim-lsp",
-      "hrsh7th/cmp-buffer",
-      "hrsh7th/cmp-path",
-      "hrsh7th/cmp-nvim-lsp-signature-help",
-      "saadparwaiz1/cmp_luasnip",
-      "onsails/lspkind.nvim",
-    },
-    config = function()
-      local cmp = require("cmp")
-      local lspkind = require("lspkind")
-      vim.opt.completeopt = { "menu", "menuone", "noselect" }
-
-      cmp.setup({
-        snippet = {
-          expand = function(args)
-            require("luasnip").lsp_expand(args.body)
-          end,
-        },
-        sources = cmp.config.sources({
-          { name = "nvim_lsp" },
-          { name = "luasnip" },
-          { name = "buffer" },
-          { name = "path" },
-          { name = "nvim_lsp_signature_help" },
-        }),
-        mapping = cmp.mapping.preset.insert({
-          ["<C-u>"] = cmp.mapping.scroll_docs(-4),
-          ["<C-b>"] = cmp.mapping.scroll_docs(4),
-          ["<C-p>"] = cmp.mapping.select_prev_item(),
-          ["<C-n>"] = cmp.mapping.select_next_item(),
-          ["<CR>"] = cmp.mapping.confirm({ select = false, behavior = cmp.ConfirmBehavior.Replace }),
-        }),
-        experimental = { ghost_text = true },
-        window = {
-          completion = cmp.config.window.bordered(),
-          documentation = cmp.config.window.bordered(),
-        },
-        formatting = {
-          format = lspkind.cmp_format({
-            mode = "symbol",
-            maxwidth = 50,
-            ellipsis_char = "...",
-          }),
-        },
-      })
-
-      cmp.setup.cmdline("/", {
-        mapping = cmp.mapping.preset.cmdline(),
-        sources = { { name = "buffer" } },
-      })
-
-      pcall(function()
-        cmp.setup.cmdline(":", {
-          mapping = {
-            ["<Tab>"] = cmp.mapping(function()
-              if cmp.visible() then
-                cmp.confirm({ select = true })
-              else
-                cmp.complete()
-              end
-            end, { "c" }),
-            ["<C-n>"] = cmp.mapping(cmp.mapping.select_next_item(), { "c" }),
-            ["<C-p>"] = cmp.mapping(cmp.mapping.select_prev_item(), { "c" }),
-          },
-          sources = {
-            { name = "cmdline", keyword_length = 1 },
-            { name = "path", keyword_length = 1 },
-          },
-          completion = { autocomplete = { cmp.TriggerEvent.TextChanged } },
-          preselect = cmp.PreselectMode.Item,
-        })
-      end)
-
-      vim.cmd([[highlight! default link CmpItemKind CmpItemMenuDefault]])
-    end,
-  },
-
-  -- コマンドライン補完（独立設定）
-  {
-    "hrsh7th/cmp-cmdline",
-    event = "CmdlineEnter",
-    dependencies = { "hrsh7th/nvim-cmp" },
-  },
-
-  -- スニペット
-  {
-    "L3MON4D3/LuaSnip",
-    event = "InsertEnter",
+    "saghen/blink.cmp",
+    version = "1.*", -- v2 は互換性の無い変更が続いている
+    event = { "InsertEnter", "CmdlineEnter" },
     dependencies = { "rafamadriz/friendly-snippets" },
-    build = "make install_jsregexp",
+    opts = {
+      keymap = {
+        preset = "none",
+        ["<C-u>"] = { "scroll_documentation_up", "fallback" },
+        ["<C-b>"] = { "scroll_documentation_down", "fallback" },
+        ["<C-p>"] = { "select_prev", "fallback" },
+        ["<C-n>"] = { "select_next", "fallback" },
+        ["<C-e>"] = { "hide", "fallback" },
+        ["<CR>"] = { "accept", "fallback" },
+      },
+      completion = {
+        list = { selection = { preselect = false, auto_insert = true } },
+        keyword = { range = "full" }, -- 確定したとき、カーソルの後ろに残る単語も置き換える
+        documentation = { auto_show = true, window = { border = "rounded" } },
+        menu = {
+          border = "rounded",
+          draw = { columns = { { "label", "label_description", gap = 1 }, { "kind_icon" } } },
+        },
+        ghost_text = { enabled = true },
+      },
+      signature = { enabled = true },
+      sources = {
+        default = { "lsp", "snippets", "buffer", "path" },
+        providers = {
+          lsp = {
+            fallbacks = {}, -- 既定では、LSP の候補があると buffer の単語を出さない
+            async = true, -- 既定では、LSP の応答を最長 2 秒待ってからメニューを出す
+          },
+        },
+      },
+      -- Rust の照合ライブラリを入れられない環境では Lua 版を使う
+      fuzzy = { implementation = "prefer_rust" },
+      cmdline = {
+        keymap = {
+          preset = "none",
+          ["<Tab>"] = { "show", "select_and_accept" },
+          ["<C-n>"] = { "select_next", "fallback" },
+          ["<C-p>"] = { "select_prev", "fallback" },
+        },
+        completion = {
+          list = { selection = { preselect = false, auto_insert = true } },
+          menu = { auto_show = true },
+        },
+      },
+    },
   },
 }

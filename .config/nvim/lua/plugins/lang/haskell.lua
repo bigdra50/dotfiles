@@ -59,52 +59,54 @@ local function setup_dap()
   dap.configurations.haskell = configs
 end
 
+---@type Lang
 return {
-  -- Haskell Tools (HLS integration)
-  {
-    "mrcjkb/haskell-tools.nvim",
-    version = "^11",
-    -- プラグインが自分で遅延読み込みする（README の推奨）
-    lazy = false,
-    init = function()
-      vim.g.haskell_tools = {
-        hls = {
-          -- v5 から client capabilities を自動では登録しない。補完のために nvim-cmp のものを渡す
-          capabilities = require("cmp_nvim_lsp").default_capabilities(),
-          on_attach = function(client, bufnr)
-            local ht = require("haskell-tools")
-            setup_dap()
-            local opts = { buffer = bufnr, silent = true }
+  plugins = {
+    -- Haskell Tools (HLS integration)
+    {
+      "mrcjkb/haskell-tools.nvim",
+      version = "^11",
+      ft = { "haskell", "lhaskell", "cabal", "cabalproject" },
+      init = function()
+        vim.g.haskell_tools = {
+          hls = {
+            on_attach = function(client, bufnr)
+              local ht = require("haskell-tools")
+              setup_dap()
+              local opts = { buffer = bufnr, silent = true }
 
-            vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
-            vim.keymap.set("n", "gr", vim.lsp.buf.references, opts)
-            vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
-            vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, opts)
-            vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, opts)
+              vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
+              vim.keymap.set("n", "gr", vim.lsp.buf.references, opts)
+              vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
+              vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, opts)
+              vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, opts)
 
-            vim.keymap.set("n", "<leader>hs", ht.hoogle.hoogle_signature, opts)
-            vim.keymap.set("n", "<leader>he", ht.lsp.buf_eval_all, opts)
-            vim.keymap.set("n", "<leader>hr", ht.repl.toggle, opts)
-          end,
-          settings = {
-            haskell = {
-              formattingProvider = "fourmolu",
-              checkProject = true,
+              vim.keymap.set("n", "<leader>hs", ht.hoogle.hoogle_signature, opts)
+              vim.keymap.set("n", "<leader>he", ht.lsp.buf_eval_all, opts)
+              vim.keymap.set("n", "<leader>hr", ht.repl.toggle, opts)
+            end,
+            settings = {
+              haskell = {
+                formattingProvider = "fourmolu",
+                checkProject = true,
+              },
             },
           },
-        },
-        tools = {
-          repl = {
-            handler = "builtin",
-            prefer = function()
-              return vim.fn.executable("stack") == 1 and "stack" or "cabal"
-            end,
+          tools = {
+            repl = {
+              handler = "builtin",
+              prefer = function()
+                return vim.fn.executable("stack") == 1 and "stack" or "cabal"
+              end,
+            },
+            hover = {
+              stylize_markdown = true,
+            },
           },
-          hover = {
-            stylize_markdown = true,
-          },
-        },
-      }
-    end,
+        }
+      end,
+    },
   },
+  formatters = { haskell = { "fourmolu" } },
+  save = { haskell = true },
 }

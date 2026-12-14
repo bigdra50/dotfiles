@@ -61,6 +61,11 @@ description = "Run Neovim smoke tests"
 dir = "{{cwd}}"
 run = "bash scripts/nvim-smoke-test.sh"
 
+[tasks."nvim:test:lang"]
+description = "Check what each language loads in Neovim (servers, plugins, format on save)"
+dir = "{{cwd}}"
+run = "nvim -l scripts/nvim-lang-test.lua"
+
 [tasks."nvim:fmt"]
 description = "Check Neovim Lua formatting"
 dir = "{{cwd}}"

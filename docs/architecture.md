@@ -97,8 +97,10 @@ graph TD
     lazy --> lsp["plugins/lsp.lua"]
     lazy --> editor["plugins/editor.lua"]
     lazy --> ai["plugins/ai.lua"]
-    lazy --> go["plugins/go.lua"]
-    lazy --> haskell["plugins/haskell.lua"]
+    lazy --> lang["config/lang.lua"]
+    lang --> langs["plugins/lang/*.lua<br/>1 言語 1 ファイル"]
+    lsp --> lang
+    lazy --> warmup["config/warmup.lua<br/>操作していない間の先読み"]
 
     subgraph disabled_builtin["無効化された組み込みプラグイン"]
         netrw["netrwPlugin"]
@@ -124,6 +126,7 @@ graph TB
         gruvbox["gruvbox-material<br/>priority=1000"]
         snacks["snacks.nvim<br/>priority=1000"]
         session["auto-session"]
+        treesitter["nvim-treesitter"]
     end
 
     subgraph very_lazy["VeryLazy イベント"]
@@ -132,21 +135,18 @@ graph TB
         surround["nvim-surround"]
     end
 
-    subgraph buf_read["BufReadPost / BufNewFile"]
-        treesitter["nvim-treesitter"]
-        mason_lsp["mason-lspconfig"]
+    subgraph buf_read["BufReadPre / BufNewFile / BufReadPost"]
         gitsigns["gitsigns.nvim"]
+        lint["nvim-lint"]
     end
 
     subgraph insert["InsertEnter"]
-        cmp["nvim-cmp + sources"]
-        luasnip["LuaSnip"]
+        blink["blink.cmp<br/>CmdlineEnter でも読み込む"]
         autopairs["nvim-autopairs"]
         autotag["nvim-ts-autotag"]
     end
 
     subgraph cmd_key["コマンド / キー"]
-        telescope["telescope.nvim<br/>cmd: Telescope<br/>keys: leader+f*"]
         oil["oil.nvim<br/>cmd: Oil<br/>keys: -"]
         trouble["trouble.nvim<br/>cmd: Trouble"]
         dap["nvim-dap<br/>keys: F5,F10..."]
@@ -154,15 +154,18 @@ graph TB
     end
 
     subgraph ft["ファイルタイプ"]
+        lspconfig["nvim-lspconfig<br/>言語サーバーのある ft"]
         roslyn["roslyn.nvim<br/>ft: cs, razor"]
+        rust["rustaceanvim<br/>ft: rust"]
+        gonvim["go.nvim<br/>ft: go, gomod"]
+        haskell["haskell-tools.nvim<br/>ft: haskell, cabal..."]
         xcode["xcodebuild.nvim<br/>ft: swift"]
-        colorizer["nvim-colorizer<br/>ft: css,html,js..."]
         pug["vim-pug<br/>ft: pug"]
         mdpreview["markdown-preview<br/>ft: markdown"]
     end
 
     subgraph lsp_attach["LspAttach イベント"]
-        lspsaga["lspsaga.nvim"]
+        lspsaga["lspsaga.nvim<br/>最初の attach の 100 ms 後<br/>keys: gd, gf, K..."]
         fidget["fidget.nvim"]
     end
 
@@ -177,39 +180,26 @@ graph TB
 
 ## LSP 構成
 
+言語ごとの設定は `.config/nvim/lua/plugins/lang/*.lua` にある。
+`config/lang.lua` がそれを集め、`config/lsp.lua` が、その filetype を初めて開いたときに言語サーバーを有効にする。
+言語ごとのサーバーとフォーマッタは、[.config/nvim/CLAUDE.md](../.config/nvim/CLAUDE.md) の「LSP構成」の表にある。
+
 ```mermaid
 graph LR
-    mason["Mason"] -->|auto install| tools
+    langs["plugins/lang/*.lua"] --> lang["config/lang.lua"]
+    lang -->|tools| installer["mason-tool-installer"]
+    lang -->|servers| lsp["config/lsp.lua"]
+    lang -->|formatters, save| conform["conform.nvim"]
+    lang -->|linters| lint["nvim-lint"]
+    lang -->|plugins| lazy["lazy.nvim"]
 
-    subgraph tools["LSPサーバー"]
-        gopls
-        pyright
-        bash_ls["bash-ls"]
-        sourcekit
-    end
+    installer --> mason["Mason"]
+    lsp -->|"FileType: 実行ファイルがあるものだけ<br/>vim.lsp.enable"| builtin["nvim-lspconfig の定義"]
+    lazy -->|FileType| own["自前でサーバーを起動するプラグイン<br/>roslyn.nvim, rustaceanvim, haskell-tools.nvim"]
 
-    subgraph custom["カスタムLSP"]
-        roslyn["roslyn.nvim<br/>(C#/Razor)"]
-        upm["upm-lsp<br/>(Unity manifest)"]
-    end
-
-    subgraph format["Formatter (conform.nvim)"]
-        go_fmt["Go: goimports + gofmt"]
-        py_fmt["Python: ruff"]
-        cs_fmt["C#: csharpier"]
-        swift_fmt["Swift: swiftformat"]
-        lua_fmt["Lua: stylua"]
-        web_fmt["Web: prettier"]
-    end
-
-    subgraph lint["Linter (nvim-lint)"]
-        jsonlint
-        swiftlint
-    end
-
-    tools --> buf["Buffer"]
-    custom --> buf
-    buf -->|BufWritePre| format
+    builtin --> buf["Buffer"]
+    own --> buf
+    buf -->|BufWritePre| conform
     buf -->|BufWritePost| lint
 ```
 

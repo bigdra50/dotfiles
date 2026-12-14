@@ -2,11 +2,12 @@ local M = {}
 
 -- デフォルトのアイコンセット
 M.icons = {
+  -- 私用領域の文字は編集の途中で消えやすいので、番号で書く
   diagnostics = {
-    Error = " ",
-    Warn = " ",
-    Hint = "󰠠 ",
-    Info = " ",
+    Error = "\u{f015a} ",
+    Warn = "\u{f002a} ",
+    Info = "\u{f02fd} ",
+    Hint = "\u{f0336} ",
   },
   -- 空文字列にしない。Neovim 0.12 では表示する内容の無いサインが記録されず、nvim-dap のブレークポイントが登録されない。
   -- Nerd Font の私用領域の文字は編集の途中で消えやすいため、通常の Unicode の記号を使う
@@ -67,22 +68,28 @@ end
 function M.setup_diagnostics(custom_icons)
   local icons = vim.tbl_extend("force", M.icons.diagnostics, custom_icons or {})
 
-  local signs = {}
-  for type, icon in pairs(icons) do
-    local hl = "DiagnosticSign" .. type
-    signs[hl] = { text = icon, texthl = hl, numhl = "" }
+  local text = {}
+  for name, icon in pairs(icons) do
+    text[vim.diagnostic.severity[name:upper()]] = icon
   end
-
-  M.define_signs(signs)
 
   -- 診断の設定も同時に行う
   vim.diagnostic.config({
-    signs = true,
+    signs = { text = text },
     underline = true,
     update_in_insert = false,
     severity_sort = true,
     virtual_text = false,
-    virtual_lines = true,
+    virtual_lines = {
+      -- 使っていない変数や import のヒントは、文字の色だけで示す。行を挟むと、リンターの同じ指摘と重なる。
+      -- nil を返した診断は、行を出さない
+      format = function(diagnostic)
+        if diagnostic.severity == vim.diagnostic.severity.HINT and (diagnostic._tags or {}).unnecessary then
+          return nil
+        end
+        return diagnostic.code and ("%s: %s"):format(diagnostic.code, diagnostic.message) or diagnostic.message
+      end,
+    },
     float = {
       source = "always",
       border = "rounded",

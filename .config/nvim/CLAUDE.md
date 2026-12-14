@@ -32,22 +32,41 @@ nvim --headless -u init.lua +q
 
 ```
 init.lua
-  ├── lua/base.lua (基本設定、キーマップ、Leader=Space)
+  ├── lua/base.lua (基本設定、キーマップ、Leader=Space、Mason のツールを PATH に追加)
   └── lua/config/lazy.lua
-        ├── lua/config/treesitter.lua (パーサーの一覧と install の task)
-        └── lua/plugins/*.lua (プラグイン定義)
-              ├── ui.lua      - カラースキーム、Snacks.nvim（picker、terminal を含む）、Oil、ステータスライン
-              ├── lsp.lua     - Mason、LSP、Formatter、Linter、補完
-              ├── editor.lua  - Treesitter、Git統合、デバッグ
-              ├── ai.lua      - Claude Code IDE統合（claudecode.nvim、外部ターミナル運用）
-              ├── go.lua      - Go固有設定
-              ├── haskell.lua - Haskell固有設定（haskell-tools.nvim）
-              └── rust.lua    - Rust固有設定（rustaceanvim、crates.nvim、neotest）
+        ├── lua/plugins/ui.lua      - カラースキーム、Snacks.nvim（picker、terminal を含む）、Oil、ステータスライン
+        ├── lua/plugins/lsp.lua     - 言語をまたぐ LSP、整形、リンター、補完のプラグイン
+        ├── lua/plugins/editor.lua  - Treesitter、Git統合、デバッグ
+        ├── lua/plugins/ai.lua      - Claude Code IDE統合（claudecode.nvim、外部ターミナル運用）
+        ├── lua/config/lang.lua     - lua/plugins/lang/*.lua を集める
+        └── lua/config/warmup.lua   - 起動後、操作していない間の先読み
 ```
 
-### プラグイン設定の置き場所
+### 置き場所
 
-プラグインの定義、遅延読み込みの条件、キーマップとオプションは、すべて `lua/plugins/*.lua` の各 spec（`config` / `opts` / `keys`）に書く。
+| 置くもの | 場所 |
+|---------|------|
+| 1 つの言語だけが使うもの（専用プラグイン、言語サーバー、Mason のツール、フォーマッタ、リンター、デバッガ） | `lua/plugins/lang/<言語>.lua` |
+| 言語に依らないプラグインの定義、読み込みの条件、キーマップ、オプション | `lua/plugins/*.lua` の各 spec（`config` / `opts` / `keys`） |
+| 言語サーバーを filetype ごとに有効にする処理、LspAttach の処理 | `lua/config/lsp.lua` |
+| 保存時に整形するかの判定、Biome と Prettier の選択 | `lua/config/format.lua` |
+| 常駐する csharpier とのやり取り | `lua/config/csharpier.lua` |
+| パーサーの一覧と導入、クエリのコンパイル | `lua/config/treesitter.lua` |
+| フローティングウィンドウの配色 | `lua/config/highlights.lua` |
+
+### 言語を追加する手順
+
+1. `lua/plugins/lang/<言語>.lua` を作り、`Lang` 型の表を返す。項目は `lua/config/lang.lua` の型注釈にある
+2. `lua/config/lang.lua` の `M.names` に名前を加える
+3. パーサーが要るなら `lua/config/treesitter.lua` の一覧に加える
+4. `scripts/nvim-lang-test.lua` の `CASES` に例を加え、`mise run nvim:test:lang` を流す
+
+満たす性質は次のとおり。
+`scripts/nvim-lang-test.lua` がすべて検査する。
+
+- 引数なしで起動したとき、言語専用のプラグインと言語サーバーは読み込まれない
+- ある言語のファイルを開いたとき、ほかの言語の専用プラグインは読み込まれない
+- 実行ファイルが無いマシンでも、警告とエラーは出ない
 
 ### ユーティリティモジュール (`lua/utils/`)
 
@@ -61,23 +80,49 @@ init.lua
 
 ### LSP構成
 
-Mason経由で自動インストールするツールは次のとおり（`mason-tool-installer`で管理）。
-- `gopls`, `pyright`, `ruff`, `bash-language-server`, `netcoredbg`, `codelldb`, `roslyn`（Crashdummyy のレジストリ）
-- rust-analyzer: rustup のコンポーネント（`rustup component add rust-analyzer rust-src`）。Mason では入れず、rustaceanvim が起動する
-- Roslyn LSP（C#/Razor）: seblyng/roslyn.nvim
+言語サーバーは、その filetype を初めて開いたとき、`vim.lsp.enable` で有効になる。
+サーバーの `exe` に書いた実行ファイルが 1 つでも無ければ、有効にしない。
+Mason のツールは、各言語の `tools` を集めて mason-tool-installer が入れる。
+
+| 言語 | 言語サーバー | フォーマッタ | 保存時の整形 |
+|------|------------|------------|------------|
+| TypeScript、JavaScript | tsc（TypeScript 7）、vtsls（プロジェクトが TypeScript 5 以前のとき）、biome | Biome、Prettier | 設定ファイルがあるとき |
+| HTML、CSS | html、cssls、tailwindcss（Tailwind を使うプロジェクト） | Biome（CSS、SCSS）、Prettier | 設定ファイルがあるとき |
+| JSON | jsonls、upm_lsp（`Packages/manifest.json`） | Biome、Prettier | 設定ファイルがあるとき |
+| YAML | yamlls、actionlint（GitHub Actions） | Prettier | 設定ファイルがあるとき |
+| TOML | tombi | tombi | 設定ファイルがあるとき |
+| XML、UXML | lemminx | lemminx | しない |
+| USS | cssls | cssls | しない |
+| Markdown | marksman | Prettier | 設定ファイルがあるとき |
+| シェル | bashls（shellcheck を呼ぶ） | shfmt | しない |
+| Dockerfile | dockerls | dockerls | しない |
+| C、C++ | clangd | clangd | `.clang-format` があるとき |
+| CMake | neocmake | gersemi | `.gersemirc` があるとき |
+| C# | roslyn | csharpier | する |
+| Python | pyright、ruff | ruff | する |
+| Go | gopls | goimports、gofmt | する |
+| Rust | rust-analyzer | rustfmt（rust-analyzer 経由） | する |
+| Haskell | haskell-language-server | fourmolu | する |
+| Swift | sourcekit、swiftlint | swiftformat | する |
+| Lua | lua_ls | stylua | する |
+| OpenSCAD | openscad_lsp | openscad_lsp | する |
+| ShaderLab、HLSL | なし（色付けとバッファ内の単語の補完だけ） | なし | しない |
+
+Mason で入れないものは次のとおり。
+- rust-analyzer: rustup のコンポーネント（`rustup component add rust-analyzer rust-src`）。rustaceanvim が起動する
 - haskell-language-server: ghcup で GHC、cabal と一緒に入れる（`GHCUP_USE_XDG_DIRS=1`、実行ファイルは `~/.local/bin`）。haskell-tools.nvim が起動する
   - GHC は 9.14.1、HLS は 2.15.0.0。hdb 0.15 の配布物が 9.14.1 でビルドされていて、HLS 2.15 の配布物も 9.14.1 までに対応するため
   - GHC を上げるときは、HLS の配布物の対応（`ghcup list -t ghc` の hls-powered）と、hdb のラッパーの `GHC_VERSION` の両方に合わせる
-- sourcekit-lsp: Swift用（visionOSシミュレータ対応コメントアウト有）
-- UPM LSP: Unityパッケージマニフェスト用カスタムLSP
+- fourmolu、shellcheck、actionlint: mise の版を使う。shellcheck と actionlint は、Windows では Mason で入れる
+- sourcekit-lsp、clangd（macOS）: Xcode に付属する。clangd は、Windows では Mason で入れる
+- openscad-lsp: `cargo install openscad-lsp`
 
-フォーマッタはconform.nvimで設定し、保存時に自動実行する。
-- Go: goimports → gofmt
-- Python: ruff_format → ruff_organize_imports
-- C#: csharpier（`~/.dotnet/tools/csharpier`）
-- Swift: swiftformat
-- Rust: rust-analyzer 経由の rustfmt（conform の LSP フォールバック）
-- Haskell: fourmolu（mise の `github:fourmolu/fourmolu`）。HLS の formattingProvider も fourmolu
+サーバーの注意点は次のとおり。
+- clangd の名前は変えない。C++ の一部のプロジェクトを受け持つ別リポジトリのプラグインが、clangd と sourcekit の名前で探して外す
+- roslyn は `--daemon-mode` を付けずに起動する。共有サーバーを残すと、Neovim を開き直したときに型を解決できず、補完と型エラーが出ない
+- TypeScript のサーバーは、プロジェクトの `node_modules/typescript` の版で選ぶ（`plugins/lang/web.lua` の `installed_ts`）。TypeScript 5 のプロジェクトを tsc で検査すると、プロジェクトの設定では出ないエラーが出る
+- pyright には、上の階層で最初に見つかった `.venv` の Python を渡す（`plugins/lang/python.lua`）。pyright は `.venv` を自分では探さない
+- prettierd は使わない。自動で終了せず、ディレクトリごとに 100 MB 前後のプロセスが残る
 
 ### 主要キーバインド
 
@@ -96,7 +141,8 @@ Mason経由で自動インストールするツールは次のとおり（`mason
 | `<leader>ff` / `<leader>fg` / `<leader>fb` / `<leader>fh` | ファイル / grep / バッファ / ヘルプの検索（Snacks.picker） | plugins/ui.lua |
 | `<leader><leader>` | 開いているファイル、最近のファイル、作業フォルダー、編集中のファイルのプロジェクトをまとめて検索 | plugins/ui.lua |
 | `<C-\>` | ターミナルの開閉（Snacks.terminal、ノーマルとターミナルモード） | plugins/ui.lua |
-| `<leader>i` | inlay hints切り替え | plugins/lsp.lua |
+| `<leader>i` | inlay hints切り替え | config/lsp.lua |
+| `<leader>fmt` | 整形。設定ファイルが無い場所でも動き、結果を通知する | plugins/lsp.lua |
 | `-` | 親ディレクトリ（Oil） | plugins/ui.lua |
 | `<leader>fe` | ファイルエクスプローラーの開閉（Snacks.explorer、サイドバー） | plugins/ui.lua |
 | `<leader>fr` | 編集中のファイルの場所をサイドバーで表示 | plugins/ui.lua |
@@ -127,7 +173,7 @@ Mason経由で自動インストールするツールは次のとおり（`mason
 | `F9` | ブレークポイント切り替え |
 | `F10` / `F11` / `F12` | ステップオーバー / ステップイン / ステップアウト |
 
-Rust バッファのキーバインド（rust.lua、バッファローカル）は次のとおり。
+Rust バッファのキーバインド（plugins/lang/rust.lua、バッファローカル）は次のとおり。
 
 | キー | 機能 |
 |------|------|
@@ -151,21 +197,25 @@ Rust バッファのキーバインド（rust.lua、バッファローカル）�
 ### 特記事項
 
 - 非推奨APIの警告は抑制していない。出どころは `:checkhealth vim.deprecated` で確かめる
-- Masonツールは起動時に未インストールのものだけを入れる（`auto_update = false`、確認は24時間に1回）
+- Masonツールは、未インストールのものだけを起動の3秒後に入れる（`auto_update = false`）。確認は24時間に1回で、ツールの一覧が変わったときはすぐに行う（`plugins/lsp.lua` の `tools_check_due`）
 - Node.js と Perl の provider は無効（`base.lua`）。lazy.nvim の luarocks 連携も無効
 - 0.14 nightly で全プラグインを読み込み、引数なしの `:checkhealth` を headless で流すと、`vim.deprecated` の後で止まった。名前を指定すれば最後まで流れる
 - Python環境: `~/.venvs/nvim/bin/python`を優先、なければuvプロジェクト
 - Snacks.nvim: dashboard、picker、terminal、input、notifier、image preview（wezterm）等を統合。ファジーファインダーとターミナルは Snacks だけを使う
 - picker の files と grep は Unity の `*.meta` を除く。入力欄の `<C-u>` / `<C-d>` は挿入モードの既定の動きのまま
 - Snacks の input、picker（`vim.ui.select`）、dashboard は UIEnter で有効になる。headless の `:checkhealth snacks` ではエラーになるが、異常ではない
-- nvim-treesitter は main ブランチ。パーサーは `tree-sitter` CLI（mise で入れる）でビルドし、`stdpath("data")/site` に入る。highlight と indent は `plugins/editor.lua` の FileType の autocmd で有効にする。一覧に無い言語のパーサーは、その言語のファイルを開いたときに入る
-- Goファイルはinlay hintsがデフォルト有効
+- nvim-treesitter は main ブランチ。パーサーは `tree-sitter` CLI（mise で入れる）でビルドし、`stdpath("data")/site` に入る。highlight と indent は `plugins/editor.lua` の FileType の autocmd で有効にする。クエリのコンパイルは画面を止めるので、`config/treesitter.lua` が 1 種類ずつ間を空けて行う。一覧に無い言語のパーサーは、その言語のファイルを開いたときに入る
+- inlay hints は最初の LspAttach で有効になる。`<leader>i` で消すと、次のファイルを開いても消えたまま
 - Haskell の hoogle 検索（`<leader>hs`）は telescope が無いのでブラウザーで開く。ローカルの hoogle と fast-tags は入れていない
 - Haskell のデバッグは hdb（mise の `github:well-typed/haskell-debugger`、ラッパーを PATH に出す）と nvim-dap で行う
-  - haskell-tools が起動設定を見つけるのは、`cabal.project`（`packages:` の下に字下げしたパスを並べる形）か `stack.yaml` のあるプロジェクトだけ。どれにも当たらないときは `hdb: このファイルの main` の起動設定を使う（`plugins/haskell.lua`）
-  - hdb 0.15 は runInTerminal で実体の `bin/hdb` を起動させ、dylib を読めずに終了する。`plugins/haskell.lua` で、PATH 上の `hdb`（ラッパー）に差し替えている
+  - haskell-tools が起動設定を見つけるのは、`cabal.project`（`packages:` の下に字下げしたパスを並べる形）か `stack.yaml` のあるプロジェクトだけ。どれにも当たらないときは `hdb: このファイルの main` の起動設定を使う（`plugins/lang/haskell.lua`）
+  - hdb 0.15 は runInTerminal で実体の `bin/hdb` を起動させ、dylib を読めずに終了する。`plugins/lang/haskell.lua` で、PATH 上の `hdb`（ラッパー）に差し替えている
 - Rustファイルはinlay hintsとcode lensがデフォルト有効。暗黙のdrop、束縛モード、クロージャのキャプチャ、省略されたライフタイムも表示する
 - Rustのdap構成は自動で読み込まない（rustaceanvimの`dap.autoload_configurations = false`）。自動の読み込みは起動のたびに全ターゲットを`cargo build`する。その間に保存すると、clippyの診断を受け取れない場合がある
 - DAPのサインには通常のUnicode記号を使う。Neovim 0.12では表示内容の無いサインは記録されず、ブレークポイントも登録されない
-- 外部プロセス（Claude Code等）のファイル変更は1秒間隔のタイマー + フォーカス系イベントの`checktime`で自動反映（`utils/autocmd.lua`の`setup_external_file_reload`。非アクティブなペイン/タブでも反映される）
+- 外部プロセス（Claude Code等）のファイル変更は、0.13 以降は本体の `autoread` の監視で自動反映する。0.12 以前では、1秒間隔のタイマーとフォーカス系イベントの`checktime`を使う（`utils/autocmd.lua`の`setup_external_file_reload`）
+- フローティングウィンドウは、枠と中身を同じ不透明な背景にそろえる（`config/highlights.lua`）。編集画面の背景は WezTerm に合わせて透過なので、窓を出すプラグインを加えたら、そのグループを `LINKS` に加える
+- 使っていない変数や import のヒントは、文字の色だけで示し、行の下には出さない（`utils/signs.lua` の `virtual_lines`）。全文は `gl` で出る
+- 補完は blink.cmp v1。LSP、スニペット、バッファ内の単語、パスの候補を出す
+- `config/warmup.lua` は、最後の打鍵から 200 ms 空くたびに、共通のプラグインと、作業フォルダーで最近開いた 2 言語のクエリを先に読み込む
 - claudecode.nvimは`terminal.provider = "none"`。Claude CLIはWezTermの別ペインで起動し、`~/.claude/ide/<port>.lock`経由でWebSocket自動接続される

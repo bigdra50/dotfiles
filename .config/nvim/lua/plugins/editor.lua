@@ -12,17 +12,8 @@ return {
       -- 入っているものは何もしない。非同期なので起動を待たせない
       parsers.ensure_installed()
 
-      ---@return boolean パーサーがあり、highlight を始められたか
-      local function attach(buf, lang)
-        if not pcall(vim.treesitter.start, buf, lang) then
-          return false
-        end
-        -- indents クエリの無い言語で indentexpr を差し替えると、インデントが計算されなくなる
-        if vim.treesitter.query.get(lang, "indents") then
-          vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
-        end
-        return true
-      end
+      -- 正規表現の syntax は、パーサーの無い filetype だけで読む。両方読むと、Treesitter に置き換わる分が無駄になる
+      vim.cmd("syntax manual")
 
       local available = {}
       for _, lang in ipairs(ts.get_available()) do
@@ -33,18 +24,19 @@ return {
         group = vim.api.nvim_create_augroup("TreesitterAttach", { clear = true }),
         callback = function(args)
           local lang = vim.treesitter.language.get_lang(args.match)
-          if not lang or attach(args.buf, lang) then
+          if lang and parsers.attach(args.buf, lang) then
             return
           end
+          vim.bo[args.buf].syntax = args.match
           -- master の auto_install と同じく、未導入のパーサーは開いたときに入れる
-          if available[lang] and not parsers.ignored[lang] then
+          if lang and available[lang] and not parsers.ignored[lang] then
             parsers.install(lang):await(function(err)
               if err then
                 return
               end
               vim.schedule(function()
                 if vim.api.nvim_buf_is_valid(args.buf) then
-                  attach(args.buf, lang)
+                  parsers.attach(args.buf, lang)
                 end
               end)
             end)
@@ -132,13 +124,12 @@ return {
     keys = { "<F5>", "<F9>", "<F10>", "<F11>", "<F12>" },
     config = function()
       local dap = require("dap")
-      local xcodebuild_dap = require("xcodebuild.integrations.dap")
-      xcodebuild_dap.setup()
-
       require("utils.signs").setup_dap()
 
-      -- rustaceanvim のように F キーを経ずに dap を読み込む経路でも UI が開くよう、dap-ui を一緒に読み込む
-      pcall(require, "dapui")
+      -- UI はセッションの開始時に読み込む。ブレークポイントを置くだけなら要らない
+      dap.listeners.before.initialize["load_dapui"] = function()
+        pcall(require, "dapui")
+      end
 
       vim.keymap.set("n", "<F5>", dap.continue, { desc = "Debug: continue" })
       vim.keymap.set("n", "<F9>", dap.toggle_breakpoint, { desc = "Debug: toggle breakpoint" })
@@ -159,21 +150,20 @@ return {
         end
       end, { desc = "Eval" })
 
-      vim.keymap.set("n", "<leader>dd", xcodebuild_dap.build_and_debug, { desc = "Build & Debug" })
-      vim.keymap.set("n", "<leader>dr", xcodebuild_dap.debug_without_build, { desc = "Debug Without Building" })
-      vim.keymap.set("n", "<leader>dt", xcodebuild_dap.debug_tests, { desc = "Debug Tests" })
-      vim.keymap.set("n", "<leader>dT", xcodebuild_dap.debug_class_tests, { desc = "Debug Class Tests" })
-      vim.keymap.set("n", "<leader>b", xcodebuild_dap.toggle_breakpoint, { desc = "Toggle Breakpoint" })
-      vim.keymap.set("n", "<leader>B", xcodebuild_dap.toggle_message_breakpoint, { desc = "Toggle Message Breakpoint" })
-      vim.keymap.set("n", "<leader>dx", function()
-        xcodebuild_dap.terminate_session()
-        dap.listeners.after["event_terminated"]["me"]()
-      end, { desc = "Terminate debugger" })
+      vim.keymap.set("n", "<leader>b", dap.toggle_breakpoint, { desc = "Toggle Breakpoint" })
+      vim.keymap.set("n", "<leader>B", function()
+        dap.set_breakpoint(nil, nil, vim.fn.input("Log point message: "))
+      end, { desc = "Toggle Message Breakpoint" })
+      vim.keymap.set("n", "<leader>dx", dap.terminate, { desc = "Terminate debugger" })
+
+      for _, setup in ipairs(require("config.lang").all().dap) do
+        setup(dap)
+      end
     end,
   },
   {
     "rcarriga/nvim-dap-ui",
-    keys = { "<F5>", "<F10>", "<F11>", "<F12>" },
+    lazy = true,
     dependencies = {
       "nvim-dap",
       "nvim-neotest/nvim-nio",
@@ -245,6 +235,89 @@ return {
       dap.listeners.before.event_exited["dapui_config"] = function()
         dapui.close()
       end
+    end,
+  },
+
+  -- テストの一覧と結果の表示（アダプターは Rust だけ）
+  {
+    "nvim-neotest/neotest",
+    dependencies = {
+      "nvim-neotest/nvim-nio",
+      "nvim-lua/plenary.nvim",
+      "nvim-treesitter/nvim-treesitter",
+    },
+    cmd = "Neotest",
+    keys = {
+      {
+        "<leader>tn",
+        function()
+          require("neotest").run.run()
+        end,
+        desc = "Test: run nearest",
+      },
+      {
+        "<leader>tf",
+        function()
+          require("neotest").run.run(vim.fn.expand("%"))
+        end,
+        desc = "Test: run file",
+      },
+      {
+        "<leader>ta",
+        function()
+          require("neotest").run.run(vim.uv.cwd())
+        end,
+        desc = "Test: run all",
+      },
+      {
+        "<leader>tl",
+        function()
+          require("neotest").run.run_last()
+        end,
+        desc = "Test: run last",
+      },
+      {
+        "<leader>td",
+        function()
+          require("neotest").run.run({ strategy = "dap" })
+        end,
+        desc = "Test: debug nearest",
+      },
+      {
+        "<leader>tS",
+        function()
+          require("neotest").run.stop()
+        end,
+        desc = "Test: stop",
+      },
+      {
+        "<leader>ts",
+        function()
+          require("neotest").summary.toggle()
+        end,
+        desc = "Test: toggle summary",
+      },
+      {
+        "<leader>to",
+        function()
+          require("neotest").output.open({ enter = true, auto_close = true })
+        end,
+        desc = "Test: show output",
+      },
+      {
+        "<leader>tO",
+        function()
+          require("neotest").output_panel.toggle()
+        end,
+        desc = "Test: toggle output panel",
+      },
+    },
+    config = function()
+      require("neotest").setup({
+        adapters = {
+          require("rustaceanvim.neotest"),
+        },
+      })
     end,
   },
 
@@ -330,100 +403,5 @@ return {
   {
     "digitaltoad/vim-pug",
     ft = "pug",
-  },
-  {
-    "iamcco/markdown-preview.nvim",
-    cmd = { "MarkdownPreview", "MarkdownPreviewStop" },
-    ft = "markdown",
-    build = "cd app && npm install",
-    init = function()
-      vim.g.mkdp_filetypes = { "markdown" }
-    end,
-  },
-
-  -- Xcode Build
-  {
-    "wojciech-kulik/xcodebuild.nvim",
-    -- xcodebuild と xcrun が要るので macOS 以外では読み込まない
-    cond = vim.fn.has("mac") == 1,
-    ft = "swift",
-    dependencies = {
-      "folke/snacks.nvim",
-      "MunifTanjim/nui.nvim",
-      "nvim-treesitter/nvim-treesitter",
-    },
-    config = function()
-      local progress_handle
-      require("xcodebuild").setup({
-        show_build_progress_bar = false,
-        integrations = {
-          oil_nvim = { enabled = true },
-          pymobiledevice = { enabled = true },
-        },
-        logs = {
-          auto_open_on_success_tests = false,
-          auto_open_on_failed_tests = false,
-          auto_open_on_success_build = false,
-          auto_open_on_failed_build = false,
-          auto_focus = false,
-          auto_close_on_app_launch = true,
-          only_summary = true,
-          notify = function(message, severity)
-            local fidget = require("fidget")
-            if progress_handle then
-              progress_handle.message = message
-              if not message:find("Loading") then
-                progress_handle:finish()
-                progress_handle = nil
-                if vim.trim(message) ~= "" then
-                  fidget.notify(message, severity)
-                end
-              end
-            else
-              fidget.notify(message, severity)
-            end
-          end,
-          notify_progress = function(message)
-            local progress = require("fidget.progress")
-            if progress_handle then
-              progress_handle.title = ""
-              progress_handle.message = message
-            else
-              progress_handle = progress.handle.create({
-                message = message,
-                lsp_client = { name = "xcodebuild.nvim" },
-              })
-            end
-          end,
-        },
-        code_coverage = { enabled = true },
-      })
-
-      vim.keymap.set("n", "<leader>X", "<cmd>XcodebuildPicker<cr>", { desc = "Show Xcodebuild Actions" })
-      vim.keymap.set("n", "<leader>xf", "<cmd>XcodebuildProjectManager<cr>", { desc = "Show Project Manager Actions" })
-      vim.keymap.set("n", "<leader>xb", "<cmd>XcodebuildBuild<cr>", { desc = "Build Project" })
-      vim.keymap.set("n", "<leader>xB", "<cmd>XcodebuildBuildForTesting<cr>", { desc = "Build For Testing" })
-      vim.keymap.set("n", "<leader>xr", "<cmd>XcodebuildBuildRun<cr>", { desc = "Build & Run Project" })
-      vim.keymap.set("n", "<leader>xt", "<cmd>XcodebuildTest<cr>", { desc = "Run Tests" })
-      vim.keymap.set("v", "<leader>xt", "<cmd>XcodebuildTestSelected<cr>", { desc = "Run Selected Tests" })
-      vim.keymap.set("n", "<leader>xT", "<cmd>XcodebuildTestClass<cr>", { desc = "Run This Test Class" })
-      vim.keymap.set("n", "<leader>xl", "<cmd>XcodebuildToggleLogs<cr>", { desc = "Toggle Xcodebuild Logs" })
-      vim.keymap.set("n", "<leader>xc", "<cmd>XcodebuildToggleCodeCoverage<cr>", { desc = "Toggle Code Coverage" })
-      vim.keymap.set(
-        "n",
-        "<leader>xC",
-        "<cmd>XcodebuildShowCodeCoverageReport<cr>",
-        { desc = "Show Code Coverage Report" }
-      )
-      vim.keymap.set("n", "<leader>xe", "<cmd>XcodebuildTestExplorerToggle<cr>", { desc = "Toggle Test Explorer" })
-      vim.keymap.set("n", "<leader>xs", "<cmd>XcodebuildFailingSnapshots<cr>", { desc = "Show Failing Snapshots" })
-      vim.keymap.set("n", "<leader>xd", "<cmd>XcodebuildSelectDevice<cr>", { desc = "Select Device" })
-      vim.keymap.set("n", "<leader>xp", "<cmd>XcodebuildSelectTestPlan<cr>", { desc = "Select Test Plan" })
-      vim.keymap.set("n", "<leader>xq", function()
-        Snacks.picker.qflist()
-      end, { desc = "Show QuickFix List" })
-      vim.keymap.set("n", "<leader>xx", "<cmd>XcodebuildQuickfixLine<cr>", { desc = "Quickfix Line" })
-      vim.keymap.set("n", "<leader>xa", "<cmd>XcodebuildCodeActions<cr>", { desc = "Show Code Actions" })
-    end,
   },
 }

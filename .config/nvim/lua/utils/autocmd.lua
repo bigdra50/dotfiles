@@ -141,13 +141,9 @@ M.common = {
     })
   end,
 
-  -- 外部プロセス(Claude Code等)によるファイル変更をバッファへ自動反映
-  -- autoread は checktime が呼ばれた時しか働かず、既定トリガーはフォーカス系のみのため、
+  -- 0.12 以前の autoread は checktime が呼ばれた時しか働かず、既定トリガーはフォーカス系のみのため、
   -- タイマーでも checktime を回し、ペイン/タブが非アクティブでも反映されるようにする
-  setup_external_file_reload = function(interval_ms)
-    -- Claude Code の書き込みから体感リアルタイムで反映しつつ stat 負荷を無視できる間隔
-    interval_ms = interval_ms or 1000
-
+  setup_checktime_polling = function(interval_ms)
     M.create_autocmd({ "FocusGained", "TermLeave", "TermClose", "BufEnter", "WinEnter" }, {
       group = M.create_augroup("ExternalFileReload"),
       callback = function()
@@ -176,6 +172,14 @@ M.common = {
         end
       end)
     )
+  end,
+
+  -- 外部プロセス(Claude Code等)によるファイル変更をバッファへ自動反映
+  setup_external_file_reload = function(interval_ms)
+    -- 0.13 からは本体の autoread がファイルを監視し、非アクティブなペインでもすぐ反映する
+    if vim.fn.has("nvim-0.13") == 0 then
+      M.common.setup_checktime_polling(interval_ms or 1000)
+    end
 
     -- リロードは無音で起きるため、どのファイルが外部変更されたかを通知で残す
     M.create_autocmd("FileChangedShellPost", {

@@ -23,9 +23,7 @@ local plugin_modules = {
   require("plugins.lsp"),
   require("plugins.editor"),
   require("plugins.ai"),
-  require("plugins.go"),
-  require("plugins.haskell"),
-  require("plugins.rust"),
+  require("config.lang").all().plugins,
 }
 
 for _, module in ipairs(plugin_modules) do
@@ -37,6 +35,7 @@ end
 require("lazy").setup(plugins, {
   -- luarocks が要るプラグインが無い。有効のままだと Lua 5.1 を探して checkhealth が警告する
   rocks = { enabled = false },
+  ui = { border = "rounded" },
   checker = {
     enabled = true,
     frequency = 3600, -- 1時間ごとにチェック
@@ -56,4 +55,13 @@ require("lazy").setup(plugins, {
       },
     },
   },
+})
+
+-- 起動直後の操作に近い順
+require("config.warmup").setup({
+  "gitsigns.nvim",
+  "fidget.nvim",
+  "blink.cmp",
+  "conform.nvim",
+  "oil.nvim",
 })

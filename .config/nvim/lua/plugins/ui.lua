@@ -91,6 +91,7 @@ return {
       vim.g.gruvbox_material_current_word = "underline"
       vim.g.gruvbox_material_statusline_style = "mix"
       vim.g.gruvbox_material_transparent_background = 2
+      require("config.highlights").setup()
       vim.cmd.colorscheme("gruvbox-material")
     end,
   },
@@ -169,6 +170,14 @@ return {
     "zefei/vim-wintabs-powerline",
     event = "VeryLazy",
     dependencies = { "zefei/vim-wintabs" },
+    config = function()
+      -- 背景が透過だと、右端の矢印の背景に白を使う。透過に戻す
+      for _, name in ipairs({ "ActiveSepEmpty", "InactiveSepEmpty", "ActiveSepEmptyNC", "InactiveSepEmptyNC" }) do
+        local hl = vim.api.nvim_get_hl(0, { name = "Wintabs" .. name })
+        hl.bg, hl.ctermbg = nil, nil
+        vim.api.nvim_set_hl(0, "Wintabs" .. name, hl)
+      end
+    end,
   },
 
   -- ファイルエクスプローラー
@@ -197,11 +206,6 @@ return {
   {
     "j-hui/fidget.nvim",
     event = "LspAttach",
-    config = true,
-  },
-  {
-    "catgoose/nvim-colorizer.lua",
-    ft = { "css", "html", "javascript", "typescript", "lua" },
     config = true,
   },
 
@@ -234,7 +238,8 @@ return {
         dashboard = { enabled = true },
         -- ディレクトリを開いたときの表示は Oil に任せる
         explorer = { replace_netrw = false },
-        indent = { enabled = true },
+        -- 有効にした時点でクエリをコンパイルし、ファイルの表示を待たせる。表示の後に下で有効にする
+        indent = { enabled = false },
         input = { enabled = true },
         notifier = {
           enabled = true,
@@ -262,7 +267,8 @@ return {
             },
           },
         },
-        quickfile = { enabled = true },
+        -- 本文の前にクエリのコンパイルを済ませるので使わない。色付けは config/treesitter.lua が本文の後に始める
+        quickfile = { enabled = false },
         scope = { enabled = true },
         scroll = { enabled = true },
         statuscolumn = { enabled = true },
@@ -274,6 +280,12 @@ return {
         styles = {
           notification = {},
         },
+      })
+      vim.api.nvim_create_autocmd("BufReadPost", {
+        once = true,
+        callback = function()
+          vim.schedule(snacks.indent.enable)
+        end,
       })
     end,
   },
