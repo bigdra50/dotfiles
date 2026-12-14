@@ -1,4 +1,4 @@
--- コード操作のキー（<leader>c、Alt+Enter）の性質を確かめる。実行: nvim -l scripts/nvim-code-test.lua
+-- コード操作のキー（<leader>c、Alt+Enter、]h など）の性質を確かめる。実行: nvim -l scripts/nvim-code-test.lua
 --
 -- 性質（<leader>ci。名前は、エラーの診断が付いた識別子）
 --   I1 import の候補が 1 つの名前には、それを加える
@@ -14,6 +14,8 @@
 --   C3 言語サーバーが無いバッファでは、どのキーもエラーを出さず、バッファを変えない
 --   C4 <leader>ch は clangd のバッファだけにあり、ヘッダーとソースを切り替える。相手が無ければ知らせる
 --   I1 と C4 は、設定での名前が clangd でなくても、サーバーが clangd と名乗れば成り立つ
+--   H1 ]h と [h は次と前の git の変更へ移る。<leader>gr はカーソル下の変更を取り消す
+--   H2 git 管理のファイルでも、g] g[ gu gp gh は上書きされない
 --
 -- 前提: プラグインは導入済み。言語サーバーの代わりに、プロセス内の模擬サーバーを使う
 local WAIT_MS = 8000
@@ -487,6 +489,56 @@ test("C4 <Space>ch without a counterpart", function()
   open({ "x One", "end" }, { name = "clangd", info = "clangd", names = NAMES })
   press("<Space>ch")
   same(wait_note(), "No matching header or source", "note")
+end)
+
+local function git(...)
+  local out = vim
+    .system({ "git", "-c", "user.name=t", "-c", "user.email=t@example.com", ... }, { cwd = tmp .. "/g" })
+    :wait()
+  assert(out.code == 0, out.stderr)
+end
+test("H1, H2 git hunks", function()
+  local text = {}
+  for i = 1, 30 do
+    text[i] = "line " .. i
+  end
+  write(tmp .. "/g/a.conf", table.concat(text, "\n") .. "\n")
+  git("init", "-q")
+  git("add", ".")
+  git("commit", "-qm", "a")
+  text[5], text[20] = "changed 5", "changed 20"
+  write(tmp .. "/g/a.conf", table.concat(text, "\n") .. "\n")
+  open({ "x" })
+  lua("vim.cmd.edit(...)", tmp .. "/g/a.conf")
+  wait("gitsigns", function()
+    return lua([[local s = vim.b.gitsigns_status_dict; return s ~= nil and s.changed == 2]])
+  end)
+  local function row()
+    return req("nvim_win_get_cursor", 0)[1]
+  end
+  press("gg]h")
+  wait("next hunk", function()
+    return row() == 5
+  end)
+  press("]h")
+  wait("next hunk", function()
+    return row() == 20
+  end)
+  press("[h")
+  wait("previous hunk", function()
+    return row() == 5
+  end)
+  press("<Space>gr")
+  wait("reset", function()
+    return lines()[5] == "line 5"
+  end)
+  same(lines()[20], "changed 20", "other hunk")
+  for _, lhs in ipairs({ "g]", "g[", "gu", "gp", "gh" }) do
+    same(buffer_key(lhs), vim.NIL, lhs)
+  end
+  for _, lhs in ipairs({ "]h", "[h", "<Space>gr", "<Space>gp", "<Space>gh" }) do
+    assert(tostring(buffer_key(lhs)):find("git"), lhs .. " has no desc")
+  end
 end)
 
 req("nvim_ui_attach", 120, 40, { rgb = true })

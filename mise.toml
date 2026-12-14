@@ -77,7 +77,7 @@ dir = "{{cwd}}"
 run = "nvim -l scripts/nvim-fold-test.lua"
 
 [tasks."nvim:test:code"]
-description = "Check code action and import keys in Neovim"
+description = "Check code action, import and git hunk keys in Neovim"
 dir = "{{cwd}}"
 run = "nvim -l scripts/nvim-code-test.lua"
 

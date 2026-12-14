@@ -151,6 +151,8 @@ Mason で入れないものは次のとおり。
 | `<leader>fe` | ファイルエクスプローラーの開閉（Snacks.explorer、サイドバー） | plugins/ui.lua |
 | `<leader>fr` | 編集中のファイルの場所をサイドバーで表示 | plugins/ui.lua |
 | `<leader>gd` / `<leader>l` | Git diff / Git log（fugitive） | plugins/editor.lua |
+| `]h` / `[h` | 次 / 前の git の変更へ移動（gitsigns） | plugins/editor.lua |
+| `<leader>gr` / `<leader>gp` / `<leader>gh` | カーソル下の git の変更を取り消す / 表示 / 変更行の強調を切り替え（gitsigns） | plugins/editor.lua |
 | `<C-e>` | ウィンドウのサイズ変更（winresizer） | plugins/editor.lua |
 | `gt` / `gT`、`<C-k>` / `<C-j>` | 次 / 前の wintab | plugins/ui.lua |
 | `<leader>q` | wintab を閉じる | plugins/ui.lua |
@@ -172,7 +174,7 @@ Mason で入れないものは次のとおり。
 - 1 つの言語だけで使うグループ（Rust の `r` など）には名前を付けない。一覧では `…` だけが出る
 
 コード操作のキー（plugins/lsp.lua）は次のとおり。
-`scripts/nvim-code-test.lua` が検査する（`mise run nvim:test:code`）。
+上の `]h` などの git のキーと合わせて `scripts/nvim-code-test.lua` が検査する（`mise run nvim:test:code`）。
 
 | キー | 機能 |
 |------|------|

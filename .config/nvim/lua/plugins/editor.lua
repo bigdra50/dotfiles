@@ -368,32 +368,24 @@ return {
         },
         on_attach = function(bufnr)
           local gs = require("gitsigns")
-          local function map(mode, l, r, opts)
-            opts = opts or {}
-            opts.buffer = bufnr
-            vim.keymap.set(mode, l, r, opts)
+          local function map(lhs, rhs, desc)
+            vim.keymap.set("n", lhs, rhs, { buffer = bufnr, desc = desc })
           end
-          map("n", "g]", function()
-            if vim.wo.diff then
-              return "g]"
+          --- diff 表示中は、本体の ]c と [c で差分の間を移る
+          local function nav(direction, diff_key)
+            return function()
+              if vim.wo.diff then
+                vim.cmd.normal({ diff_key, bang = true })
+              else
+                gs.nav_hunk(direction)
+              end
             end
-            vim.schedule(function()
-              gs.next_hunk()
-            end)
-            return "<Ignore>"
-          end, { expr = true })
-          map("n", "g[", function()
-            if vim.wo.diff then
-              return "g["
-            end
-            vim.schedule(function()
-              gs.prev_hunk()
-            end)
-            return "<Ignore>"
-          end, { expr = true })
-          map("n", "gu", gs.reset_hunk)
-          map("n", "gp", gs.preview_hunk)
-          map("n", "gh", gs.toggle_linehl)
+          end
+          map("]h", nav("next", "]c"), "Next git hunk")
+          map("[h", nav("prev", "[c"), "Previous git hunk")
+          map("<leader>gr", gs.reset_hunk, "Reset git hunk")
+          map("<leader>gp", gs.preview_hunk, "Preview git hunk")
+          map("<leader>gh", gs.toggle_linehl, "Toggle git line highlight")
         end,
       })
     end,
