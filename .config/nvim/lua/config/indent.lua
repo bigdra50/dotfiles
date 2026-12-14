@@ -1,5 +1,5 @@
 -- C と C++ の字下げ。本体の cindent に、行頭の : で始まる初期化子の並びだけを補う。
--- 性質は scripts/nvim-pairs-test.lua の E3 と E4。cinoptions は plugins/lang/cpp.lua にある
+-- 性質は scripts/nvim-pairs-test.lua の E3、E4、E6。cinoptions は plugins/lang/cpp.lua にある
 local syntax = require("config.syntax")
 
 local M = {}

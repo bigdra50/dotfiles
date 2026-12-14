@@ -20,8 +20,10 @@
 --   E1 行コメントの末尾の Enter では、次の行にコメントの記号が入らない。コメントの途中の Enter と、/// や --- では入る
 --   E2 文の後ろの行コメントでは、ノーマルモードの o でも、次の行に記号が入らない。コメントだけの行の o では入る
 --   E3 : を打っても、case、default、アクセス指定子で始まる行のほかでは、字下げが変わらない
---   E4 C と C++ の Enter では、次の行が LLVM の字下げになる。呼び出しが書きかけでも変わらない
+--   E4 C と C++ の Enter では、.clang-format が無ければ、次の行が LLVM の字下げになる。呼び出しが書きかけでも変わらない
 --   E5 C と C++ の ( ) の間の Enter では、) はカーソルのすぐ右に残る。ほかの言語では、) は独立した行になる
+--   E6 C と C++ では、上の階層の .clang-format に ContinuationIndentWidth と ConstructorInitializerIndentWidth があれば、
+--      続きの行と初期化子の並びの字下げに使う
 --
 -- 前提: プラグインと、下の言語のパーサーは導入済み。V の候補は、プロセス内の模擬サーバーが clangd と同じ形で返す
 local tmp = assert(vim.uv.fs_realpath(vim.fs.dirname(vim.fn.tempname())))
@@ -214,6 +216,16 @@ local COMPLETED = {
   { { LATE }, body("|"), "pos", "<CR>a).b<WAIT>", body("post(a).b|") }, { { LATE }, body("|"), "pos", "<CR>a<Esc><WAIT>", body("post(|a)") }, { { LATE }, body("|"), "pos", "<CR>a, g(1)<WAIT>", body("post(a, g(1)|);") },
 }
 
+-- E6。{ 設定ファイルの名前, その中身, filetype, 打つ前, 打つ文字, 打った後 }
+local AMENT = { "BasedOnStyle: Google", "ConstructorInitializerIndentWidth: 0", "ContinuationIndentWidth: 2" }
+-- stylua: ignore
+local STYLED = {
+  { ".clang-format", AMENT, "cpp", "void f() {␤  g(|);␤}", "\r1,\r2", "void f() {␤  g(␤    1,␤    2|);␤}" }, { ".clang-format", AMENT, "c", "void f() {␤  a =|␤}", "\rb;", "void f() {␤  a =␤    b;|␤}" },
+  { ".clang-format", AMENT, "cpp", "A::A()|", "\r: a(1),\rb(2) {\rc();", "A::A()␤: a(1),␤  b(2) {␤  c();|␤}" }, { "_clang-format", AMENT, "cpp", "void f() {␤  a =|␤}", "\rb;", "void f() {␤  a =␤    b;|␤}" },
+  { ".clang-format", { "BasedOnStyle: Mozilla" }, "cpp", "A::A()|", "\r: a(1) {}", "A::A()␤  : a(1) {}|" }, { ".clang-format", { "BasedOnStyle: Google" }, "cpp", "void f() {␤  a =|␤}", "\rb;", "void f() {␤  a =␤      b;|␤}" },
+  { ".clang-format", { "---", "ContinuationIndentWidth:  '2' # a" }, "cpp", "A::A()|", "\r: a(1) {}", "A::A()␤    : a(1) {}|" },
+}
+
 local chan = vim.fn.jobstart(
   { vim.v.progpath, "--embed", "-n", "-i", "NONE", "--cmd", "let g:auto_session_enabled = v:false" },
   {
@@ -232,17 +244,20 @@ local function lua(code, ...)
   return req("nvim_exec_lua", code, { ... })
 end
 
---- text の mark の位置にカーソルを置いて、挿入モードにする。items があれば、それを補完の候補に出す
-local function open(ft, text, mark, items)
+--- text の mark の位置にカーソルを置いて、挿入モードにする。items があれば、それを補完の候補に出す。path はバッファの名前
+local function open(ft, text, mark, items, path)
   lua(
     [[
-    local ft, text, mark, items = ...
+    local ft, text, mark, items, path = ...
     vim.snippet.stop()
     vim.cmd("enew!")
+    if path then
+      vim.api.nvim_buf_set_name(0, path)
+    end
     vim.bo.bufhidden = "wipe" -- 数百個たまると、描画が遅れる
     vim.bo.filetype = ft
     vim.bo.shiftwidth, vim.bo.expandtab = 2, true
-    vim.b.completion = items ~= nil
+    vim.b.completion = items ~= false
     vim.v.errmsg = ""
     local lines, pos = vim.split(text, "␤"), nil
     for i, line in ipairs(lines) do
@@ -261,7 +276,8 @@ local function open(ft, text, mark, items)
     ft,
     text,
     mark,
-    items
+    items or false, -- 途中の nil は、RPC を通ると vim.NIL になる
+    path
   )
   vim.wait(60)
 end
@@ -310,6 +326,18 @@ for _, case in ipairs(CASES) do
   typed(keys)
   local name = ("%s: %s + %s"):format(ft, before, vim.inspect(keys))
   check(name, after, buffer(mark) .. req("nvim_get_vvar", "errmsg"))
+  req("nvim_input", "<Esc>")
+  vim.wait(20)
+end
+
+for i, case in ipairs(STYLED) do
+  local file, style, ft, before, keys, after = unpack(case)
+  local dir = ("%s/style%d"):format(tmp, i)
+  vim.fn.mkdir(dir .. "/src", "p")
+  vim.fn.writefile(style, dir .. "/" .. file)
+  open(ft, before, "|", nil, dir .. "/src/a." .. ft)
+  typed(keys)
+  check(("E6 %s: %s + %s"):format(table.concat(style, ", "), before, vim.inspect(keys)), after, buffer("|"))
   req("nvim_input", "<Esc>")
   vim.wait(20)
 end

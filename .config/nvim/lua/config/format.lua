@@ -25,7 +25,7 @@ M.prettier = { "prettier" }
 ---@param bufnr integer
 ---@param names string[]
 ---@return string? 見つかった設定ファイル
-local function find_up(bufnr, names)
+function M.find_up(bufnr, names)
   return vim.fs.find(names, { path = vim.api.nvim_buf_get_name(bufnr), upward = true, type = "file", limit = 1 })[1]
 end
 
@@ -35,7 +35,7 @@ end
 function M.on_save(bufnr)
   local rule = require("config.lang").all().save[vim.bo[bufnr].filetype]
   if type(rule) == "table" then
-    return find_up(bufnr, rule) ~= nil
+    return M.find_up(bufnr, rule) ~= nil
   end
   return rule == true
 end
@@ -49,7 +49,7 @@ function M.web(bufnr)
   if #vim.lsp.get_clients({ bufnr = bufnr, name = "biome", method = "textDocument/formatting" }) > 0 then
     return { lsp_format = "prefer", name = "biome" }
   end
-  return find_up(bufnr, M.BIOME_FILES) and { "biome" } or M.prettier
+  return M.find_up(bufnr, M.BIOME_FILES) and { "biome" } or M.prettier
 end
 
 return M

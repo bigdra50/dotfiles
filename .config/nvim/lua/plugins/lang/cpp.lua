@@ -17,13 +17,43 @@ local function setup_dap(dap)
   dap.configurations.c = dap.configurations.c or dap.configurations.cpp
 end
 
--- clang-format の LLVM の字下げ。.clang-format の無い場所でも、Enter で続きの行がそろう。
--- Treesitter の字下げは、書きかけの呼び出しで構文木が壊れると、引数の行が浅くなる
-local CINOPTIONS = table.concat({
-  "g0,N-s,:0,l1", -- アクセス指定子、namespace の中身、case、case の { }
-  "+4,p4,W4,(0,m1,j1", -- 式の続き、関数の宣言の次の行の初期化子、( で終わる行の次、( の中、) だけの行、ラムダ
-  "L0", -- 既定では std: まで打つと、goto のラベルとして行頭へ動く
-}, ",")
+local STYLE_FILES = { ".clang-format", "_clang-format" }
+
+--- .clang-format に書いてある、続きの行と初期化子の並びの字下げの幅。書いていなければ LLVM と同じ 4
+---@param lines string[]
+---@return integer continuation, integer initializer
+local function widths(lines)
+  local found, applies = {}, true
+  for _, line in ipairs(lines) do
+    local key, value = line:match("^(%w+):%s*['\"]?([%w-]+)")
+    if line:find("^%-%-%-") then
+      applies = true -- 次の言語の設定が始まる
+    elseif key == "Language" then
+      applies = value == "Cpp" or value == "C"
+    elseif key and applies then
+      found[key] = value
+    end
+  end
+  local default = found.BasedOnStyle == "Mozilla" and 2 or 4 -- ほかの組み込みの書式は、どれも 4
+  return tonumber(found.ContinuationIndentWidth) or default,
+    tonumber(found.ConstructorInitializerIndentWidth) or default
+end
+
+--- clang-format と同じ字下げ。.clang-format の無い場所でも、Enter で続きの行がそろう。
+--- Treesitter の字下げは、書きかけの呼び出しで構文木が壊れると、引数の行が浅くなる
+---@param buf integer
+---@return string
+local function cinoptions(buf)
+  local file = require("config.format").find_up(buf, STYLE_FILES)
+  local ok, lines = pcall(vim.fn.readfile, file or "")
+  local continuation, initializer = widths(ok and lines or {})
+  return table.concat({
+    "g0,N-s,:0,l1", -- アクセス指定子、namespace の中身、case、case の { }
+    ("+%d,p%d,W%d"):format(continuation, initializer, continuation), -- 式の続き、関数の宣言の次の行の初期化子、( で終わる行の次
+    "(0,m1,j1", -- ( の中、) だけの行、ラムダ
+    "L0", -- 既定では std: まで打つと、goto のラベルとして行頭へ動く
+  }, ",")
+end
 
 --- lspconfig の LspClangdSwitchSourceHeader は使わない。設定での名前が clangd のサーバーにしか付かない
 ---@param bufnr integer
@@ -104,12 +134,12 @@ return {
     cmake = { "gersemi" },
   },
   save = {
-    c = { ".clang-format", "_clang-format" },
-    cpp = { ".clang-format", "_clang-format" },
+    c = STYLE_FILES,
+    cpp = STYLE_FILES,
     cmake = { ".gersemirc" },
   },
   on_type = { c = true, cpp = true },
-  cinoptions = { c = CINOPTIONS, cpp = CINOPTIONS },
+  cinoptions = { c = cinoptions, cpp = cinoptions },
   postfix = {
     c = postfix({ "if", "else", "while", "do", "switch", "return" }),
     cpp = postfix(vim.tbl_keys(POSTFIX)),

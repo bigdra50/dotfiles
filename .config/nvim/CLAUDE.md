@@ -59,7 +59,7 @@ init.lua
 | 括弧と `<>` を閉じる規則、`;` を入れる位置の判定、コメントの末尾の Enter | `lua/config/pairs.lua` |
 | 式の後ろに打つひな形（`x.if` など）の判定と展開 | `lua/config/postfix.lua` |
 | 書きかけの行を構文解析する共通の関数 | `lua/config/syntax.lua` |
-| C と C++ の字下げ | `lua/config/indent.lua`、設定は `lua/plugins/lang/cpp.lua` の `CINOPTIONS` |
+| C と C++ の字下げ | `lua/config/indent.lua`、幅などの設定は `lua/plugins/lang/cpp.lua` の `cinoptions` |
 | 入力中の整形、C# の `///` の展開 | `lua/config/typing.lua` |
 | フローティングウィンドウの配色 | `lua/config/highlights.lua` |
 
@@ -125,7 +125,7 @@ C、C++、C# は、入力中にも整形する（`lua/config/typing.lua`）。
 | C# | `;`、`}`、Enter を打ったとき | なし |
 | C、C++ | Enter を打ったとき。直前の文を整形する | `.clang-format` があるとき |
 
-- C と C++ の字下げは、本体の `cindent` で LLVM の形にする。ほかの言語は Treesitter で字下げする。書きかけの C++ では構文木が壊れ、Treesitter では引数の行が浅くなるため
+- C と C++ は、本体の `cindent` で字下げする。続きの行と初期化子の並びの幅は、ファイルを開いたときに `.clang-format` の `ContinuationIndentWidth` と `ConstructorInitializerIndentWidth` から読む。無ければ LLVM と同じ 4 にする。ほかの言語は Treesitter で字下げする。書きかけの C++ では構文木が壊れ、Treesitter では引数の行が浅くなるため
 - 対象は、各言語の `on_type` に書いた filetype のうち、保存時の整形の条件を満たすファイル
 - コメントの中、補完を確定した Enter、マクロの記録中は整形しない
 - サーバーの応答より先に次の文字を打つと、その回の整形は行わない
