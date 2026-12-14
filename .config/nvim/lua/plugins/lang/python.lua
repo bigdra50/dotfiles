@@ -13,11 +13,14 @@ end
 ---@type Lang
 return {
   servers = {
-    pyright = {
+    -- pyright は、未解決の名前に import を加える操作を持たない
+    basedpyright = {
       ft = { "python" },
-      exe = { "node", "pyright-langserver" },
+      exe = "basedpyright-langserver",
       config = {
-        -- pyright は .venv を自分では探さない。渡さないと、入れたパッケージの import がすべてエラーになる
+        -- 既定の recommended は、型注釈の無い引数などにも警告を出す。pyright の既定と同じ厳しさにする
+        settings = { basedpyright = { analysis = { typeCheckingMode = "standard" } } },
+        -- basedpyright は .venv を自分では探さない。渡さないと、入れたパッケージの import がすべてエラーになる
         before_init = function(_, config)
           local python = config.root_dir and venv_python(config.root_dir)
           if python then
@@ -28,7 +31,7 @@ return {
     },
     ruff = { ft = { "python" }, exe = "ruff" },
   },
-  tools = { "pyright", "ruff" },
+  tools = { "basedpyright", "ruff" },
   formatters = { python = { "ruff_format", "ruff_organize_imports" } },
   save = { python = true },
 }

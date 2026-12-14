@@ -100,7 +100,7 @@ Mason のツールは、各言語の `tools` を集めて mason-tool-installer �
 | C、C++ | clangd | clangd | `.clang-format` があるとき |
 | CMake | neocmake | gersemi | `.gersemirc` があるとき |
 | C# | roslyn | csharpier | する |
-| Python | pyright、ruff | ruff | する |
+| Python | basedpyright、ruff | ruff | する |
 | Go | gopls | goimports、gofmt | する |
 | Rust | rust-analyzer | rustfmt（rust-analyzer 経由） | する |
 | Haskell | haskell-language-server | fourmolu | する |
@@ -122,7 +122,8 @@ Mason で入れないものは次のとおり。
 - clangd の名前は変えない。C++ の一部のプロジェクトを受け持つ別リポジトリのプラグインが、clangd と sourcekit の名前で探して外す
 - roslyn は `--daemon-mode` を付けずに起動する。共有サーバーを残すと、Neovim を開き直したときに型を解決できず、補完と型エラーが出ない
 - TypeScript のサーバーは、プロジェクトの `node_modules/typescript` の版で選ぶ（`plugins/lang/web.lua` の `installed_ts`）。TypeScript 5 のプロジェクトを tsc で検査すると、プロジェクトの設定では出ないエラーが出る
-- pyright には、上の階層で最初に見つかった `.venv` の Python を渡す（`plugins/lang/python.lua`）。pyright は `.venv` を自分では探さない
+- basedpyright には、上の階層で最初に見つかった `.venv` の Python を渡す（`plugins/lang/python.lua`）。basedpyright は `.venv` を自分では探さない
+- basedpyright の厳しさは `standard`（pyright の既定と同じ）。プロジェクトに `[tool.pyright]` か `[tool.basedpyright]` があると、こちらの設定は使われない。そこに `typeCheckingMode` が無ければ、basedpyright の既定の `recommended` になり警告が増える
 - prettierd は使わない。自動で終了せず、ディレクトリごとに 100 MB 前後のプロセスが残る
 
 ### 主要キーバインド

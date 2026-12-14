@@ -8,7 +8,7 @@
 --   P5 設定ファイルの無いプロジェクトでは、Web 系、データ、C++、シェルのファイルを保存しても内容は変わらない
 --   P6 filetype は期待どおりに決まる
 --   P7 Biome の設定があるプロジェクトで選ぶフォーマッタは、Biome が対応する filetype では biome、ほかでは prettier
---   P8 上の階層に .venv があるプロジェクトでは、pyright に .venv の Python を渡す。無ければ渡さない
+--   P8 上の階層に .venv があるプロジェクトでは、basedpyright に .venv の Python を渡す。無ければ渡さない
 --   P9 フローティングウィンドウの枠と中身の背景は、どのプラグインでも同じ不透明な色
 --
 -- 前提: プラグインは導入済み。言語サーバーは WAIT_MS 以内に attach する
@@ -108,15 +108,15 @@ local CASES = {
     file = "a.py",
     text = "import os\n",
     ft = "python",
-    lsp = { pyright = "pyright-langserver", ruff = "ruff" },
+    lsp = { basedpyright = "basedpyright-langserver", ruff = "ruff" },
     python = false,
   },
-  -- uv のワークスペース。pyright の root は packages/a、.venv はその上にある
+  -- uv のワークスペース。basedpyright の root は packages/a、.venv はその上にある
   py_venv = {
     file = "packages/a/a.py",
     text = "import os\n",
     ft = "python",
-    lsp = { pyright = "pyright-langserver", ruff = "ruff" },
+    lsp = { basedpyright = "basedpyright-langserver", ruff = "ruff" },
     extra = {
       ["packages/a/pyproject.toml"] = '[project]\nname = "a"\nversion = "0"\n',
       [venv_python] = "",
@@ -256,7 +256,7 @@ vim.schedule(function()
   if vim.env.PROBE_FMT == "1" then
     fmt = vim.tbl_map(function(f) return f.name or f end, require("conform").list_formatters_for_buffer(0))
   end
-  local pyright = vim.lsp.get_clients({ name = "pyright" })[1]
+  local pyright = vim.lsp.get_clients({ name = "basedpyright" })[1]
   local python = pyright and vim.tbl_get(pyright.settings, "python", "pythonPath") or false
   vim.fn.writefile({ vim.json.encode({ fmt = fmt, python = python, errors = errors(), ft = vim.bo.filetype, lsp = names(), loaded = loaded, notes = notes, err = vim.v.errmsg }) }, out)
   vim.cmd("qall!")
@@ -470,7 +470,7 @@ local function run(name)
     local after = foreign(probe_ui(name, case).loaded, case.lang)
     check(("P2 %s (after warmup)"):format(name), #after == 0, "also loaded: " .. table.concat(after, ", "))
   end
-  if case.python ~= nil and vim.list_contains(state.lsp, "pyright") then
+  if case.python ~= nil and vim.list_contains(state.lsp, "basedpyright") then
     local python = case.python and state.dir .. "/" .. case.python
     check("P8 " .. name, state.python == python, ("expected %s, got %s"):format(python, state.python))
   end
