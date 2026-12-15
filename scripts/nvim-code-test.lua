@@ -18,6 +18,8 @@
 --   H2 git 管理のファイルでも、g] g[ gu gp gh は上書きされない
 --   H3 <leader>gb は Git blame を開く。<leader>b は Git blame ではない
 --   B1 <leader>b はブレークポイントを置き、もう一度押すと外す。nvim-dap を読み込む前でも動く
+-- 性質（表示）
+--   N1 行番号は絶対の番号だけを出す。相対の行番号で保存したセッションを開いても同じ
 --
 -- 前提: プラグインは導入済み。言語サーバーの代わりに、プロセス内の模擬サーバーを使う
 local WAIT_MS = 8000
@@ -593,6 +595,29 @@ test("B1 <Space>b toggles a breakpoint before nvim-dap is loaded", function()
   wait("breakpoint removed", function()
     return count() == 0
   end)
+end)
+
+-- セッションを読み込むと、ほかのテストのバッファが消えるので、最後に置く
+test("N1 absolute line numbers, also from an old session", function()
+  open({ "a" })
+  same(lua("return { vim.wo.number, vim.wo.relativenumber }"), { true, false }, "number, relativenumber")
+  local session = tmp .. "/session.vim"
+  lua(
+    [[
+    vim.cmd("silent! tabonly | silent! only") -- ほかのテストの窓を、セッションに入れない
+    vim.bo.modified = false -- 未保存のバッファがあると、セッションの読み込みが止まる
+    vim.wo.relativenumber = true
+    vim.cmd("mksession! " .. vim.fn.fnameescape(...))
+    vim.wo.relativenumber = false
+  ]],
+    session
+  )
+  assert(
+    table.concat(vim.fn.readfile(session), "\n"):find("setlocal relativenumber"),
+    "the session has no relativenumber"
+  )
+  lua("vim.cmd.source(vim.fn.fnameescape(...))", session)
+  same(lua("return vim.wo.relativenumber"), false, "relativenumber after the session")
 end)
 
 req("nvim_ui_attach", 120, 40, { rgb = true })

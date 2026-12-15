@@ -53,7 +53,6 @@ vim.opt.hidden = true
 vim.opt.swapfile = false
 vim.opt.pumblend = 0
 vim.opt.winborder = "rounded" -- 枠を指定しない窓（本体のホバーなど）にも枠を付ける
-vim.wo.relativenumber = true
 
 -- 補完メニューの設定
 vim.opt.pumheight = 15 -- 補完メニューの最大高さ
@@ -65,6 +64,17 @@ vim.opt.list = false
 
 -- auto-session設定
 vim.o.sessionoptions = "blank,buffers,curdir,folds,help,tabpages,winsize,winpos,terminal,localoptions"
+
+-- 行番号は絶対の番号だけを出す。localoptions は窓の relativenumber も保存するので、
+-- 相対の行番号で保存したセッションを開いたときに戻す
+vim.api.nvim_create_autocmd("SessionLoadPost", {
+  group = vim.api.nvim_create_augroup("SessionRelativeNumber", { clear = true }),
+  callback = function()
+    for _, win in ipairs(vim.api.nvim_list_wins()) do
+      vim.wo[win].relativenumber = false
+    end
+  end,
+})
 
 -- Leader Key
 vim.g.mapleader = " "

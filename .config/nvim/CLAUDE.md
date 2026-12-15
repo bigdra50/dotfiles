@@ -379,6 +379,7 @@ Rust バッファのキーバインド（plugins/lang/rust.lua、バッファロ
 - フローティングウィンドウは、枠と中身を同じ不透明な背景にそろえる（`config/highlights.lua`）。編集画面の背景は WezTerm に合わせて透過なので、窓を出すプラグインを加えたら、そのグループを `LINKS` に加える
 - 使っていない変数や import のヒントは、文字の色だけで示し、行の下には出さない（`utils/signs.lua` の `virtual_lines`）。全文は `gl` で出る
 - 折りたたみの範囲は Treesitter から得る。C# だけは、`#region` の範囲を返す roslyn を先に使い、roslyn が応えない間は Treesitter を使う
+- 行番号は絶対の番号だけを出す。`relativenumber` を持つ古いセッションは、開いたときに外す（`base.lua` の `SessionRelativeNumber`）
 - 折りたたみは `foldlevel` を 99 のまま使う。`foldlevel=0` を持つ古いセッションは、開いたときに 99 へ直す（`plugins/editor.lua` の `SessionFoldLevel`）
 - 補完は blink.cmp v1。LSP、スニペット、バッファ内の単語、パスの候補を出す
 - `config/warmup.lua` は、最後の打鍵から 200 ms 空くたびに、共通のプラグインと、作業フォルダーで最近開いた 2 言語のクエリを先に読み込む
