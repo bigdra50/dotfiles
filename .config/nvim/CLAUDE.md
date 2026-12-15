@@ -175,7 +175,7 @@ Mason で入れないものは次のとおり。
 | `-` | 親ディレクトリ（Oil） | plugins/ui.lua |
 | `<leader>fe` | ファイルエクスプローラーの開閉（Snacks.explorer、サイドバー） | plugins/ui.lua |
 | `<leader>fr` | 編集中のファイルの場所をサイドバーで表示 | plugins/ui.lua |
-| `<leader>gd` / `<leader>l` | Git diff / Git log（fugitive） | plugins/editor.lua |
+| `<leader>gd` / `<leader>gb` / `<leader>l` | Git diff / Git blame / Git log（fugitive） | plugins/editor.lua |
 | `]h` / `[h` | 次 / 前の git の変更へ移動（gitsigns） | plugins/editor.lua |
 | `<leader>gr` / `<leader>gp` / `<leader>gh` | カーソル下の git の変更を取り消す / 表示 / 変更行の強調を切り替え（gitsigns） | plugins/editor.lua |
 | `<C-e>` | ウィンドウのサイズ変更（winresizer） | plugins/editor.lua |
@@ -325,7 +325,8 @@ import が加わる候補かは、候補に付く編集で見分ける。
 | `<leader>ds` | ステップオーバー |
 | `<leader>di` | ステップイン |
 | `<leader>do` | ステップアウト |
-| `<leader>b` | ブレークポイント切り替え |
+| `<leader>b` | ブレークポイント切り替え。nvim-dap を読み込む前でも動く |
+| `<leader>B` | メッセージ付きのブレークポイント（ログポイント） |
 | `F5` | 続行（Rust バッファでセッションが無いときは debuggables を選ぶ） |
 | `F9` | ブレークポイント切り替え |
 | `F10` / `F11` / `F12` | ステップオーバー / ステップイン / ステップアウト |

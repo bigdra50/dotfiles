@@ -16,6 +16,8 @@
 --   I1 と C4 は、設定での名前が clangd でなくても、サーバーが clangd と名乗れば成り立つ
 --   H1 ]h と [h は次と前の git の変更へ移る。<leader>gr はカーソル下の変更を取り消す
 --   H2 git 管理のファイルでも、g] g[ gu gp gh は上書きされない
+--   H3 <leader>gb は Git blame を開く。<leader>b は Git blame ではない
+--   B1 <leader>b はブレークポイントを置き、もう一度押すと外す。nvim-dap を読み込む前でも動く
 --
 -- 前提: プラグインは導入済み。言語サーバーの代わりに、プロセス内の模擬サーバーを使う
 local WAIT_MS = 8000
@@ -491,11 +493,12 @@ test("C4 <Space>ch without a counterpart", function()
   same(wait_note(), "No matching header or source", "note")
 end)
 
-local function git(...)
-  local out = vim
-    .system({ "git", "-c", "user.name=t", "-c", "user.email=t@example.com", ... }, { cwd = tmp .. "/g" })
-    :wait()
+local function git_in(dir, ...)
+  local out = vim.system({ "git", "-c", "user.name=t", "-c", "user.email=t@example.com", ... }, { cwd = dir }):wait()
   assert(out.code == 0, out.stderr)
+end
+local function git(...)
+  git_in(tmp .. "/g", ...)
 end
 test("H1, H2 git hunks", function()
   local text = {}
@@ -539,6 +542,57 @@ test("H1, H2 git hunks", function()
   for _, lhs in ipairs({ "]h", "[h", "<Space>gr", "<Space>gp", "<Space>gh" }) do
     assert(tostring(buffer_key(lhs)):find("git"), lhs .. " has no desc")
   end
+end)
+
+test("H3 <Space>gb opens Git blame", function()
+  local dir = tmp .. "/blame"
+  write(dir .. "/a.conf", "line 1\n")
+  git_in(dir, "init", "-q")
+  git_in(dir, "add", ".")
+  git_in(dir, "commit", "-qm", "a")
+  open({ "x" })
+  lua("vim.cmd.edit(...)", dir .. "/a.conf")
+  same(lua([[return vim.fn.maparg("<leader>gb", "n", false, true).desc]]), "Git blame", "desc")
+  local function blame_windows()
+    return lua([[
+      return #vim.tbl_filter(function(win)
+        return vim.bo[vim.api.nvim_win_get_buf(win)].filetype == "fugitiveblame"
+      end, vim.api.nvim_list_wins())
+    ]])
+  end
+  press("<Space>gb")
+  wait("blame window", function()
+    return blame_windows() == 1
+  end)
+  -- blame の窓には winfixbuf が付くので、only で残さずに閉じる
+  lua([[
+    for _, win in ipairs(vim.api.nvim_list_wins()) do
+      if vim.bo[vim.api.nvim_win_get_buf(win)].filetype == "fugitiveblame" then
+        vim.api.nvim_win_close(win, true)
+      end
+    end
+  ]])
+end)
+
+test("B1 <Space>b toggles a breakpoint before nvim-dap is loaded", function()
+  open({ "a", "b" })
+  same(lua([[return package.loaded.dap ~= nil]]), false, "nvim-dap loaded before the key")
+  local function count()
+    -- require で読み込むと、キーの割り当てが無くても nvim-dap が読み込まれてしまう
+    return lua([[
+      local breakpoints = package.loaded["dap.breakpoints"]
+      return breakpoints and #(breakpoints.get()[vim.api.nvim_get_current_buf()] or {}) or -1
+    ]])
+  end
+  press("<Space>b")
+  wait("breakpoint set", function()
+    return count() == 1
+  end)
+  same(lua([[return vim.fn.maparg("<leader>b", "n", false, true).desc]]), "Toggle Breakpoint", "desc")
+  press("<Space>b")
+  wait("breakpoint removed", function()
+    return count() == 0
+  end)
 end)
 
 req("nvim_ui_attach", 120, 40, { rgb = true })

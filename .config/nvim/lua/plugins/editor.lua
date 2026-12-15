@@ -124,7 +124,16 @@ return {
   -- デバッグ
   {
     "mfussenegger/nvim-dap",
-    keys = { "<F5>", "<F9>", "<F10>", "<F11>", "<F12>" },
+    keys = {
+      "<F5>",
+      "<F9>",
+      "<F10>",
+      "<F11>",
+      "<F12>",
+      -- 読み込む前に押しても、ブレークポイントを置く。割り当ては config で入れ直す
+      { "<leader>b", desc = "Toggle Breakpoint" },
+      { "<leader>B", desc = "Toggle Message Breakpoint" },
+    },
     config = function()
       local dap = require("dap")
       require("utils.signs").setup_dap()
@@ -342,8 +351,8 @@ return {
     "tpope/vim-fugitive",
     cmd = { "Git", "Gdiff", "Gstatus", "Gblame", "Gvdiffsplit" },
     keys = {
-      { "<leader>b", "<cmd>Git blame<CR>", desc = "Git blame" },
-      -- <leader>d はデバッガーのキー（<leader>dc など）の前半なので使わない
+      -- <leader>b はブレークポイント、<leader>d はデバッガーのキー（<leader>dc など）の前半なので使わない
+      { "<leader>gb", "<cmd>Git blame<CR>", desc = "Git blame" },
       { "<leader>gd", "<cmd>Gvdiffsplit<CR>", desc = "Git diff" },
       { "<leader>l", "<cmd>Git log --graph<CR><C-w>T", desc = "Git log" },
     },
