@@ -1,6 +1,6 @@
 -- 式の後ろに .if や .var と打つと、`if (式) {}` や `auto 名前 = 式;` に置き換える補完の候補
 --
--- 性質は scripts/nvim-postfix-test.lua の P1〜P11。ひな形の表は plugins/lang/*.lua の postfix にある
+-- 性質は lua/config/examples/postfix.lua の P1〜P11。scripts/nvim-postfix-test.lua が検査する。ひな形の表は plugins/lang/*.lua の postfix にある
 --
 -- LuaSnip の treesitter_postfix は使わない。スニペットのエンジンが変わり、blink.cmp の Tab と次の欄への移動も変わる
 local syntax = require("config.syntax")

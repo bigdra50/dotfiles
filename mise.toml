@@ -96,6 +96,11 @@ description = "Check postfix templates such as expr.if in Neovim"
 dir = "{{cwd}}"
 run = "nvim -l scripts/nvim-postfix-test.lua"
 
+[tasks."nvim:test:help"]
+description = "Check the <leader>? help built from the current buffer in Neovim"
+dir = "{{cwd}}"
+run = "nvim -l scripts/nvim-help-test.lua"
+
 [tasks."nvim:test:typing"]
 description = "Check on-type formatting and C# doc comments in Neovim"
 dir = "{{cwd}}"

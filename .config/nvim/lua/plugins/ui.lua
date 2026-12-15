@@ -225,6 +225,8 @@ return {
       { "<leader>fg", function() Snacks.picker.grep() end, desc = "Live grep" },
       { "<leader>fb", function() Snacks.picker.buffers() end, desc = "Buffers" },
       { "<leader>fh", function() Snacks.picker.help() end, desc = "Help tags" },
+      { "<leader>fk", function() Snacks.picker.keymaps() end, desc = "Keymaps" },
+      { "<leader>?", function() require("config.help").toggle() end, desc = "How to use this buffer" },
       { "<leader>fe", function() Snacks.explorer() end, desc = "Toggle file explorer sidebar" },
       { "<leader>fr", reveal_in_explorer, desc = "Reveal current file in sidebar" },
       { [[<c-\>]], function() Snacks.terminal.toggle() end, mode = { "n", "t" }, desc = "Toggle terminal" },

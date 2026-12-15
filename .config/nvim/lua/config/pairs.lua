@@ -1,5 +1,5 @@
 -- 対になる括弧と、;、行コメントの記号を、どこへ入れるかの判定。
--- 性質は scripts/nvim-pairs-test.lua の S1〜S6、A1、B1、B2、V1〜V6、E1、E5
+-- 性質は lua/config/examples/pairs.lua の S1〜S6、A1、B1、B2、V1〜V6、E1、E5。scripts/nvim-pairs-test.lua が検査する
 local syntax = require("config.syntax")
 
 local M = {}

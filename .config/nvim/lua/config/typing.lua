@@ -10,14 +10,24 @@ local ns = vim.api.nvim_create_namespace("config.typing")
 
 ---@class typing.Action
 ---@field method string
+---@field label string <leader>? の説明に出す名前
 ---@field triggers fun(client: vim.lsp.Client): string[] きっかけになる文字
+---@field applies fun(buf: integer): boolean このバッファで求めるか。カーソルの位置には依らない
 ---@field wanted fun(buf: integer): boolean この場所で求めるか
 ---@field params fun(client: vim.lsp.Client, ch: string): table
 ---@field apply fun(client: vim.lsp.Client, buf: integer, result: table)
 
+--- 入力中に整形する filetype で、保存時にも整形する場所か
+---@param buf integer
+---@return boolean
+local function formats_on_type(buf)
+  return require("config.lang").all().on_type[vim.bo[buf].filetype] == true and require("config.format").on_save(buf)
+end
+
 ---@type typing.Action
 local FORMAT = {
   method = "textDocument/onTypeFormatting",
+  label = "整形",
   triggers = function(client)
     local provider = client.server_capabilities.documentOnTypeFormattingProvider
     if type(provider) ~= "table" then
@@ -26,11 +36,10 @@ local FORMAT = {
     local more = provider.moreTriggerCharacter
     return vim.list_extend({ provider.firstTriggerCharacter }, type(more) == "table" and more or {})
   end,
+  applies = formats_on_type,
   wanted = function(buf)
-    return require("config.lang").all().on_type[vim.bo[buf].filetype] == true
-      -- 閉じていない /* の中で Enter を押すと、clangd は次の行の頭に入った * を消す
-      and not require("config.completion").in_prose()
-      and require("config.format").on_save(buf)
+    -- 閉じていない /* の中で Enter を押すと、clangd は次の行の頭に入った * を消す
+    return formats_on_type(buf) and not require("config.completion").in_prose()
   end,
   params = function(client, ch)
     local position = vim.lsp.util.make_position_params(0, client.offset_encoding)
@@ -53,9 +62,13 @@ local SNIPPET = 2 -- InsertTextFormat.Snippet
 ---@type typing.Action
 local DOC_COMMENT = {
   method = "textDocument/_vs_onAutoInsert",
+  label = "/// の展開",
   triggers = function(client)
     -- 改行や引用符にも応えるが、括弧と改行は nvim-autopairs が受け持つ
     return client.server_capabilities._vs_onAutoInsertProvider and { "/" } or {}
+  end,
+  applies = function()
+    return true
   end,
   wanted = function()
     return vim.api.nvim_get_current_line():find("^%s*///$") ~= nil
@@ -135,6 +148,25 @@ local function on_key(_, typed)
       end
     end
   end)
+end
+
+--- buf で、打つと言語サーバーへ編集を求める文字。<leader>? の説明が使う
+---@param buf integer
+---@return { label: string, server: string, chars: string[] }[]
+function M.triggers(buf)
+  local watched = vim.tbl_values(KEYS)
+  local found = {}
+  for _, client in ipairs(vim.lsp.get_clients({ bufnr = buf })) do
+    for _, action in ipairs(ACTIONS) do
+      local chars = vim.tbl_filter(function(ch)
+        return vim.list_contains(watched, ch)
+      end, action.triggers(client))
+      if #chars > 0 and action.applies(buf) then
+        table.insert(found, { label = action.label, server = client.name, chars = chars })
+      end
+    end
+  end
+  return found
 end
 
 --- client がきっかけになる文字を持っていれば、打つ文字を見張り始める

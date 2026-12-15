@@ -57,6 +57,8 @@ init.lua
 | 未解決の名前に import を加える処理 | `lua/config/imports.lua` |
 | jev-lint での判定 | `lua/config/jev.lua`、ルールと閾値は `jev/` |
 | 括弧と `<>` を閉じる規則、`;` を入れる位置の判定、コメントの末尾の Enter | `lua/config/pairs.lua` |
+| 括弧と `;`、ひな形の性質と例（テストと `<leader>?` が共に読む） | `lua/config/examples/{pairs,postfix}.lua` |
+| `<leader>?` が出す、今のバッファの使い方 | `lua/config/help.lua` |
 | 式の後ろに打つひな形（`x.if` など）の判定と展開 | `lua/config/postfix.lua` |
 | 書きかけの行を構文解析する共通の関数 | `lua/config/syntax.lua` |
 | C と C++ の字下げ | `lua/config/indent.lua`、幅などの設定は `lua/plugins/lang/cpp.lua` の `cinoptions` |
@@ -164,6 +166,8 @@ Mason で入れないものは次のとおり。
 | `rn` | リネーム（`<leader>cr` と同じ） | plugins/lsp.lua |
 | `g[`, `g]` | 前後の診断へ移動 | plugins/lsp.lua |
 | `<leader>ff` / `<leader>fg` / `<leader>fb` / `<leader>fh` | ファイル / grep / バッファ / ヘルプの検索（Snacks.picker） | plugins/ui.lua |
+| `<leader>fk` | キーマップの検索（Snacks.picker） | plugins/ui.lua |
+| `<leader>?` | 今のバッファの使い方を小窓に出す。もう一度押すか `q` で閉じる | plugins/ui.lua |
 | `<leader><leader>` | 開いているファイル、最近のファイル、作業フォルダー、編集中のファイルのプロジェクトをまとめて検索 | plugins/ui.lua |
 | `<C-\>` | ターミナルの開閉（Snacks.terminal、ノーマルとターミナルモード） | plugins/ui.lua |
 | `<leader>i` | inlay hints切り替え | config/lsp.lua |
@@ -193,6 +197,22 @@ Mason で入れないものは次のとおり。
 - グループの名前（`a` の Claude など）は、plugins/editor.lua の表に加える。名前を付けると、そのキーに一覧を出すキーマップが入る
 - `<leader>d` には名前を付けない。付けると `<leader>d` だけのキーマップができる
 - 1 つの言語だけで使うグループ（Rust の `r` など）には名前を付けない。一覧では `…` だけが出る
+
+`<leader>?` は、押した時点の設定とバッファの状態から使い方を組み立てる（lua/config/help.lua）。
+説明の文を手で書く場所は無い。
+`scripts/nvim-help-test.lua` が検査する（`mise run nvim:test:help`）。
+
+| 節 | 出どころ |
+|------|------|
+| 言語サーバー | 起動中のクライアントの名前、コマンド、ルート |
+| 整形 | `config.format` の保存時の判定、`Lang` の `formatters`、`config.typing` の入力中の整形のきっかけ |
+| 字下げ | `indentexpr`、`cinoptions` の続きの行と初期化子の幅、`shiftwidth` |
+| ひな形 | `Lang` の `postfix` の表 |
+| 括弧と `;`、ひな形の性質と例 | `lua/config/examples/` の表のうち、今の filetype の例。性質ごとに先頭から 3 件 |
+| キー | `desc` を持つキー。Neovim の既定と `<Plug>` は除く。`<leader>` のキーは key-menu のグループごとに並ぶ |
+
+- `lua/config/examples/` の例は、`nvim-pairs-test` と `nvim-postfix-test` がすべて流す。表に例を加えると、テストと `<leader>?` の両方に入る
+- 説明に出す文を変えるときは、表の性質の文を直す
 
 コード操作のキー（plugins/lsp.lua）は次のとおり。
 上の `]h` などの git のキーと合わせて `scripts/nvim-code-test.lua` が検査する（`mise run nvim:test:code`）。
@@ -270,7 +290,7 @@ import が加わる候補かは、候補に付く編集で見分ける。
 - メンバーの名前が先に並ぶ。ひな形の名前を打ち終えると、ひな形がメンバーの途中までの一致より先になる
 - 文になるひな形（`if`、`var` など）は、その行が式だけの文のときに出る。引数、代入の右辺、`return` の後では出ない
 - 数値の直後では、2 文字打つと出る。`0.f` の後の Enter を、ひな形の確定にしないため
-- 言語を加えるには、`Lang` の `postfix` に、メンバーの参照を表すノードの種類とひな形の表を書き、`scripts/nvim-postfix-test.lua` に例を加える
+- 言語を加えるには、`Lang` の `postfix` に、メンバーの参照を表すノードの種類とひな形の表を書き、`lua/config/examples/postfix.lua` に例を加える
 
 括弧と `;` の自動入力（挿入モード、lua/config/pairs.lua）は次のとおり。
 `scripts/nvim-pairs-test.lua` が検査する（`mise run nvim:test:pairs`）。
