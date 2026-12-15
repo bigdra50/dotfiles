@@ -44,12 +44,12 @@ include も加えたいときは Tab で確定する。
 | `config/pairs.lua` の `finish_call` と `finish_overloads` | `AcceptApplies`、`SignatureAnswers` | R4 |
 | `config/typing.lua` の `on_key` と `ask` | `AsksFormat`、`FormatAnswers` | R5 |
 
-モデルがコードと合っていることを最後に確かめたのは、このリポジトリが `c4c8d84`、blink.cmp が `78336bc`（v1.10.2）のとき。
-`c4c8d84` からの変更は、次のコマンドで見る。
+モデルがコードと合っていることを最後に確かめたのは、このリポジトリが `3d5c74f`、blink.cmp が `78336bc`（v1.10.2）のとき。
+`3d5c74f` からの変更は、次のコマンドで見る。
 
 ```bash
 for f in plugins/lsp config/completion config/pairs config/typing; do
-  git show c4c8d84:.config/nvim/lua/$f.lua | diff - .config/nvim/lua/$f.lua
+  git show 3d5c74f:.config/nvim/lua/$f.lua | diff - .config/nvim/lua/$f.lua
 done
 jq -r '."blink.cmp".commit' .config/nvim/lazy-lock.json
 ```
