@@ -1,5 +1,7 @@
 # Writing Style Rules
 
+UI のラベル、ボタンの文字、用語集は対象外にする（[ui.md](ui.md)）。
+
 ## AI臭さ除去
 
 ### 避けるべき表現
