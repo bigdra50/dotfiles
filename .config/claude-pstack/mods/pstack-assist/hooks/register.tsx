@@ -25,6 +25,7 @@ import {
   type HealthTone,
   type MonitorEvent,
 } from './health'
+import { registerJaReply } from './ja-reply'
 import { gatherProbe } from './probe'
 import { FALLBACK_NOTE, SEAT_INPUT_SCHEMA, parseSeatInput, seatArgv, seatResult } from './seat'
 
@@ -132,6 +133,7 @@ async function toggleHelp($: EngineInterface): Promise<void> {
 }
 
 export const register: Register = on => {
+  registerJaReply(on)
   on('session.start', async ($, e, next) => {
     const started = await next(e)
     await $.tool.register({
