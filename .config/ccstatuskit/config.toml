@@ -12,6 +12,7 @@ $project ${custom.unilyze}
 [usage]
 scoped = true
 show_reset = true
+show_pace = true
 
 # Unity プロジェクトのみ CodeHealth を表示。
 # -p を明示: cwd 任せだと Claude Code の起動ディレクトリ次第で別の場所を分析してしまう
