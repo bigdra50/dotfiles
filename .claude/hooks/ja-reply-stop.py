@@ -3,6 +3,8 @@
 
 判定は、このターン (最後のユーザープロンプト以降) に Claude が書いた text のブロックごとに、
 かなの数と英単語の数の比で行う。途中の経過報告が英語なら、最後のまとめが日本語でも書き直させる。
+最後の返答は、入力の last_assistant_message から取る。hook の起動時点では、最後の返答が
+transcript へまだ書き込まれていないことがあり、transcript だけでは英語の返答を取りこぼすため。
 コードブロック、インラインコード、URL は数えない。
 識別子やコマンドの多い日本語の返答でも、かなの割合は 0.87 以上だった。
 英語の返答は、引用した日本語を含めても 0.21 以下だった (2026-10-24 の実測)。
@@ -10,7 +12,7 @@
 無限ループは stop_hook_active で避ける。書き直しの要求は 1 ターンにつき 1 回で止まる。
 
 安全弁:
-  1. 入力が壊れている・transcript が読めない・例外 → 何も出さず exit 0 (フェイルオープン)
+  1. 入力が壊れている・例外 → 何も出さず exit 0 (フェイルオープン)
   2. 英単語が MIN_WORDS 語に満たない短い返答は判定しない
   3. CLAUDE_JA_REPLY_DISABLE=1 で無効化
 """
@@ -109,11 +111,17 @@ def main() -> None:
         return
     if os.environ.get("CLAUDE_JA_REPLY_DISABLE") == "1":
         return
+    texts: list[str] = []
     transcript = payload.get("transcript_path")
-    if not isinstance(transcript, str) or not Path(transcript).is_file():
-        return
-    lines = Path(transcript).read_text(encoding="utf-8", errors="replace").splitlines()
-    for text in turn_texts(lines):
+    if isinstance(transcript, str) and Path(transcript).is_file():
+        lines = (
+            Path(transcript).read_text(encoding="utf-8", errors="replace").splitlines()
+        )
+        texts = turn_texts(lines)
+    last = payload.get("last_assistant_message")
+    if isinstance(last, str):
+        texts.append(last)
+    for text in texts:
         rewrite, kana, words = needs_rewrite(text)
         if not rewrite:
             continue
