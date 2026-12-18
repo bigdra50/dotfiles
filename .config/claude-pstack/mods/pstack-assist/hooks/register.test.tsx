@@ -218,7 +218,7 @@ test('起動時に、プロンプトに載るツールと 2 つのコマンド�
   expect(seen.commands.sort()).toEqual(['pm', 'pstack-help'])
 })
 
-test('席は agent -p を argv どおりに起動し、指示を標準入力で渡して返答を返す', async ($, on) => {
+test('gemini_seat は agent -p を argv どおりに起動し、指示を標準入力で渡して返答を返す', async ($, on) => {
   const seen = engine(on, { stdout: '\n PONG \n', code: 0 })
   await start($)
   for (const access of ['read', 'write'] as const) {
@@ -262,7 +262,7 @@ test('帯は、メインの会話が開いた playbook と使ったスキルを�
   expect(text).not.toContain('Feature')
 })
 
-test('帯は、Agent の席と Cursor の席の状態とモデルを出す', async ($, on) => {
+test('帯は、Agent と Cursor のサブエージェントの状態とモデルを出す', async ($, on) => {
   engine(on)
   await start($)
   const base = {
@@ -318,7 +318,7 @@ test('まだ何も始めていないときは、帯に始め方を出す', async
   expect(await bandText($)).toContain('/pm')
 })
 
-test('システムプロンプトの末尾に、Gemini の席をツールで動かす規則を加える', async ($, on) => {
+test('システムプロンプトの末尾に、Gemini エージェントをツールで動かす規則を加える', async ($, on) => {
   engine(on)
   on('prompt.compose', () => ({ sections: [{ id: 'core', text: 'core', scope: 'shared' as const }] }))
   await start($)
@@ -334,7 +334,7 @@ test('システムプロンプトの末尾に、Gemini の席をツールで動�
   expect(sections[0]?.id).toBe('core')
   expect(last?.scope).toBe('session')
   expect(last?.text).toContain(TOOL)
-  expect(last?.text).toContain('pstack の Gemini の席')
+  expect(last?.text).toContain('pstack の Gemini エージェント')
 })
 
 test('/pm は引数を poteto-mode に渡し、引数が無ければ使い方だけを返す', async ($, on) => {
@@ -403,7 +403,7 @@ test('流れのページは、全体、機能追加、バグ修正の順に、1 
   })
 })
 
-test('起動すると Gemini の席を確かめ、帯に ok と API 枠の使用率を出す', async ($, on) => {
+test('起動すると Gemini エージェントを確かめ、帯に ok と API 枠の使用率を出す', async ($, on) => {
   const seen = engine(on)
   await start($)
   expect(await bandText($)).toContain('gemini: 確認中')
@@ -452,7 +452,7 @@ test('トークンとメールアドレスは、利用量 API へのヘッダー
   expect(visible).not.toContain('person@example.com')
 })
 
-test('未ログインなら帯に ✗ を出し、席を起動せずに切り替えの指示を返す', async ($, on) => {
+test('未ログインなら帯に ✗ を出し、agent -p を起動せずに切り替えの指示を返す', async ($, on) => {
   const seen = engine(on)
   seen.cursor.loggedIn = false
   await start($)
@@ -462,10 +462,10 @@ test('未ログインなら帯に ✗ を出し、席を起動せずに切り替
   expect(out).toContain(FALLBACK_NOTE)
   expect(out).toContain('agent login')
   expect(seen.spawned.length).toBe(0)
-  expect(await paneText($, 'status')).toContain('Agent へ回した席: 1')
+  expect(await paneText($, 'status')).toContain('Agent へ回した回数: 1')
 })
 
-test('ログインし直すと、RECHECK_MS 後の次の席で確かめ直して動かす', async ($, on) => {
+test('ログインし直すと、RECHECK_MS 後の次の呼び出しで確かめ直して動かす', async ($, on) => {
   const seen = engine(on, { stdout: 'PONG', code: 0 })
   seen.cursor.loggedIn = false
   await start($)
@@ -480,7 +480,7 @@ test('ログインし直すと、RECHECK_MS 後の次の席で確かめ直して
   expect(await bandText($)).toContain('gemini: ok')
 })
 
-test('席が失敗したら回数を数えて確かめ直し、入力の誤りでは数えない', async ($, on) => {
+test('呼び出しが失敗したら回数を数えて確かめ直し、入力の誤りでは数えない', async ($, on) => {
   const seen = engine(on, { stdout: '', stderr: 'Error: rate limited', code: 1 })
   await start($)
   await checked($, seen)
@@ -489,12 +489,12 @@ test('席が失敗したら回数を数えて確かめ直し、入力の誤り�
   await until(() => seen.runs.length > before)
   await seat($, 'bad', { workspace: 'relative' })
   const pane = await paneText($, 'status')
-  expect(pane).toContain('Agent へ回した席: 1')
+  expect(pane).toContain('Agent へ回した回数: 1')
   expect(pane).toContain('終了コード 1')
   expect(pane).not.toContain('rate limited')
 })
 
-test('API 枠を使い切っても席は動かし、その状態で席が失敗したら RECHECK_MS の間は止める', async ($, on) => {
+test('API 枠を使い切っても呼び出しは止めず、その状態で失敗したら RECHECK_MS の間は止める', async ($, on) => {
   const seen = engine(on, { stdout: '', stderr: 'quota', code: 1 })
   seen.cursor.apiPercent = 100
   await start($)
@@ -514,7 +514,7 @@ test('API 枠を使い切っても席は動かし、その状態で席が失敗�
   expect(seen.spawned.length).toBe(2)
 })
 
-test('利用量 API が 401 を返しても席は止めず、帯は API ? を出す', async ($, on) => {
+test('利用量 API が 401 を返しても呼び出しは止めず、帯は API ? を出す', async ($, on) => {
   const seen = engine(on)
   seen.cursor.usageStatus = 401
   await start($)
@@ -525,7 +525,7 @@ test('利用量 API が 401 を返しても席は止めず、帯は API ? を出
   expect(seen.spawned.length).toBe(1)
 })
 
-test('agent を起動できないときは帯に ✗ を出し、席を止める', async ($, on) => {
+test('agent を起動できないときは帯に ✗ を出し、呼び出しを止める', async ($, on) => {
   const seen = engine(on)
   seen.cursor.agentMissing = true
   await start($)
@@ -535,7 +535,7 @@ test('agent を起動できないときは帯に ✗ を出し、席を止める
   expect(seen.spawned.length).toBe(0)
 })
 
-test('席を並べて呼んでも、確かめ直しは 1 回にまとめる', async ($, on) => {
+test('並べて呼んでも、確かめ直しは 1 回にまとめる', async ($, on) => {
   const seen = engine(on)
   seen.cursor.loggedIn = false
   await start($)
@@ -548,14 +548,14 @@ test('席を並べて呼んでも、確かめ直しは 1 回にまとめる', as
   for (const out of outs) expect(denied(out)).toContain('agent login')
 })
 
-test('ペインに Gemini の席の状態と、確かめ直すボタンを出す', async ($, on) => {
+test('ペインに Gemini エージェントの状態と、確かめ直すボタンを出す', async ($, on) => {
   const seen = engine(on)
   await start($)
   await checked($, seen)
   const pane = await paneText($, 'status')
-  expect(pane).toContain('Gemini の席')
+  expect(pane).toContain('Gemini エージェント')
   expect(pane).toContain('gemini: ok · API 1%')
-  expect(pane).toContain('Agent へ回した席: 0')
+  expect(pane).toContain('Agent へ回した回数: 0')
 })
 
 test('使い方のボタンは、入力欄からでも押せる ctrl+x b の割り当てを持ち、押すとペインを開閉する', async ($, on) => {

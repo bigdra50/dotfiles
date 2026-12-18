@@ -19,7 +19,7 @@
 #   --skills   素の状態に ~/.claude/skills のスキルだけ加える（名前に my: が付く）
 #   --project  個人の資産を外し、リポジトリの共有設定（CLAUDE.md、AGENTS.md、.claude/、.mcp.json）だけ読む
 #   --pstack   ~/.config/claude-pstack の apm が展開した pstack と追加スキル（名前に my: が付く）、
-#              mods/pstack-assist（Gemini の席のツールと進行の表示）を読み、
+#              mods/pstack-assist（Gemini エージェントを動かすツールと進行の表示）を読み、
 #              system-prompt.md をシステムプロンプトの末尾に加える。--skills とは併用できない
 #   それ以外の引数は claude へ渡す（例: claude-vanilla --skills --dangerously-skip-permissions -c）
 claude-vanilla() {

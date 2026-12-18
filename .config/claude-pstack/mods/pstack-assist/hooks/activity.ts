@@ -1,10 +1,10 @@
-// pstack の進行（playbook、スキル、原則、席）の状態遷移と、帯に載せる文字列。
+// pstack の進行（playbook、スキル、原則、サブエージェント）の状態遷移と、帯に載せる文字列。
 
 import type { Activity, Seat, SeatKind } from '../types'
 
 export const MAX_SEATS = 30
 export const MAX_SKILLS = 20
-// 帯に載せる席の数。帯は 3 行に収める
+// 帯に載せるサブエージェントの数。帯は 3 行に収める
 const BAND_SEATS = 6
 
 export const EMPTY: Activity = { playbook: null, skills: [], principles: [], seats: [] }

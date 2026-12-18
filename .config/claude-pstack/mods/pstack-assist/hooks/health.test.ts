@@ -1,4 +1,4 @@
-// Gemini の席を動かせるかの判定と、監視の状態遷移の性質。
+// Gemini エージェントを動かせるかの判定と、監視の状態遷移の性質。
 import { expect, test } from 'claude-code/testing'
 
 import type { GeminiHealth, Monitor } from '../types'
@@ -87,7 +87,7 @@ test('説明文の中のフラグの言及は、定義として数えない', ()
   expect(missingFlags(dropDefinition(AGENT_HELP, '--force'))).toEqual(['--force'])
 })
 
-test('席の argv が使う長いフラグは、どれも REQUIRED_FLAGS に入っている', () => {
+test('agent -p の argv が使う長いフラグは、どれも REQUIRED_FLAGS に入っている', () => {
   for (const access of ['read', 'write'] as const) {
     const argv = seatArgv('agent', { brief: 'x', workspace: '/w', access, model: DEFAULT_MODEL })
     const used = argv.map(arg => (arg === '-p' ? '--print' : arg)).filter(arg => arg.startsWith('--'))
@@ -142,7 +142,7 @@ test('判定は、壊れた項目のうち優先順で最初の理由を返し�
   }
 })
 
-test('API 枠の使用率は、どれだけ高くても判定だけでは席を止めない', () => {
+test('API 枠の使用率は、どれだけ高くても判定だけでは呼び出しを止めない', () => {
   for (const apiPercent of [0, WARN_PERCENT, 99.9, 100, 250]) {
     const probe = okProbe()
     probe.usage = { kind: 'read', apiPercent, onDemand: false }
@@ -150,7 +150,7 @@ test('API 枠の使用率は、どれだけ高くても判定だけでは席を�
   }
 })
 
-test('確かめられなかった項目は席を止めず、ok の note に理由を残す', () => {
+test('確かめられなかった項目では止めず、ok の note に理由を残す', () => {
   const probe = okProbe()
   probe.help = { kind: 'unfinished' }
   probe.status = ran('network error', 1)
@@ -212,7 +212,7 @@ test('監視の状態は、どの順の出来事でも、失敗の回数と最�
   }
 })
 
-test('席の失敗で止まるのは、枠を使い切り従量課金も無いと分かっているときだけ', () => {
+test('呼び出しの失敗で止まるのは、枠を使い切り従量課金も無いと分かっているときだけ', () => {
   const spent: GeminiHealth = { kind: 'ok', apiPercent: 104, onDemand: false, note: null, checkedAt: 0 }
   const failed = step({ ...INITIAL_MONITOR, health: spent }, { kind: 'seat-failed', reason: 'r', at: 7 })
   expect(failed.health).toEqual({ kind: 'unusable', problem: 'quota-exhausted', detail: '104%', checkedAt: 7 })
@@ -244,7 +244,7 @@ test('使えないと判定してから RECHECK_MS たつと、止める前に�
   expect(needsRecheck({ kind: 'unknown' }, 1e9)).toBe(false)
 })
 
-test('席を止めるのは unusable のときだけで、モデルの欠けは同じモデルの席だけを止める', () => {
+test('呼び出しを止めるのは unusable のときだけで、モデルの欠けは同じモデルの呼び出しだけを止める', () => {
   expect(blocksSeat({ kind: 'unknown' }, DEFAULT_MODEL)).toBe(null)
   expect(blocksSeat(OK, DEFAULT_MODEL)).toBe(null)
   const logged: GeminiHealth = { kind: 'unusable', problem: 'logged-out', detail: 'd', checkedAt: 0 }

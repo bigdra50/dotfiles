@@ -1,4 +1,4 @@
-// pstack の進行（playbook、スキル、席）の状態遷移と表示の性質。
+// pstack の進行（playbook、スキル、サブエージェント）の状態遷移と表示の性質。
 import { expect, test } from 'claude-code/testing'
 
 import type { Activity } from '../types'
@@ -131,7 +131,7 @@ test('スキルは最後に使ったものが末尾に来て、重複しない',
   expect(a.skills).toEqual(['arena', 'tdd'])
 })
 
-test('終わりの報告は、その席の状態と終了時刻だけを変え、知らない id では何も変えない', () => {
+test('終わりの報告は、そのサブエージェントの状態と終了時刻だけを変え、知らない id では何も変えない', () => {
   const r = lcg(11)
   for (let i = 0; i < 300; i++) {
     const ids: string[] = []
@@ -150,7 +150,7 @@ test('終わりの報告は、その席の状態と終了時刻だけを変え�
   }
 })
 
-test('席が上限を超えると古い席から落とす', () => {
+test('サブエージェントが上限を超えると古いものから落とす', () => {
   let a = EMPTY
   for (let i = 0; i < MAX_SEATS + 5; i++) {
     a = reduce(a, {
@@ -191,7 +191,7 @@ test('playbook の名前は先頭だけ大文字にし、ハイフンを空白�
   expect(titleOf('feature')).toBe('Feature')
 })
 
-test('帯の行は、内容が無い部分を null にし、席は新しい 6 つまでを載せる', () => {
+test('帯の行は、内容が無い部分を null にし、サブエージェントは新しい 6 つまでを載せる', () => {
   expect(bandLines(EMPTY, 0)).toEqual({ context: null, seats: null })
   let a = reduce(EMPTY, { kind: 'read', path: `${ROOTS[0]}/skills/poteto-mode/playbooks/bug-fix.md` })
   a = reduce(a, { kind: 'skill', name: 'arena' })

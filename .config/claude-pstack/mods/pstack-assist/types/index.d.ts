@@ -1,11 +1,11 @@
-// pstack-assist の契約。描画が読む値と、席の入力と状態の型を置く。
+// pstack-assist の契約。描画が読む値と、サブエージェントと Gemini の監視の型を置く。
 
-/** 席を動かす仕組み。agent は Claude Code の Agent、cursor は mod の gemini_seat ツール */
+/** サブエージェントを動かす仕組み。agent は Claude Code の Agent、cursor は mod の gemini_seat ツール */
 export type SeatKind = 'agent' | 'cursor'
 
 /**
- * 席の状態。許される遷移は running → completed | failed | stopped だけ。
- * 終わった席に報告がもう一度来たとき（再開した run）は、その報告の状態で上書きする。
+ * サブエージェントの状態。許される遷移は running → completed | failed | stopped だけ。
+ * 終わったサブエージェントに報告がもう一度来たとき（再開した run）は、その報告の状態で上書きする。
  */
 export type SeatStatus = 'running' | 'completed' | 'failed' | 'stopped'
 
@@ -15,7 +15,7 @@ export type Seat = {
   kind: SeatKind
   /** 解決済みのモデル ID（claude-opus-5-5 など） */
   model: string
-  /** Agent の description、または席の種類 */
+  /** Agent の description、または Gemini の呼び出しの種類 */
   description: string
   status: SeatStatus
   /** エポックからのミリ秒 */
@@ -39,15 +39,15 @@ export type Activity = {
 }
 
 /**
- * Gemini の席を動かせない理由。どれも、席を起動しても失敗すると分かっているもの。
+ * Gemini エージェントを動かせない理由。どれも、agent -p を起動しても失敗すると分かっているもの。
  * agent-missing: agent を起動できない。cli-changed: agent -p に要るフラグが無い。
- * logged-out: Cursor に未ログイン。model-missing: 席のモデルがモデル一覧に無い。
+ * logged-out: Cursor に未ログイン。model-missing: 指定のモデルがモデル一覧に無い。
  * quota-exhausted: API 枠を 100% 使い、従量課金も無効
  */
 export type HealthProblem = 'agent-missing' | 'cli-changed' | 'logged-out' | 'model-missing' | 'quota-exhausted'
 
 /**
- * Gemini の席を動かせるかの最後の確認結果。
+ * Gemini エージェントを動かせるかの最後の確認結果。
  * unknown はまだ確かめていない状態。ok の apiPercent は API 枠の使用率（%）で、読めなかったときは null と note に理由。
  * checkedAt はエポックからのミリ秒
  */
@@ -57,7 +57,7 @@ export type GeminiHealth =
   | { kind: 'unusable'; problem: HealthProblem; detail: string; checkedAt: number }
 
 /**
- * Gemini の席の監視。failures は gemini_seat が失敗または拒否した回数（0 以上）。
+ * Gemini エージェントの監視。failures は gemini_seat が失敗または拒否した回数（0 以上）。
  * lastFailure は最後の失敗の理由で、failures が 0 のときだけ null
  */
 export type Monitor = {

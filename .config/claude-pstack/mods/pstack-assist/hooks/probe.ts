@@ -1,4 +1,4 @@
-// Gemini の席を動かせるかの材料を集める境界。agent を実行し、キーチェーンのトークンで Cursor の利用量 API を読む。
+// Gemini エージェントを動かせるかの材料を集める境界。agent を実行し、キーチェーンのトークンで Cursor の利用量 API を読む。
 // トークンはこの関数の中の変数と、利用量 API へのリクエストのヘッダーにだけ置く。状態、ログ、返答には出さない。
 
 import type { EngineInterface } from 'claude-code'
@@ -50,7 +50,7 @@ async function readUsage($: EngineInterface): Promise<UsageOutcome> {
   try {
     const [usage, limit] = await Promise.all([post('GetCurrentPeriodUsage'), post('GetHardLimit')])
     if (!usage.ok) return { kind: 'failed', reason: `利用量を読めなかった（HTTP ${usage.status}）` }
-    // 上限を読めないときは、従量課金が無いものとして扱う。止める側に倒れるのは、枠を使い切って席が失敗したときだけ
+    // 上限を読めないときは、従量課金が無いものとして扱う。止める側に倒れるのは、枠を使い切って呼び出しが失敗したときだけ
     const parsed = parseUsage(usage.text, limit.ok ? limit.text : '{}')
     return parsed.ok ? { kind: 'read', ...parsed.value } : { kind: 'failed', reason: parsed.reason }
   } catch {

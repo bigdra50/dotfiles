@@ -77,7 +77,7 @@ test('定義域の外の入力は理由つきで拒む', () => {
   for (const bad of [null, undefined, 'x', 3, []]) expect(parseSeatInput(bad).ok).toBe(false)
 })
 
-test('argv は読むだけの席で --mode ask、書く席で --force を 1 つだけ持ち、指示を含まない', () => {
+test('argv は読むだけの役割で --mode ask、書き込む役割で --force を 1 つだけ持ち、指示を含まない', () => {
   const r = lcg(3)
   for (let i = 0; i < 500; i++) {
     const parsed = parseSeatInput(validInput(r))

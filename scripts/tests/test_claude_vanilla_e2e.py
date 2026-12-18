@@ -42,8 +42,8 @@ PSTACK_ROOT = (
     Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "claude-pstack"
 )
 PSTACK_TREE = PSTACK_ROOT / "apm_modules/cursor/plugins/harness/pstack/claude-code"
-# Gemini の席の節は mods/pstack-assist が、日本語の文章の節は system-prompt.md が加える
-PSTACK_MARKERS = ("pstack の Gemini の席", "pstack モードの日本語の文章")
+# Gemini エージェントの節は mods/pstack-assist が、日本語の文章の節は system-prompt.md が加える
+PSTACK_MARKERS = ("pstack の Gemini エージェント", "pstack モードの日本語の文章")
 PSTACK_TOOL = "mcp__pstack-assist__gemini_seat"
 
 

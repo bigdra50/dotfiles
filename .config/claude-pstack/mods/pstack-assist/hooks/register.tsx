@@ -2,9 +2,9 @@
 /* @jsx h */
 /* @jsxFrag Fragment */
 // pstack-assist: claude-pstack で pstack を使うときの補助。
-// - Gemini の席を Cursor の agent -p で動かすツール（gemini_seat）と、その使い方をシステムプロンプトへ加える
-// - Cursor のログイン、CLI、モデル、API 枠を確かめ、席を動かせないと分かっている間は起動せずに Agent へ回す
-// - 入力欄の上の帯に、playbook、使ったスキル、サブエージェントの状態、Gemini の席を動かせるかを出す
+// - Gemini エージェントを Cursor の agent -p で動かすツール（gemini_seat）と、その使い方をシステムプロンプトへ加える
+// - Cursor のログイン、CLI、モデル、API 枠を確かめ、動かせないと分かっている間は agent -p を起動せずに Agent へ回す
+// - 入力欄の上の帯に、playbook、使ったスキル、サブエージェントの状態、Gemini エージェントを動かせるかを出す
 // - /pm で poteto-mode を始め、/pstack-help か ctrl+x b で使い方と、この session の進行をペインに出す
 
 import { atom, read, update } from 'claude-code'
@@ -39,13 +39,13 @@ const HELP_ACTION = 'app:cycleDiffBase'
 const AGENT = 'agent'
 // 動いているサブエージェントがある間だけ、経過時間を描き直す間隔
 const REFRESH_MS = 10_000
-// Gemini の席を動かせるかを確かめ直す間隔。1 回で agent を 3 回起動し、Cursor の API を 2 回呼ぶ
+// Gemini エージェントを動かせるかを確かめ直す間隔。1 回で agent を 3 回起動し、Cursor の API を 2 回呼ぶ
 const CHECK_MS = 10 * 60_000
 // エンジンが帯の右端に描く折りたたみの印の幅
 const COLLAPSE_MARK_CELLS = 5
 const DESCRIPTION_MAX = 90
 
-// 席の項目が変わったら shape を上げる。リロードをまたいで残る古い値を捨てるため
+// サブエージェントの項目が変わったら shape を上げる。リロードをまたいで残る古い値を捨てるため
 const activity = atom({ plugin: 'pstack-assist', key: 'activity' } as const, EMPTY, {
   shape: 'activity-1',
 })
@@ -59,22 +59,22 @@ const page = atom({ plugin: 'pstack-assist', key: 'page' } as const, 'flow' as G
 
 const TONE_COLOR: Record<HealthTone, string | undefined> = { quiet: undefined, warn: 'yellow', bad: 'red' }
 
-const GEMINI_RULE = `# pstack の Gemini の席
+const GEMINI_RULE = `# pstack の Gemini エージェント
 
 pstack の Claude Code アダプターは、\`gemini-*\` のスラッグを「\`model\` を省き、セッションのモデルで動かす」と変換する。
 このセッションでは、その行だけを次のとおり置き換える。
 ほかの変換はアダプターのとおりにする。
 
-- \`gemini-*\` の席（arena runners、arena cross-judge pool、interrogate reviewers）は、\`Agent\` ではなく \`${TOOL}\` で動かす
+- \`gemini-*\` を割り当てられた役割（arena の runner と cross-judge、interrogate の reviewer）は、\`Agent\` ではなく \`${TOOL}\` で動かす
 - \`brief\` には、タスク、読むファイルの絶対パス、出力先だけを書く。親の会話の全文は渡さない。子に pstack や poteto-mode を始めさせない
-- \`access\` は、読むだけの席（cross-judge）を \`read\` にする。自分の worktree に書く席（arena の runner、interrogate の reviewer）は \`write\` にし、\`workspace\` をその席の worktree にする
-- ほかの席の \`Agent\`（\`run_in_background: true\`）と同じメッセージで呼んでよい
-- ツールの返答を、その席の結果として扱う
-- ツールがエラーを返したときは、アダプターのとおり \`model\` を省いた \`Agent\` でその席を動かす。返答の 1 行でそう書く`
+- \`access\` は、読むだけの役割（cross-judge）を \`read\` にする。自分の worktree に書く役割（arena の runner、interrogate の reviewer）は \`write\` にし、\`workspace\` をその worktree にする
+- ほかの役割の \`Agent\`（\`run_in_background: true\`）と同じメッセージで呼んでよい
+- ツールの返答を、その役割の結果として扱う
+- ツールがエラーを返したときは、アダプターのとおり \`model\` を省いた \`Agent\` でその役割を動かす。返答の 1 行でそう書く`
 
 const TOOL_DESCRIPTION =
-  'pstack の Gemini の席（arena runners、arena cross-judge pool、interrogate reviewers）を Cursor の agent -p で動かし、' +
-  'その席の最後の返答を返す。エラーが返ったら、model を省いた Agent で同じ席を動かす'
+  'pstack で gemini-* を割り当てられた役割（arena の runner と cross-judge、interrogate の reviewer）を Cursor の agent -p で動かし、' +
+  '最後の返答を返す。エラーが返ったら、model を省いた Agent で同じ役割を動かす'
 
 // 進行の記録は表示のためだけにある。失敗しても、観察しているツール呼び出しやエージェントの結果を変えない
 async function record($: EngineInterface, event: ActivityEvent): Promise<void> {
@@ -99,7 +99,7 @@ async function recordMonitor($: EngineInterface, event: MonitorEvent): Promise<v
   }
 }
 
-// 確かめている最中の呼び出しは同じ結果を待つ。arena は Gemini の席を並べて呼び、10 分ごとの確認とも重なる
+// 確かめている最中の呼び出しは同じ結果を待つ。arena は Gemini エージェントを並べて呼び、10 分ごとの確認とも重なる
 let checking: Promise<GeminiHealth> | null = null
 
 function checkGemini($: EngineInterface): Promise<GeminiHealth> {
@@ -109,7 +109,7 @@ function checkGemini($: EngineInterface): Promise<GeminiHealth> {
       await recordMonitor($, { kind: 'checked', health })
       return health
     } catch (error) {
-      $.ui.log(`pstack-assist: Gemini の席を確かめられなかった: ${String(error)}`, { to: 'debug' })
+      $.ui.log(`pstack-assist: Gemini エージェントを確かめられなかった: ${String(error)}`, { to: 'debug' })
       return (await read($, monitor).catch(() => INITIAL_MONITOR)).health
     } finally {
       checking = null
@@ -186,7 +186,7 @@ export const register: Register = on => {
     const id = e.tool_use_id === undefined || e.tool_use_id === '' ? `seat-${await $.clock.now()}` : e.tool_use_id
     await record($, {
       kind: 'spawned',
-      seat: { id, kind: 'cursor', model: request.model, description: `Gemini の席（${request.access}）`, startedAt: await $.clock.now() },
+      seat: { id, kind: 'cursor', model: request.model, description: `Gemini（${request.access}）`, startedAt: await $.clock.now() },
     })
 
     let stdout = ''
@@ -215,7 +215,7 @@ export const register: Register = on => {
     if (status === 'failed') {
       const how = end.code === null ? `signal ${end.signal ?? '不明'} で終了` : end.code === 0 ? '返答が空だった' : `終了コード ${end.code}`
       await recordMonitor($, { kind: 'seat-failed', reason: `${request.model} が失敗した（${how}）`, at })
-      // 次の席を待たせずに、Cursor の側が変わっていないかを確かめ直す
+      // 次の呼び出しを待たせずに、Cursor の側が変わっていないかを確かめ直す
       void checkGemini($)
     }
     if (reply.isError) return { deny: reply.text }
@@ -359,7 +359,7 @@ export const register: Register = on => {
           {pageSections(opened, commands).map(drawn)}
           {opened === 'status' && (
             <Box flexDirection="column" marginBottom={1}>
-              <Text color="cyan">Gemini の席</Text>
+              <Text color="cyan">Gemini エージェント</Text>
               <Text color={TONE_COLOR[healthTone(health)]}>{`  ${healthLine(health)}`}</Text>
               {health.kind === 'unusable' && (
                 <Box marginLeft={4}>
@@ -372,7 +372,7 @@ export const register: Register = on => {
                 </Box>
               )}
               {health.kind !== 'unknown' && <Text dimColor>{`  最後の確認: ${formatElapsed(now - health.checkedAt)} 前`}</Text>}
-              <Text>{`  Agent へ回した席: ${watch.failures}`}</Text>
+              <Text>{`  Agent へ回した回数: ${watch.failures}`}</Text>
               {watch.lastFailure !== null && (
                 <Box marginLeft={4}>
                   <Text dimColor wrap="wrap">{`最後: ${watch.lastFailure}`}</Text>

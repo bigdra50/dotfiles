@@ -1,4 +1,4 @@
-// Gemini の席を動かせるかの判定と、監視の状態遷移。
+// Gemini エージェントを動かせるかの判定と、監視の状態遷移。
 // 材料は agent のヘルプ、ログインの状態、モデル一覧、API 枠の使用率。
 
 import type { GeminiHealth, HealthProblem, Monitor } from '../types'
@@ -8,7 +8,7 @@ import { DEFAULT_MODEL, type Parsed } from './seat'
 export const REQUIRED_FLAGS = ['--print', '--output-format', '--mode', '--force', '--trust', '--workspace', '--model'] as const
 // 帯で注意を出す API 枠の使用率（%）
 export const WARN_PERCENT = 80
-// 使えないと判定してからこの時間が過ぎたら、席を止める前に確かめ直す。agent login などで直ったあと、止めっぱなしにしないため
+// 使えないと判定してからこの時間が過ぎたら、呼び出しを止める前に確かめ直す。agent login などで直ったあと、止めっぱなしにしないため
 export const RECHECK_MS = 60_000
 
 export const INITIAL_MONITOR: Monitor = { health: { kind: 'unknown' }, failures: 0, lastFailure: null }
@@ -34,9 +34,9 @@ export type Probe = {
 
 export type MonitorEvent =
   | { kind: 'checked'; health: GeminiHealth }
-  /** 席を起動したが失敗した。利用者の中断と入力の誤りは含めない */
+  /** agent -p を起動したが失敗した。利用者の中断と入力の誤りは含めない */
   | { kind: 'seat-failed'; reason: string; at: number }
-  /** 判定にもとづき、席を起動せずに拒んだ */
+  /** 判定にもとづき、agent -p を起動せずに拒んだ */
   | { kind: 'seat-blocked'; reason: string }
 
 /** ヘルプのオプションの定義行に無い REQUIRED_FLAGS を返す。説明文の中の言及（with --print and など）は数えない */
@@ -89,8 +89,8 @@ function unusable(problem: HealthProblem, detail: string, checkedAt: number): Ge
 
 /**
  * 材料から判定する。壊れた項目があれば、優先順（起動できない、CLI の変化、未ログイン、モデルの欠け）で最初の理由を返す。
- * 確かめられなかった項目は席を止めず、ok の note に理由を残す。
- * API 枠の使用率は止める理由にしない（枠を超えても動くことがある）。使い切りで止めるのは、席が実際に失敗したとき（step）
+ * 確かめられなかった項目では止めず、ok の note に理由を残す。
+ * API 枠の使用率は止める理由にしない（枠を超えても動くことがある）。使い切りで止めるのは、呼び出しが実際に失敗したとき（step）
  */
 export function judge(probe: Probe, now: number): GeminiHealth {
   const notes: string[] = []
@@ -131,7 +131,7 @@ function quotaSpent(health: GeminiHealth): health is Extract<GeminiHealth, { kin
 
 /**
  * 監視の状態遷移。不変条件: failures は 0 以上で、lastFailure が null ⇔ failures が 0。
- * 席の失敗は、直前の判定が API 枠の使い切りを示していれば、使えない（quota-exhausted）へ移す。
+ * 呼び出しの失敗は、直前の判定が API 枠の使い切りを示していれば、使えない（quota-exhausted）へ移す。
  * その状態は RECHECK_MS の間、枠を使い切ったままだという確認では解かない（解けるのは枠が戻ったとき）
  */
 export function step(monitor: Monitor, event: MonitorEvent): Monitor {
@@ -158,7 +158,7 @@ export function step(monitor: Monitor, event: MonitorEvent): Monitor {
   }
 }
 
-/** 席を止める前に確かめ直すか。使えないと判定してから RECHECK_MS 以上たったときだけ */
+/** 呼び出しを止める前に確かめ直すか。使えないと判定してから RECHECK_MS 以上たったときだけ */
 export function needsRecheck(health: GeminiHealth, now: number): boolean {
   return health.kind === 'unusable' && now - health.checkedAt >= RECHECK_MS
 }
@@ -177,17 +177,17 @@ export function problemText(problem: HealthProblem, detail: string): string {
     case 'agent-missing':
       return 'Cursor CLI（agent）を起動できない。PATH に agent があるかを確かめる'
     case 'cli-changed':
-      return `agent のヘルプに、席が使うフラグ（${detail}）が無い。CLI が作り替えられた可能性がある`
+      return `agent のヘルプに、agent -p に要るフラグ（${detail}）が無い。CLI が作り替えられた可能性がある`
     case 'logged-out':
       return 'Cursor にログインしていない。agent login でログインする'
     case 'model-missing':
       return `${detail} が agent --list-models に無い`
     case 'quota-exhausted':
-      return `Cursor の API 枠を使い切り（${detail}）、席が失敗した。従量課金は無効`
+      return `Cursor の API 枠を使い切り（${detail}）、Gemini エージェントが失敗した。従量課金は無効`
   }
 }
 
-/** この席を止める理由。止めないなら null。モデルの欠けは、そのモデルを使う席だけを止める */
+/** この呼び出しを止める理由。止めないなら null。モデルの欠けは、そのモデルを使う呼び出しだけを止める */
 export function blocksSeat(health: GeminiHealth, model: string): string | null {
   if (health.kind !== 'unusable') return null
   if (health.problem === 'model-missing' && model !== health.detail) return null

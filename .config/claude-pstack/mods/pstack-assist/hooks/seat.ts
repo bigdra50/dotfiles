@@ -1,4 +1,4 @@
-// pstack の Gemini の席を Cursor の agent -p で動かすための、入力の検査、argv、結果の変換。
+// pstack の Gemini エージェントを Cursor の agent -p で動かすための、入力の検査、argv、結果の変換。
 
 export const DEFAULT_MODEL = 'gemini-4-neon-xhigh'
 
@@ -9,14 +9,14 @@ const BRIEF_MAX = 100_000
 const MODEL_PATTERN = /^gemini-[a-z0-9][a-z0-9.-]*$/
 
 export const FALLBACK_NOTE =
-  'この席は Cursor で動かせなかった。model を省いた Agent で同じ席を動かし、返答の 1 行でそう書く'
+  'Cursor で動かせなかった。model を省いた Agent で同じ役割を動かし、返答の 1 行でそう書く'
 
 export type SeatAccess = 'read' | 'write'
 
 export type SeatRequest = Readonly<{
-  /** 席への指示。空白だけではない */
+  /** エージェントへの指示。空白だけではない */
   brief: string
-  /** 席の作業ディレクトリ。絶対パス */
+  /** 作業ディレクトリ。絶対パス */
   workspace: string
   access: SeatAccess
   /** gemini- で始まる Cursor のスラッグ */
@@ -39,16 +39,16 @@ export const SEAT_INPUT_SCHEMA = {
   properties: {
     brief: {
       type: 'string',
-      description: '席への指示。タスク、読むファイルの絶対パス、出力先だけを書く。親の会話の全文は渡さない',
+      description: 'エージェントへの指示。タスク、読むファイルの絶対パス、出力先だけを書く。親の会話の全文は渡さない',
     },
     workspace: {
       type: 'string',
-      description: '席の作業ディレクトリの絶対パス。書く席ではその席の worktree',
+      description: '作業ディレクトリの絶対パス。書き込む役割では、その役割の worktree',
     },
     access: {
       type: 'string',
       enum: ['read', 'write'],
-      description: 'read は読むだけの席（cross-judge）、write は自分の worktree に書く席（arena の runner、interrogate の reviewer）',
+      description: 'read は読むだけの役割（cross-judge）、write は自分の worktree に書く役割（arena の runner、interrogate の reviewer）',
     },
     model: {
       type: 'string',
@@ -59,14 +59,14 @@ export const SEAT_INPUT_SCHEMA = {
   additionalProperties: false,
 } as const
 
-/** 席の入力を検査して SeatRequest にする。定義域の外は理由つきで拒む */
+/** 入力を検査して SeatRequest にする。定義域の外は理由つきで拒む */
 export function parseSeatInput(input: unknown): Parsed<SeatRequest> {
   if (typeof input !== 'object' || input === null || Array.isArray(input)) {
     return { ok: false, reason: '入力はオブジェクトにする' }
   }
   const { brief, workspace, access, model } = input as Record<string, unknown>
   if (typeof brief !== 'string' || brief.trim() === '') {
-    return { ok: false, reason: 'brief に席への指示を書く' }
+    return { ok: false, reason: 'brief にエージェントへの指示を書く' }
   }
   if (brief.length > BRIEF_MAX) {
     return { ok: false, reason: `brief は ${BRIEF_MAX} 字までにする。親の会話の全文は渡さない` }
