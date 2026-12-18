@@ -185,11 +185,10 @@ return {
         lightbulb = { enable = false },
         symbol_in_winbar = { enable = false },
         finder = {
-          edit = { "o", "<CR>" },
-          vsplit = "s",
-          split = "i",
-          tabe = "t",
-          quit = { "q", "<ESC>" },
+          keys = {
+            -- 参照の行では元のウィンドウへ移して閉じる。ファイル名の行では一覧を開閉する
+            toggle_or_open = { "o", "<CR>" },
+          },
         },
         diagnostic = {
           show_code_action = false,
