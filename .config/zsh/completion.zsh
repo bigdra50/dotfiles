@@ -80,9 +80,12 @@ fi
 ZSH_AUTOSUGGEST_STRATEGY=(history)
 
 # キーバインド
-bindkey '\e[A' up-line-or-search
-bindkey '\eOA' up-line-or-search
-bindkey '\e[B' down-line-or-select
-bindkey '\eOB' down-line-or-select
+# ↑↓ は先頭に . を付けた組み込みの widget を使う。zsh-autocomplete が同名の
+# widget を履歴メニュー版に差し替えており、そのメニューを描く complist で
+# /bin/zsh 5.9 が SIGSEGV になりペインごと落ちたため（2026-11-30）。
+bindkey '\e[A' .up-line-or-search
+bindkey '\eOA' .up-line-or-search
+bindkey '\e[B' .down-line-or-search
+bindkey '\eOB' .down-line-or-search
 bindkey "^N" menu-complete
 bindkey "^E" autosuggest-accept
