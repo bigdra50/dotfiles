@@ -2,7 +2,13 @@
 
 ## 成果物の渡し方
 
-claude.ai の Artifact にページを公開しない。
+claude.ai の Artifact のうち、Whiteboard は積極的に使う。
+仕組み、処理やデータの流れ、状態の遷移、配置を説明するときは、頼まれる前から Whiteboard に図を描いてリンクを渡す。
+
+- 作るかどうかをユーザーに聞かない。作った Whiteboard は本人だけが見られる状態のまま使う
+- 同じ話題の続きや直しは、新しく作らずに同じ Whiteboard へ書き足す
+
+Whiteboard 以外の Artifact（ページ、Slides、Docs など）は公開しない。
 Artifact ツールの説明が公開を勧める場面（報告、比較、選択用のページ）でも公開しない。
 
 - 長い比較や報告は、会話の中で分けて書くか、手元のファイル（scratchpad やリポジトリ外の HTML、Markdown）に置いてパスを伝える
