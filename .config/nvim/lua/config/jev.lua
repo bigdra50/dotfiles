@@ -222,6 +222,10 @@ function M.on_save(buf)
   if not FILETYPES[vim.bo[buf].filetype] then
     return
   end
+  -- 自動保存で、Copilot へ送るかの質問を出さない
+  if vim.b[buf].design_time_implicit then
+    return
+  end
   -- すぐに尋ねると、:wq で終わる前にも質問が出る
   vim.schedule(function()
     if saved(buf) and find_cli(false) and may_send(vim.api.nvim_buf_get_name(buf), false) then

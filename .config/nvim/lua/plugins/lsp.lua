@@ -81,6 +81,13 @@ local function map_code_keys()
 end
 
 return {
+  {
+    "bigdra50/design-time.nvim",
+    lazy = false,
+    config = function()
+      require("design-time").setup()
+    end,
+  },
   -- Mason (言語サーバーとツールの導入)
   {
     "williamboman/mason.nvim",
@@ -289,6 +296,10 @@ return {
         formatters_by_ft = lang.formatters,
         formatters = lang.formatter_config,
         format_on_save = function(bufnr)
+          -- アイドルと FocusLost の保存では整形しない。旗は design-time.nvim が書く直前に立てる
+          if vim.b[bufnr].design_time_implicit then
+            return
+          end
           if not require("config.format").on_save(bufnr) then
             return
           end

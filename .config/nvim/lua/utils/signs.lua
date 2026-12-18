@@ -95,6 +95,10 @@ function M.setup_diagnostics(custom_icons)
       border = "rounded",
     },
   })
+  -- 起動時は init が先なので、ここは後から診断を設定し直したときだけ届く
+  if package.loaded["design-time.diagnostics"] then
+    require("design-time.diagnostics").install()
+  end
 end
 
 -- DAPのサインをセットアップ
